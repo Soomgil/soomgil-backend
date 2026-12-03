@@ -1,5 +1,6 @@
 package com.soomgil.auth.application.handler;
 
+import com.soomgil.auth.application.service.AuthPolicyService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -17,11 +18,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ListPoliciesQueryHandlerTest {
+class AuthPolicyServiceTest {
 
 	private final PolicyDocumentMapper policyDocumentMapper = mock(PolicyDocumentMapper.class);
 
-	private final ListPoliciesQueryHandler handler = new ListPoliciesQueryHandler(policyDocumentMapper);
+	private final AuthPolicyService service = new AuthPolicyService(policyDocumentMapper);
 
 	private PolicyDocumentModel model(String policyCode, String languageCode, boolean required) {
 		return new PolicyDocumentModel(
@@ -38,7 +39,7 @@ class ListPoliciesQueryHandlerTest {
 			model("PRIVACY_POLICY", "ko", false)
 		));
 
-		List<PolicyDocument> result = handler.handle(new ListPoliciesQuery(null, false));
+		List<PolicyDocument> result = service.listPolicies(new ListPoliciesQuery(null, false));
 
 		assertThat(result).hasSize(2);
 		assertThat(result.get(0).policyCode()).isEqualTo("TERMS_OF_SERVICE");
@@ -54,7 +55,7 @@ class ListPoliciesQueryHandlerTest {
 			model("TERMS_OF_SERVICE", "ko", true)
 		));
 
-		List<PolicyDocument> result = handler.handle(new ListPoliciesQuery(null, true));
+		List<PolicyDocument> result = service.listPolicies(new ListPoliciesQuery(null, true));
 
 		assertThat(result).hasSize(1);
 		assertThat(result.get(0).isRequired()).isTrue();
@@ -68,7 +69,7 @@ class ListPoliciesQueryHandlerTest {
 			model("TERMS_OF_SERVICE", "en", true)
 		));
 
-		List<PolicyDocument> result = handler.handle(new ListPoliciesQuery("en", false));
+		List<PolicyDocument> result = service.listPolicies(new ListPoliciesQuery("en", false));
 
 		assertThat(result).hasSize(1);
 		assertThat(result.get(0).languageCode()).isEqualTo("en");
@@ -83,7 +84,7 @@ class ListPoliciesQueryHandlerTest {
 		);
 		when(policyDocumentMapper.findAll(eq(null), anyBoolean())).thenReturn(List.of(nullUrlModel));
 
-		List<PolicyDocument> result = handler.handle(new ListPoliciesQuery(null, false));
+		List<PolicyDocument> result = service.listPolicies(new ListPoliciesQuery(null, false));
 
 		assertThat(result.get(0).contentUrl()).isNull();
 	}

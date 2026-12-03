@@ -1,4 +1,4 @@
-package com.soomgil.auth.application.handler;
+package com.soomgil.auth.application.service;
 
 import com.soomgil.auth.api.dto.PolicyDocument;
 import com.soomgil.auth.application.query.ListPoliciesQuery;
@@ -7,23 +7,26 @@ import com.soomgil.auth.infrastructure.persistence.PolicyDocumentMapper;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * 약관 문서 목록을 조회한다.
- */
-@Component
-@Transactional(readOnly = true)
-public class ListPoliciesQueryHandler {
+/** 회원가입에 적용하는 약관을 조회한다. */
+@Service
+public class AuthPolicyService {
 
 	private final PolicyDocumentMapper policyDocumentMapper;
 
-	public ListPoliciesQueryHandler(PolicyDocumentMapper policyDocumentMapper) {
+	public AuthPolicyService(
+		PolicyDocumentMapper policyDocumentMapper
+	) {
 		this.policyDocumentMapper = policyDocumentMapper;
 	}
 
-	public List<PolicyDocument> handle(ListPoliciesQuery query) {
+	/**
+	 * 약관 문서 목록을 조회한다.
+	 */
+	@Transactional(readOnly = true)
+	public List<PolicyDocument> listPolicies(ListPoliciesQuery query) {
 		return policyDocumentMapper.findAll(query.languageCode(), query.requiredOnly())
 			.stream()
 			.map(this::toDto)

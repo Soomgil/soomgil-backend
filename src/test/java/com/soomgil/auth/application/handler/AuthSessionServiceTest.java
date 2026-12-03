@@ -1,5 +1,6 @@
 package com.soomgil.auth.application.handler;
 
+import com.soomgil.auth.application.service.AuthSessionService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -19,19 +20,19 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class LogoutCommandHandlerTest {
+class AuthSessionServiceTest {
 
 	private final UserSessionMapper userSessionMapper = mock(UserSessionMapper.class);
 	private final AuthTokenService authTokenService = mock(AuthTokenService.class);
 
-	private final LogoutCommandHandler handler = new LogoutCommandHandler(userSessionMapper, authTokenService);
+	private final AuthSessionService service = new AuthSessionService(userSessionMapper, authTokenService);
 
 	@Test
 	@DisplayName("allDevices=true면 revokeAllForUser를 호출한다")
 	void revokesAllSessionsWhenAllDevices() {
 		UUID userId = UUID.randomUUID();
 
-		NoResult result = handler.handle(new LogoutCommand(userId, "any-token", true));
+		NoResult result = service.logout(new LogoutCommand(userId, "any-token", true));
 
 		verify(userSessionMapper).revokeAllForUser(eq(userId), any(Instant.class), eq("USER_LOGOUT_ALL"));
 		verify(authTokenService, never()).hashRefreshToken(anyString());
@@ -50,7 +51,7 @@ class LogoutCommandHandlerTest {
 		when(authTokenService.hashRefreshToken("raw-token")).thenReturn("hash");
 		when(userSessionMapper.findByRefreshTokenHash("hash")).thenReturn(Optional.of(session));
 
-		handler.handle(new LogoutCommand(userId, "raw-token", false));
+		service.logout(new LogoutCommand(userId, "raw-token", false));
 
 		verify(userSessionMapper).revoke(eq(sessionId), any(Instant.class), eq("USER_LOGOUT"));
 	}
@@ -60,7 +61,7 @@ class LogoutCommandHandlerTest {
 	void doesNothingWhenTokenBlank() {
 		UUID userId = UUID.randomUUID();
 
-		handler.handle(new LogoutCommand(userId, null, false));
+		service.logout(new LogoutCommand(userId, null, false));
 
 		verify(userSessionMapper, never()).revoke(any(UUID.class), any(Instant.class), anyString());
 		verify(userSessionMapper, never()).revokeAllForUser(any(UUID.class), any(Instant.class), anyString());
@@ -73,7 +74,7 @@ class LogoutCommandHandlerTest {
 		when(authTokenService.hashRefreshToken("raw-token")).thenReturn("hash");
 		when(userSessionMapper.findByRefreshTokenHash("hash")).thenReturn(Optional.empty());
 
-		handler.handle(new LogoutCommand(userId, "raw-token", false));
+		service.logout(new LogoutCommand(userId, "raw-token", false));
 
 		verify(userSessionMapper, never()).revoke(any(UUID.class), any(Instant.class), anyString());
 	}
