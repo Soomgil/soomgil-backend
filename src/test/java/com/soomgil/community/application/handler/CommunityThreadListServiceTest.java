@@ -1,5 +1,7 @@
 package com.soomgil.community.application.handler;
 
+import com.soomgil.community.infrastructure.persistence.mapper.ThreadLikeMapper;
+import com.soomgil.community.application.service.CommunityThreadService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -21,13 +23,13 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ListCommunityThreadsQueryHandlerTest {
+class CommunityThreadListServiceTest {
 
 	private final CommunityThreadMapper threadMapper = mock(CommunityThreadMapper.class);
 	private final CommunityThreadAssembler assembler = mock(CommunityThreadAssembler.class);
 
-	private final ListCommunityThreadsQueryHandler handler =
-		new ListCommunityThreadsQueryHandler(threadMapper, assembler);
+	private final CommunityThreadService service =
+		new CommunityThreadService(threadMapper, assembler, mock(ThreadLikeMapper.class));
 
 	@Test
 	@DisplayName("공개 피드는 최신순 page/size 메타데이터와 함께 반환한다")
@@ -37,7 +39,7 @@ class ListCommunityThreadsQueryHandlerTest {
 		when(threadMapper.countFeed(null, null)).thenReturn(42L);
 		when(assembler.toThread(any(CommunityThreadRecord.class), any())).thenReturn(thread());
 
-		PagedCommunityThread result = handler.handle(new ListCommunityThreadsQuery(null, null, null, 0, 20));
+		PagedCommunityThread result = service.listThreads(new ListCommunityThreadsQuery(null, null, null, 0, 20));
 
 		assertThat(result.items()).hasSize(2);
 		assertThat(result.page().page()).isZero();
@@ -53,7 +55,7 @@ class ListCommunityThreadsQueryHandlerTest {
 		when(threadMapper.findFeed(eq(null), eq(null), eq(40), eq(20))).thenReturn(List.of());
 		when(threadMapper.countFeed(null, null)).thenReturn(0L);
 
-		handler.handle(new ListCommunityThreadsQuery(null, null, null, 2, 20));
+		service.listThreads(new ListCommunityThreadsQuery(null, null, null, 2, 20));
 
 		verify(threadMapper).findFeed(null, null, 40, 20);
 	}
@@ -65,7 +67,7 @@ class ListCommunityThreadsQueryHandlerTest {
 		when(threadMapper.findFeed(eq(authorId), eq("성심당"), eq(0), eq(10))).thenReturn(List.of());
 		when(threadMapper.countFeed(authorId, "성심당")).thenReturn(0L);
 
-		handler.handle(new ListCommunityThreadsQuery(null, authorId, "성심당", 0, 10));
+		service.listThreads(new ListCommunityThreadsQuery(null, authorId, "성심당", 0, 10));
 
 		verify(threadMapper).findFeed(authorId, "성심당", 0, 10);
 	}
@@ -76,7 +78,7 @@ class ListCommunityThreadsQueryHandlerTest {
 		when(threadMapper.findFeed(any(), any(), eq(0), eq(100))).thenReturn(List.of());
 		when(threadMapper.countFeed(any(), any())).thenReturn(0L);
 
-		handler.handle(new ListCommunityThreadsQuery(null, null, null, 0, 5000));
+		service.listThreads(new ListCommunityThreadsQuery(null, null, null, 0, 5000));
 
 		verify(threadMapper).findFeed(null, null, 0, 100);
 	}
@@ -87,7 +89,7 @@ class ListCommunityThreadsQueryHandlerTest {
 		when(threadMapper.findFeed(any(), any(), eq(0), eq(20))).thenReturn(List.of());
 		when(threadMapper.countFeed(any(), any())).thenReturn(0L);
 
-		PagedCommunityThread result = handler.handle(new ListCommunityThreadsQuery(null, null, null, 0, 20));
+		PagedCommunityThread result = service.listThreads(new ListCommunityThreadsQuery(null, null, null, 0, 20));
 
 		assertThat(result.items()).isEmpty();
 		assertThat(result.page().totalElements()).isZero();

@@ -1,5 +1,7 @@
 package com.soomgil.community.application.handler;
 
+import com.soomgil.community.application.service.CommunityThreadAssembler;
+import com.soomgil.community.application.service.CommunityThreadService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,15 +26,13 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class CommunityThreadLikeCommandHandlerTest {
+class CommunityThreadReactionServiceTest {
 
 	private final CommunityThreadMapper threadMapper = mock(CommunityThreadMapper.class);
 	private final ThreadLikeMapper threadLikeMapper = mock(ThreadLikeMapper.class);
 
-	private final LikeCommunityThreadCommandHandler likeHandler =
-		new LikeCommunityThreadCommandHandler(threadMapper, threadLikeMapper);
-	private final UnlikeCommunityThreadCommandHandler unlikeHandler =
-		new UnlikeCommunityThreadCommandHandler(threadMapper, threadLikeMapper);
+	private final CommunityThreadService service =
+		new CommunityThreadService(threadMapper, mock(CommunityThreadAssembler.class), threadLikeMapper);
 
 	@Test
 	@DisplayName("좋아요를 누르면 liked=true와 현재 좋아요 수를 반환한다")
@@ -42,7 +42,7 @@ class CommunityThreadLikeCommandHandlerTest {
 		when(threadMapper.findById(threadId)).thenReturn(Optional.of(visibleThread(threadId)));
 		when(threadLikeMapper.countByThreadId(threadId)).thenReturn(3);
 
-		CommunityThreadReactionSummary result = likeHandler.handle(
+		CommunityThreadReactionSummary result = service.likeThread(
 			new LikeCommunityThreadCommand(threadId, userId)
 		);
 
@@ -59,8 +59,8 @@ class CommunityThreadLikeCommandHandlerTest {
 		when(threadMapper.findById(threadId)).thenReturn(Optional.of(visibleThread(threadId)));
 		when(threadLikeMapper.countByThreadId(threadId)).thenReturn(1);
 
-		CommunityThreadReactionSummary first = likeHandler.handle(new LikeCommunityThreadCommand(threadId, userId));
-		CommunityThreadReactionSummary second = likeHandler.handle(new LikeCommunityThreadCommand(threadId, userId));
+		CommunityThreadReactionSummary first = service.likeThread(new LikeCommunityThreadCommand(threadId, userId));
+		CommunityThreadReactionSummary second = service.likeThread(new LikeCommunityThreadCommand(threadId, userId));
 
 		assertThat(first.likeCount()).isEqualTo(1);
 		assertThat(second.likeCount()).isEqualTo(1);
@@ -76,7 +76,7 @@ class CommunityThreadLikeCommandHandlerTest {
 		when(threadMapper.findById(threadId)).thenReturn(Optional.of(visibleThread(threadId)));
 		when(threadLikeMapper.countByThreadId(threadId)).thenReturn(0);
 
-		CommunityThreadReactionSummary result = unlikeHandler.handle(
+		CommunityThreadReactionSummary result = service.unlikeThread(
 			new UnlikeCommunityThreadCommand(threadId, userId)
 		);
 
@@ -94,7 +94,7 @@ class CommunityThreadLikeCommandHandlerTest {
 			Instant.now(), Instant.now(), Instant.now()
 		)));
 
-		assertThatThrownBy(() -> likeHandler.handle(new LikeCommunityThreadCommand(threadId, UUID.randomUUID())))
+		assertThatThrownBy(() -> service.likeThread(new LikeCommunityThreadCommand(threadId, UUID.randomUUID())))
 			.isInstanceOf(CommunityException.class)
 			.satisfies(ex -> assertThat(((CommunityException) ex).errorCode())
 				.isEqualTo(ErrorCode.THREAD_NOT_FOUND));
@@ -108,7 +108,7 @@ class CommunityThreadLikeCommandHandlerTest {
 			threadId, UUID.randomUUID(), "숨김", ModerationStatus.HIDDEN, null, Instant.now(), Instant.now()
 		)));
 
-		assertThatThrownBy(() -> likeHandler.handle(new LikeCommunityThreadCommand(threadId, UUID.randomUUID())))
+		assertThatThrownBy(() -> service.likeThread(new LikeCommunityThreadCommand(threadId, UUID.randomUUID())))
 			.isInstanceOf(CommunityException.class)
 			.satisfies(ex -> assertThat(((CommunityException) ex).errorCode())
 				.isEqualTo(ErrorCode.THREAD_NOT_FOUND));
