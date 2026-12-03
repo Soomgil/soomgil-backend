@@ -11,16 +11,16 @@ import com.soomgil.global.error.ErrorCode;
 import com.soomgil.global.storage.ObjectStorageGateway;
 import com.soomgil.global.storage.PresignedStorageRead;
 import com.soomgil.global.storage.PresignedStorageUpload;
-import com.soomgil.global.storage.StorageReadRequest;
 import com.soomgil.global.storage.StorageObjectKey;
 import com.soomgil.global.storage.StorageObjectMetadata;
+import com.soomgil.global.storage.StorageReadRequest;
 import com.soomgil.global.storage.StorageUploadRequest;
 import com.soomgil.global.storage.StoredObject;
 import com.soomgil.media.application.command.dto.CreateMediaFileCommand;
 import com.soomgil.media.application.command.dto.CreateUploadUrlCommand;
-import com.soomgil.media.application.command.dto.DeleteMediaFileCommand;
 import com.soomgil.media.application.port.LinkedMediaResourceAuthorizer;
 import com.soomgil.media.application.port.MediaFileRepository;
+import com.soomgil.media.application.service.MediaService;
 import com.soomgil.media.domain.model.MediaFileMetadata;
 import com.soomgil.media.domain.model.MediaPurpose;
 import com.soomgil.media.domain.policy.MediaObjectKeyPolicy;
@@ -40,7 +40,7 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
-class MediaCommandHandlersTest {
+class MediaApplicationTest {
 
 	private static final UUID USER_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
 	private static final UUID OTHER_USER_ID = UUID.fromString("10000000-0000-0000-0000-000000000002");
@@ -55,17 +55,14 @@ class MediaCommandHandlersTest {
 	@Test
 	void createsPresignedUploadForOwnedPurposeKey() {
 		FakeStorage storage = new FakeStorage();
-		CreateUploadUrlCommandHandler handler = new CreateUploadUrlCommandHandler(
-			storage, uploadPolicy, keyPolicy, mock(MediaUploadIntentMapper.class), TIME, IDS
-		);
+		MediaService service = mediaService(storage, new FakeRepository());
 
-		var result = handler.handle(new CreateUploadUrlCommand(
+		var result = service.createUploadUrl(new CreateUploadUrlCommand(
 			USER_ID, "../../avatar.jpg", "image/jpeg", 1024L, MediaPurpose.PROFILE_IMAGE
 		));
 
-		assertThat(result.objectKey()).isEqualTo(
-			"media/10000000-0000-0000-0000-000000000001/profile-image/20000000-0000-0000-0000-000000000001.jpg"
-		);
+		assertThat(result.objectKey()).startsWith("media/" + USER_ID + "/profile-image/").endsWith(".jpg");
+		assertThat(storage.uploadRequest.objectKey().value()).isEqualTo(result.objectKey());
 		assertThat(result.method()).isEqualTo("PUT");
 		assertThat(storage.uploadRequest.contentType()).isEqualTo("image/jpeg");
 		assertThat(storage.uploadRequest.byteSize()).isEqualTo(1024L);
@@ -83,7 +80,11 @@ class MediaCommandHandlersTest {
 			uploadPolicy, keyPolicy, TIME, intentMapper(key), IDS
 		);
 
-		MediaFileMetadata result = handler.handle(new CreateMediaFileCommand(
+		MediaService service = new MediaService(
+			handler, repository, storage, keyPolicy, mock(LinkedMediaResourceAuthorizer.class),
+			uploadPolicy, mock(MediaUploadIntentMapper.class), TIME
+		);
+		MediaFileMetadata result = service.createMediaFile(new CreateMediaFileCommand(
 			USER_ID, key.value(), URI.create("https://untrusted.example/file.png"), "image/png", storage.bytes.length,
 			800, 600, null, null
 		));
@@ -166,9 +167,9 @@ class MediaCommandHandlersTest {
 	void softDeletesOwnedMediaAndSchedulesPurgeAfterSevenDays() {
 		FakeRepository repository = new FakeRepository();
 		repository.found = metadata(USER_ID, "ACTIVE");
-		DeleteMediaFileCommandHandler handler = new DeleteMediaFileCommandHandler(repository, TIME);
+		MediaService service = mediaService(new FakeStorage(), repository);
 
-		handler.handle(new DeleteMediaFileCommand(USER_ID, GENERATED_ID));
+		service.deleteMediaFile(USER_ID, GENERATED_ID);
 
 		assertThat(repository.deletedAt).isEqualTo(NOW);
 		assertThat(repository.purgeAfter).isEqualTo(NOW.plusSeconds(7 * 24 * 60 * 60L));
@@ -178,11 +179,18 @@ class MediaCommandHandlersTest {
 	void rejectsDeleteByNonOwner() {
 		FakeRepository repository = new FakeRepository();
 		repository.found = metadata(OTHER_USER_ID, "ACTIVE");
-		DeleteMediaFileCommandHandler handler = new DeleteMediaFileCommandHandler(repository, TIME);
+		MediaService service = mediaService(new FakeStorage(), repository);
 
-		assertThatThrownBy(() -> handler.handle(new DeleteMediaFileCommand(USER_ID, GENERATED_ID)))
+		assertThatThrownBy(() -> service.deleteMediaFile(USER_ID, GENERATED_ID))
 			.isInstanceOfSatisfying(BusinessException.class, exception ->
 				assertThat(exception.errorCode()).isEqualTo(ErrorCode.MEDIA_OWNER_REQUIRED));
+	}
+
+	private MediaService mediaService(FakeStorage storage, FakeRepository repository) {
+		return new MediaService(
+			mock(CreateMediaFileCommandHandler.class), repository, storage, keyPolicy,
+			mock(LinkedMediaResourceAuthorizer.class), uploadPolicy, mock(MediaUploadIntentMapper.class), TIME
+		);
 	}
 
 	private StoredObject storedObject(
