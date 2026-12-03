@@ -1,5 +1,6 @@
 package com.soomgil.user.application.handler;
 
+import com.soomgil.user.application.UserSettingsService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,15 +25,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link UpdateMySettingsCommandHandler} 단위 테스트.
+ * {@link UserSettingsService} 단위 테스트.
  *
  * <p>부분 update, validation, marketing timestamp 전환 동기화, row 부재 실패를 검증한다.
  */
-class UpdateMySettingsCommandHandlerTest {
+class UserSettingsServiceCommandTest {
 
 	private final UserMeSettingsMapper settingsMapper = mock(UserMeSettingsMapper.class);
-	private final UpdateMySettingsCommandHandler handler =
-		new UpdateMySettingsCommandHandler(settingsMapper);
+	private final UserSettingsService handler =
+		new UserSettingsService(settingsMapper);
 
 	@Test
 	@DisplayName("command의 null이 아닌 필드만 merge하여 write mapper로 전체 row를 쓴다")
@@ -44,7 +45,7 @@ class UpdateMySettingsCommandHandlerTest {
 		when(settingsMapper.findByUserId(userId)).thenReturn(Optional.of(current));
 		when(settingsMapper.updateRecord(eq(userId), any(UserSettingsRecord.class))).thenReturn(1);
 
-		UserSettings result = handler.handle(new UpdateMySettingsCommand(
+		UserSettings result = handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, "en", null, null, null
 		));
 
@@ -67,7 +68,7 @@ class UpdateMySettingsCommandHandlerTest {
 		when(settingsMapper.updateRecord(eq(userId), any(UserSettingsRecord.class))).thenReturn(1);
 
 		OffsetDateTime before = OffsetDateTime.now();
-		UserSettings result = handler.handle(new UpdateMySettingsCommand(
+		UserSettings result = handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, null, null, true, null
 		));
 		OffsetDateTime after = OffsetDateTime.now();
@@ -89,7 +90,7 @@ class UpdateMySettingsCommandHandlerTest {
 		when(settingsMapper.updateRecord(eq(userId), any(UserSettingsRecord.class))).thenReturn(1);
 
 		OffsetDateTime before = OffsetDateTime.now();
-		UserSettings result = handler.handle(new UpdateMySettingsCommand(
+		UserSettings result = handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, null, null, false, null
 		));
 		OffsetDateTime after = OffsetDateTime.now();
@@ -111,7 +112,7 @@ class UpdateMySettingsCommandHandlerTest {
 		when(settingsMapper.findByUserId(userId)).thenReturn(Optional.of(current));
 		when(settingsMapper.updateRecord(eq(userId), any(UserSettingsRecord.class))).thenReturn(1);
 
-		UserSettings result = handler.handle(new UpdateMySettingsCommand(
+		UserSettings result = handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, null, null, false, null
 		));
 
@@ -129,7 +130,7 @@ class UpdateMySettingsCommandHandlerTest {
 		when(settingsMapper.findByUserId(userId)).thenReturn(Optional.of(current));
 		when(settingsMapper.updateRecord(eq(userId), any(UserSettingsRecord.class))).thenReturn(1);
 
-		UserSettings result = handler.handle(new UpdateMySettingsCommand(
+		UserSettings result = handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, "en", null, null, false
 		));
 
@@ -147,7 +148,7 @@ class UpdateMySettingsCommandHandlerTest {
 		);
 		when(settingsMapper.findByUserId(userId)).thenReturn(Optional.of(current));
 
-		assertThatThrownBy(() -> handler.handle(new UpdateMySettingsCommand(
+		assertThatThrownBy(() -> handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, null, "Foo/Bar", null, null
 		)))
 			.isInstanceOf(BusinessException.class)
@@ -166,7 +167,7 @@ class UpdateMySettingsCommandHandlerTest {
 		);
 		when(settingsMapper.findByUserId(userId)).thenReturn(Optional.of(current));
 
-		assertThatThrownBy(() -> handler.handle(new UpdateMySettingsCommand(
+		assertThatThrownBy(() -> handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, "ja", null, null, null
 		)))
 			.isInstanceOf(UserException.class)
@@ -180,7 +181,7 @@ class UpdateMySettingsCommandHandlerTest {
 		UUID userId = UUID.randomUUID();
 		when(settingsMapper.findByUserId(userId)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> handler.handle(new UpdateMySettingsCommand(
+		assertThatThrownBy(() -> handler.updateMySettings(new UpdateMySettingsCommand(
 			userId, "en", null, null, null
 		)))
 			.isInstanceOf(BusinessException.class)

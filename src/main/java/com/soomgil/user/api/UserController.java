@@ -1,5 +1,6 @@
 package com.soomgil.user.api;
 
+import com.soomgil.user.application.UserSettingsService;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
 import com.soomgil.auth.application.query.GetCurrentUserQuery;
 import com.soomgil.common.api.ApiControllerSupport;
@@ -13,12 +14,10 @@ import com.soomgil.user.api.dto.UserSettings;
 import com.soomgil.user.application.command.RequestAccountDeletionCommand;
 import com.soomgil.user.application.command.UpdateMeCommand;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
-import com.soomgil.user.application.handler.GetMySettingsQueryHandler;
 import com.soomgil.user.application.handler.GetUserPublicProfileQueryHandler;
 import com.soomgil.user.application.handler.RequestAccountDeletionCommandHandler;
 import com.soomgil.user.application.handler.SearchUsersQueryHandler;
 import com.soomgil.user.application.handler.UpdateMeCommandHandler;
-import com.soomgil.user.application.handler.UpdateMySettingsCommandHandler;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.application.query.SearchUsersQuery;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -53,8 +52,7 @@ public class UserController extends ApiControllerSupport {
 	private final GetCurrentUserQueryHandler getCurrentUserQueryHandler;
 	private final UpdateMeCommandHandler updateMeCommandHandler;
 	private final RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler;
-	private final GetMySettingsQueryHandler getMySettingsQueryHandler;
-	private final UpdateMySettingsCommandHandler updateMySettingsCommandHandler;
+	private final UserSettingsService userSettingsService;
 	private final SearchUsersQueryHandler searchUsersQueryHandler;
 	private final GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler;
 
@@ -62,16 +60,14 @@ public class UserController extends ApiControllerSupport {
 		GetCurrentUserQueryHandler getCurrentUserQueryHandler,
 		UpdateMeCommandHandler updateMeCommandHandler,
 		RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler,
-		GetMySettingsQueryHandler getMySettingsQueryHandler,
-		UpdateMySettingsCommandHandler updateMySettingsCommandHandler,
+		UserSettingsService userSettingsService,
 		SearchUsersQueryHandler searchUsersQueryHandler,
 		GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler
 	) {
 		this.getCurrentUserQueryHandler = getCurrentUserQueryHandler;
 		this.updateMeCommandHandler = updateMeCommandHandler;
 		this.requestAccountDeletionCommandHandler = requestAccountDeletionCommandHandler;
-		this.getMySettingsQueryHandler = getMySettingsQueryHandler;
-		this.updateMySettingsCommandHandler = updateMySettingsCommandHandler;
+		this.userSettingsService = userSettingsService;
 		this.searchUsersQueryHandler = searchUsersQueryHandler;
 		this.getUserPublicProfileQueryHandler = getUserPublicProfileQueryHandler;
 	}
@@ -105,7 +101,7 @@ public class UserController extends ApiControllerSupport {
 
 	@GetMapping("/me/settings")
 	public UserSettings getMySettings(@AuthenticationPrincipal CurrentUser currentUser) {
-		return getMySettingsQueryHandler.handle(
+		return userSettingsService.getMySettings(
 			new com.soomgil.user.application.query.GetMySettingsQuery(currentUser.userId())
 		);
 	}
@@ -115,7 +111,7 @@ public class UserController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody UpdateUserSettingsRequest request
 	) {
-		return updateMySettingsCommandHandler.handle(new UpdateMySettingsCommand(
+		return userSettingsService.updateMySettings(new UpdateMySettingsCommand(
 			currentUser.userId(),
 			request.displayLanguage(),
 			request.timezone(),

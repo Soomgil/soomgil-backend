@@ -1,5 +1,6 @@
 package com.soomgil.user.api;
 
+import com.soomgil.user.application.UserSettingsService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -32,12 +33,10 @@ import com.soomgil.user.api.dto.UserSummary;
 import com.soomgil.user.application.command.RequestAccountDeletionCommand;
 import com.soomgil.user.application.command.UpdateMeCommand;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
-import com.soomgil.user.application.handler.GetMySettingsQueryHandler;
 import com.soomgil.user.application.handler.GetUserPublicProfileQueryHandler;
 import com.soomgil.user.application.handler.RequestAccountDeletionCommandHandler;
 import com.soomgil.user.application.handler.SearchUsersQueryHandler;
 import com.soomgil.user.application.handler.UpdateMeCommandHandler;
-import com.soomgil.user.application.handler.UpdateMySettingsCommandHandler;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.application.query.SearchUsersQuery;
 import java.time.OffsetDateTime;
@@ -93,9 +92,7 @@ class UserControllerWebMvcTest {
 	@MockBean
 	private RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler;
 	@MockBean
-	private GetMySettingsQueryHandler getMySettingsQueryHandler;
-	@MockBean
-	private UpdateMySettingsCommandHandler updateMySettingsCommandHandler;
+	private UserSettingsService userSettingsService;
 	@MockBean
 	private SearchUsersQueryHandler searchUsersQueryHandler;
 	@MockBean
@@ -172,7 +169,7 @@ class UserControllerWebMvcTest {
 		UserSettings settings = new UserSettings(
 			"ko", "Asia/Seoul", false, null, null, true
 		);
-		when(getMySettingsQueryHandler.handle(any(com.soomgil.user.application.query.GetMySettingsQuery.class)))
+		when(userSettingsService.getMySettings(any(com.soomgil.user.application.query.GetMySettingsQuery.class)))
 			.thenReturn(settings);
 
 		mockMvc.perform(get("/api/v1/me/settings").with(asCurrentUser()))
@@ -184,7 +181,7 @@ class UserControllerWebMvcTest {
 	@Test
 	@DisplayName("PATCH /me/settings - timezone이 유효하지 않으면 422 INVALID_TIMEZONE을 반환한다")
 	void patchMySettingsRejectsInvalidTimezone() throws Exception {
-		when(updateMySettingsCommandHandler.handle(any(UpdateMySettingsCommand.class)))
+		when(userSettingsService.updateMySettings(any(UpdateMySettingsCommand.class)))
 			.thenThrow(new BusinessException(ErrorCode.INVALID_TIMEZONE));
 
 		UpdateUserSettingsRequest requestBody = new UpdateUserSettingsRequest(

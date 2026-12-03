@@ -1,41 +1,66 @@
-package com.soomgil.user.application.handler;
+package com.soomgil.user.application;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
+import com.soomgil.global.cache.MyPageCached;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.api.dto.UserSettings;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
+import com.soomgil.user.application.query.GetMySettingsQuery;
 import com.soomgil.user.domain.model.UserException;
 import com.soomgil.user.domain.model.UserSettingsRecord;
 import com.soomgil.user.domain.policy.UserSettingsPolicy;
 import com.soomgil.user.infrastructure.persistence.UserMeSettingsMapper;
 import java.time.OffsetDateTime;
-import org.springframework.stereotype.Component;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * 현재 로그인 사용자의 설정을 부분 update한다.
- *
- * <p>흐름:
- * <ol>
- *   <li>현재 설정 row 조회. 없으면 {@code PROFILE_NOT_FOUND}.</li>
- *   <li>command의 {@code null}이 아닌 필드를 row에 merge.</li>
- *   <li>{@code timezone}/{@code displayLanguage} 변경 시 policy로 유효성 검증.</li>
- *   <li>{@code marketingEmailOptIn} 전환 방향에 따라 {@code opted_in_at}/{@code opted_out_at} 갱신.</li>
- *   <li>전체 row를 다시 쓰고 갱신된 {@link UserSettings} 반환.</li>
- * </ol>
- */
-@Component
-@Transactional
-public class UpdateMySettingsCommandHandler {
+/** 계정의 개인 설정을 조회하고 변경한다. */
+@Service
+public class UserSettingsService {
+
+	private static final String DEFAULT_LANGUAGE = "ko";
+	private static final String DEFAULT_TIMEZONE = "Asia/Seoul";
 
 	private final UserMeSettingsMapper settingsMapper;
 
-	public UpdateMySettingsCommandHandler(UserMeSettingsMapper settingsMapper) {
+	public UserSettingsService(UserMeSettingsMapper settingsMapper) {
 		this.settingsMapper = settingsMapper;
 	}
 
+	/** 설정이 없으면 기본 설정을 반환한다. */
+	@Transactional(readOnly = true)
+	@MyPageCached("profile")
+	public UserSettings getMySettings(GetMySettingsQuery query) {
+		UserSettingsRecord record = settingsMapper.findByUserId(query.userId())
+			.orElseGet(() -> defaultSettings(query.userId()));
+
+		return new UserSettings(
+			record.displayLanguage(),
+			record.timezone(),
+			record.marketingEmailOptIn(),
+			record.marketingEmailOptedInAt(),
+			record.marketingEmailOptedOutAt(),
+			record.tripInviteEmailOptIn()
+		);
+	}
+
+	private UserSettingsRecord defaultSettings(UUID userId) {
+		return new UserSettingsRecord(
+			userId,
+			DEFAULT_LANGUAGE,
+			DEFAULT_TIMEZONE,
+			false,
+			null,
+			null,
+			true
+		);
+	}
+
+	/** 부분 변경을 저장하고 커밋 후 프로필 캐시를 무효화한다. */
+	@Transactional
 	@InvalidatesMyPageCache({"profile"})
-	public UserSettings handle(UpdateMySettingsCommand command) {
+	public UserSettings updateMySettings(UpdateMySettingsCommand command) {
 		UserSettingsRecord current = settingsMapper.findByUserId(command.userId())
 			.orElseThrow(() -> new UserException(ErrorCode.PROFILE_NOT_FOUND,
 				"User settings row not found for user: " + command.userId()));
