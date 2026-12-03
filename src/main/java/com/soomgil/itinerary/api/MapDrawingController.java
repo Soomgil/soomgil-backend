@@ -1,5 +1,6 @@
 package com.soomgil.itinerary.api;
 
+import com.soomgil.itinerary.application.service.MapDrawingService;
 import com.soomgil.collaboration.api.dto.VersionedCommandRequest;
 import com.soomgil.collaboration.infrastructure.web.HttpCollaborationSessionIdProvider;
 import com.soomgil.common.id.Ids;
@@ -16,9 +17,6 @@ import com.soomgil.itinerary.application.command.dto.DeleteMapDrawingsCommand;
 import com.soomgil.itinerary.application.command.dto.ItineraryMutationResult;
 import com.soomgil.itinerary.application.command.dto.MapDrawingView;
 import com.soomgil.itinerary.application.command.dto.UpdateMapDrawingCommand;
-import com.soomgil.itinerary.application.command.handler.CreateMapDrawingHandler;
-import com.soomgil.itinerary.application.command.handler.DeleteMapDrawingHandler;
-import com.soomgil.itinerary.application.command.handler.UpdateMapDrawingHandler;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.UUID;
@@ -40,20 +38,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/trips/{tripId}/map-drawings")
 public class MapDrawingController {
 
-	private final CreateMapDrawingHandler createHandler;
-	private final UpdateMapDrawingHandler updateHandler;
-	private final DeleteMapDrawingHandler deleteHandler;
+	private final MapDrawingService mapDrawingService;
 	private final HttpCollaborationSessionIdProvider sessionIdProvider;
 
 	public MapDrawingController(
-		CreateMapDrawingHandler createHandler,
-		UpdateMapDrawingHandler updateHandler,
-		DeleteMapDrawingHandler deleteHandler,
+		MapDrawingService mapDrawingService,
 		HttpCollaborationSessionIdProvider sessionIdProvider
 	) {
-		this.createHandler = createHandler;
-		this.updateHandler = updateHandler;
-		this.deleteHandler = deleteHandler;
+		this.mapDrawingService = mapDrawingService;
 		this.sessionIdProvider = sessionIdProvider;
 	}
 
@@ -66,7 +58,7 @@ public class MapDrawingController {
 		Principal principal
 	) {
 		UUID userId = currentUserId(principal);
-		return toResponse(createHandler.handle(new CreateMapDrawingCommand(
+		return toResponse(mapDrawingService.createDrawing(new CreateMapDrawingCommand(
 			tripId,
 			userId,
 			request.baseVersion(),
@@ -92,7 +84,7 @@ public class MapDrawingController {
 		Principal principal
 	) {
 		UUID userId = currentUserId(principal);
-		return toResponse(updateHandler.handle(new UpdateMapDrawingCommand(
+		return toResponse(mapDrawingService.updateDrawing(new UpdateMapDrawingCommand(
 			tripId,
 			userId,
 			request.baseVersion(),
@@ -116,7 +108,7 @@ public class MapDrawingController {
 		Principal principal
 	) {
 		UUID userId = currentUserId(principal);
-		return toResponse(deleteHandler.handle(new DeleteMapDrawingCommand(
+		return toResponse(mapDrawingService.deleteDrawing(new DeleteMapDrawingCommand(
 			tripId,
 			userId,
 			request.baseVersion(),
@@ -133,7 +125,7 @@ public class MapDrawingController {
 		Principal principal
 	) {
 		UUID userId = currentUserId(principal);
-		return toResponse(deleteHandler.handle(new DeleteMapDrawingsCommand(
+		return toResponse(mapDrawingService.deleteDrawings(new DeleteMapDrawingsCommand(
 			tripId,
 			userId,
 			request.baseVersion(),

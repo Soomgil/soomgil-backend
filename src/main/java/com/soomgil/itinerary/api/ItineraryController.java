@@ -1,5 +1,6 @@
 package com.soomgil.itinerary.api;
 
+import com.soomgil.itinerary.application.service.ItineraryService;
 import com.soomgil.collaboration.api.dto.VersionedCommandRequest;
 import com.soomgil.common.api.ApiControllerSupport;
 import com.soomgil.common.id.Ids;
@@ -36,20 +37,9 @@ import com.soomgil.itinerary.application.command.dto.MapDrawingView;
 import com.soomgil.itinerary.application.command.dto.ReorderItineraryCommand;
 import com.soomgil.itinerary.application.command.dto.RouteSegmentView;
 import com.soomgil.itinerary.application.port.RouteCoordinate;
-import com.soomgil.itinerary.application.command.handler.CreateItineraryDayHandler;
-import com.soomgil.itinerary.application.command.handler.CreateItineraryItemHandler;
-import com.soomgil.itinerary.application.command.handler.DeleteItineraryDayHandler;
-import com.soomgil.itinerary.application.command.handler.DeleteRouteSegmentHandler;
-import com.soomgil.itinerary.application.command.handler.DeleteItineraryItemHandler;
-import com.soomgil.itinerary.application.command.handler.MapMatchRouteHandler;
-import com.soomgil.itinerary.application.command.handler.ReorderItineraryHandler;
-import com.soomgil.itinerary.application.command.handler.UpdateItineraryDayHandler;
-import com.soomgil.itinerary.application.command.handler.UpdateItineraryItemHandler;
-import com.soomgil.itinerary.application.command.handler.UpdateRouteSegmentHandler;
 import com.soomgil.itinerary.application.query.dto.FindItineraryQuery;
 import com.soomgil.itinerary.application.query.dto.ItineraryDayDetailView;
 import com.soomgil.itinerary.application.query.dto.ItineraryView;
-import com.soomgil.itinerary.application.query.handler.FindItineraryHandler;
 import com.soomgil.place.api.dto.PlaceProvider;
 import com.soomgil.place.api.dto.PlaceRef;
 import com.soomgil.place.api.dto.PlaceSourceStatus;
@@ -76,59 +66,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/trips/{tripId}/itinerary")
 public class ItineraryController extends ApiControllerSupport {
 
-	private final CreateItineraryDayHandler createItineraryDayHandler;
-	private final CreateItineraryItemHandler createItineraryItemHandler;
-	private final ReorderItineraryHandler reorderItineraryHandler;
-	private final MapMatchRouteHandler mapMatchRouteHandler;
-	private final FindItineraryHandler findItineraryHandler;
-	private final DeleteRouteSegmentHandler deleteRouteSegmentHandler;
-	private final UpdateItineraryDayHandler updateItineraryDayHandler;
-	private final DeleteItineraryItemHandler deleteItineraryItemHandler;
-	private final UpdateItineraryItemHandler updateItineraryItemHandler;
-	private final DeleteItineraryDayHandler deleteItineraryDayHandler;
-	private final UpdateRouteSegmentHandler updateRouteSegmentHandler;
+	private final ItineraryService itineraryService;
 
 	public ItineraryController(
-		CreateItineraryDayHandler createItineraryDayHandler,
-		CreateItineraryItemHandler createItineraryItemHandler,
-		ReorderItineraryHandler reorderItineraryHandler,
-		MapMatchRouteHandler mapMatchRouteHandler,
-		FindItineraryHandler findItineraryHandler,
-		DeleteRouteSegmentHandler deleteRouteSegmentHandler,
-		UpdateItineraryDayHandler updateItineraryDayHandler,
-		DeleteItineraryItemHandler deleteItineraryItemHandler,
-		UpdateItineraryItemHandler updateItineraryItemHandler,
-		DeleteItineraryDayHandler deleteItineraryDayHandler,
-		UpdateRouteSegmentHandler updateRouteSegmentHandler
+		ItineraryService itineraryService
 	) {
-		this.createItineraryDayHandler = Objects.requireNonNull(
-			createItineraryDayHandler,
-			"createItineraryDayHandler must not be null"
-		);
-		this.createItineraryItemHandler = Objects.requireNonNull(
-			createItineraryItemHandler,
-			"createItineraryItemHandler must not be null"
-		);
-		this.reorderItineraryHandler = Objects.requireNonNull(
-			reorderItineraryHandler,
-			"reorderItineraryHandler must not be null"
-		);
-		this.mapMatchRouteHandler = Objects.requireNonNull(mapMatchRouteHandler, "mapMatchRouteHandler must not be null");
-		this.findItineraryHandler = Objects.requireNonNull(findItineraryHandler, "findItineraryHandler must not be null");
-		this.deleteRouteSegmentHandler = Objects.requireNonNull(
-			deleteRouteSegmentHandler,
-			"deleteRouteSegmentHandler must not be null"
-		);
-		this.updateItineraryDayHandler = Objects.requireNonNull(updateItineraryDayHandler, "updateItineraryDayHandler must not be null");
-		this.deleteItineraryItemHandler = Objects.requireNonNull(deleteItineraryItemHandler, "deleteItineraryItemHandler must not be null");
-		this.updateItineraryItemHandler = Objects.requireNonNull(updateItineraryItemHandler, "updateItineraryItemHandler must not be null");
-		this.deleteItineraryDayHandler = Objects.requireNonNull(deleteItineraryDayHandler, "deleteItineraryDayHandler must not be null");
-		this.updateRouteSegmentHandler = Objects.requireNonNull(updateRouteSegmentHandler, "updateRouteSegmentHandler must not be null");
+		this.itineraryService = Objects.requireNonNull(itineraryService, "itineraryService must not be null");
 	}
 
 	@GetMapping
 	public Itinerary getItinerary(@PathVariable UUID tripId, Principal principal) {
-		return toItinerary(findItineraryHandler.handle(new FindItineraryQuery(tripId, currentUserId(principal))));
+		return toItinerary(itineraryService.findItinerary(new FindItineraryQuery(tripId, currentUserId(principal))));
 	}
 
 	@PostMapping("/days")
@@ -138,7 +86,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody CreateItineraryDayRequest request,
 		Principal principal
 	) {
-		return toResponse(createItineraryDayHandler.handle(new CreateItineraryDayCommand(
+		return toResponse(itineraryService.createDay(new CreateItineraryDayCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -157,7 +105,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody UpdateItineraryDayRequest request,
 		Principal principal
 	) {
-		return toResponse(updateItineraryDayHandler.handle(new UpdateItineraryDayCommand(
+		return toResponse(itineraryService.updateDay(new UpdateItineraryDayCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -176,7 +124,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody VersionedCommandRequest request,
 		Principal principal
 	) {
-		return toResponse(deleteItineraryDayHandler.handle(new DeleteItineraryDayCommand(
+		return toResponse(itineraryService.deleteDay(new DeleteItineraryDayCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -191,7 +139,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody CreateItineraryItemRequest request,
 		Principal principal
 	) {
-		return toResponse(createItineraryItemHandler.handle(new CreateItineraryItemCommand(
+		return toResponse(itineraryService.createItem(new CreateItineraryItemCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -215,7 +163,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody UpdateItineraryItemRequest request,
 		Principal principal
 	) {
-		return toResponse(updateItineraryItemHandler.handle(new UpdateItineraryItemCommand(
+		return toResponse(itineraryService.updateItem(new UpdateItineraryItemCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -237,7 +185,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody VersionedCommandRequest request,
 		Principal principal
 	) {
-		return toResponse(deleteItineraryItemHandler.handle(new DeleteItineraryItemCommand(
+		return toResponse(itineraryService.deleteItem(new DeleteItineraryItemCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -251,7 +199,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody ReorderItineraryRequest request,
 		Principal principal
 	) {
-		return toResponse(reorderItineraryHandler.handle(new ReorderItineraryCommand(
+		return toResponse(itineraryService.reorder(new ReorderItineraryCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -273,7 +221,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody MapMatchRouteRequest request,
 		Principal principal
 	) {
-		MapMatchRouteResult result = mapMatchRouteHandler.handle(new MapMatchRouteCommand(
+		MapMatchRouteResult result = itineraryService.matchRoute(new MapMatchRouteCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -308,7 +256,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody UpdateRouteRequest request,
 		Principal principal
 	) {
-		return toResponse(updateRouteSegmentHandler.handle(new UpdateRouteSegmentCommand(
+		return toResponse(itineraryService.updateRouteSegment(new UpdateRouteSegmentCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),
@@ -328,7 +276,7 @@ public class ItineraryController extends ApiControllerSupport {
 		@Valid @RequestBody VersionedCommandRequest request,
 		Principal principal
 	) {
-		return toResponse(deleteRouteSegmentHandler.handle(new DeleteRouteSegmentCommand(
+		return toResponse(itineraryService.deleteRouteSegment(new DeleteRouteSegmentCommand(
 			tripId,
 			currentUserId(principal),
 			request.baseVersion(),

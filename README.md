@@ -87,7 +87,8 @@ docker compose up -d
 
 기본 원칙:
 
-- Controller는 command/query handler를 호출합니다.
+- Controller는 요청과 응답을 매핑하고 application 서비스나 유스케이스 handler를 호출합니다.
+- 관련 기능은 서비스 메서드로 묶고, 복수 호출자가 공유하거나 복잡한 유스케이스는 별도 handler에서 처리할 수 있습니다.
 - Command는 상태 변경, Query는 조회 책임을 가집니다.
 - 각 handler의 `handle()` 시그니처에 요청과 반환 타입을 직접 선언합니다.
 - DB 접근은 MyBatis mapper와 repository에서 처리합니다.

@@ -1,5 +1,7 @@
 package com.soomgil.itinerary.api;
 
+import com.soomgil.itinerary.application.service.MapDrawingService;
+import com.soomgil.itinerary.application.service.ItineraryService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -473,17 +475,19 @@ class ItineraryControllerTest {
 		var sessionRegistry = new com.soomgil.collaboration.infrastructure.websocket.CollaborationWebSocketSessionRegistry();
 		sessionRegistry.register("session-1", USER_ID);
 		return new MapDrawingController(
-			new CreateMapDrawingHandler(
-				repository, eventRepository, accessGuard,
-				() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper()
-			),
-			new UpdateMapDrawingHandler(
-				repository, eventRepository, accessGuard,
-				() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper()
-			),
-			new DeleteMapDrawingHandler(
-				repository, eventRepository, accessGuard,
-				() -> Instant.parse("2026-06-17T00:00:00Z")
+			new MapDrawingService(
+				new CreateMapDrawingHandler(
+					repository, eventRepository, accessGuard,
+					() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper()
+				),
+				new UpdateMapDrawingHandler(
+					repository, eventRepository, accessGuard,
+					() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper()
+				),
+				new DeleteMapDrawingHandler(
+					repository, eventRepository, accessGuard,
+					() -> Instant.parse("2026-06-17T00:00:00Z")
+				)
 			),
 			new com.soomgil.collaboration.infrastructure.web.HttpCollaborationSessionIdProvider(sessionRegistry)
 		);
@@ -498,18 +502,20 @@ class ItineraryControllerTest {
 		var sessionRegistry = new com.soomgil.collaboration.infrastructure.websocket.CollaborationWebSocketSessionRegistry();
 		sessionRegistry.register("session-1", USER_ID);
 		return new MapDrawingController(
-			new CreateMapDrawingHandler(
-				repository, eventRepository, accessGuard,
-				() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper()
-			),
-			new UpdateMapDrawingHandler(
-				repository, eventRepository, accessGuard,
-				() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper(),
-				new com.soomgil.itinerary.domain.policy.MapDrawingObjectPolicy(), leaseStore
-			),
-			new DeleteMapDrawingHandler(
-				repository, eventRepository, accessGuard,
-				() -> Instant.parse("2026-06-17T00:00:00Z"), leaseStore
+			new MapDrawingService(
+				new CreateMapDrawingHandler(
+					repository, eventRepository, accessGuard,
+					() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper()
+				),
+				new UpdateMapDrawingHandler(
+					repository, eventRepository, accessGuard,
+					() -> Instant.parse("2026-06-17T00:00:00Z"), new ObjectMapper(),
+					new com.soomgil.itinerary.domain.policy.MapDrawingObjectPolicy(), leaseStore
+				),
+				new DeleteMapDrawingHandler(
+					repository, eventRepository, accessGuard,
+					() -> Instant.parse("2026-06-17T00:00:00Z"), leaseStore
+				)
 			),
 			new com.soomgil.collaboration.infrastructure.web.HttpCollaborationSessionIdProvider(sessionRegistry)
 		);
@@ -517,7 +523,7 @@ class ItineraryControllerTest {
 
 	private ItineraryController controller(StubItineraryCommandRepository repository) {
 		CapturingEventRepository eventRepository = new CapturingEventRepository();
-		return new ItineraryController(
+		return new ItineraryController(new ItineraryService(
 			new CreateItineraryDayHandler(
 				repository,
 				eventRepository,
@@ -592,7 +598,7 @@ class ItineraryControllerTest {
 				new ObjectMapper(),
 				org.mockito.Mockito.mock(com.soomgil.itinerary.application.port.MapMatchingClient.class)
 			)
-		);
+		));
 	}
 
 	private static class StubItineraryQueryRepository implements ItineraryQueryRepository {
