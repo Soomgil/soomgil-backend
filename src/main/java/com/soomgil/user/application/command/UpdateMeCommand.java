@@ -1,7 +1,5 @@
 package com.soomgil.user.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.user.api.dto.User;
 import java.util.UUID;
 
 /**
@@ -26,5 +24,5 @@ public record UpdateMeCommand(
 	UUID profileMediaFileId,
 	String bio,
 	com.soomgil.user.api.dto.UserProfileVisibility profileVisibility
-) implements Command<User> {
+) {
 }

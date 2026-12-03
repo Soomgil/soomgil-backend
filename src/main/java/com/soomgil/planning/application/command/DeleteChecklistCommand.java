@@ -1,7 +1,5 @@
 package com.soomgil.planning.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.planning.api.dto.PlanningMutationResponse;
 import java.util.UUID;
 
 /**
@@ -17,5 +15,5 @@ public record DeleteChecklistCommand(
 	UUID tripId,
 	UUID checklistId,
 	UUID actorUserId
-) implements Command<PlanningMutationResponse> {
+) {
 }

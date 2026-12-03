@@ -1,6 +1,5 @@
 package com.soomgil.planning.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.planning.api.dto.ChecklistMemberStatus;
 import com.soomgil.planning.api.dto.PlanningMutationResponse;
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class UpdateChecklistMemberStatusCommandHandler implements CommandHandler<UpdateChecklistMemberStatusCommand, PlanningMutationResponse> {
+public class UpdateChecklistMemberStatusCommandHandler {
 
 	private final ChecklistItemMapper itemMapper;
 	private final ChecklistMemberStatusMapper statusMapper;
@@ -50,7 +49,6 @@ public class UpdateChecklistMemberStatusCommandHandler implements CommandHandler
 		this.broadcaster = broadcaster;
 	}
 
-	@Override
 	public PlanningMutationResponse handle(UpdateChecklistMemberStatusCommand command) {
 		accessChecker.requireMember(command.tripId(), command.actorUserId());
 

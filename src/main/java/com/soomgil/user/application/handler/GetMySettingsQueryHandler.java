@@ -1,7 +1,6 @@
 package com.soomgil.user.application.handler;
 
 import com.soomgil.global.cache.MyPageCached;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.user.api.dto.UserSettings;
 import com.soomgil.user.application.query.GetMySettingsQuery;
 import com.soomgil.user.domain.model.UserSettingsRecord;
@@ -20,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class GetMySettingsQueryHandler implements QueryHandler<GetMySettingsQuery, UserSettings> {
+public class GetMySettingsQueryHandler {
 
 	private static final String DEFAULT_LANGUAGE = "ko";
 	private static final String DEFAULT_TIMEZONE = "Asia/Seoul";
@@ -31,7 +30,6 @@ public class GetMySettingsQueryHandler implements QueryHandler<GetMySettingsQuer
 		this.userSettingsMapper = userSettingsMapper;
 	}
 
-	@Override
 	@MyPageCached("profile")
 	public UserSettings handle(GetMySettingsQuery query) {
 		UserSettingsRecord record = userSettingsMapper.findByUserId(query.userId())

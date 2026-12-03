@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.common.cqrs.NoResult;
 import java.util.UUID;
 
 /**
@@ -15,5 +13,5 @@ public record DeleteCommunityPostCommand(
 	UUID postId,
 	UUID actorUserId,
 	String reason
-) implements Command<NoResult> {
+) {
 }

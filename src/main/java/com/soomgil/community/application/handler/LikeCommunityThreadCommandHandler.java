@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityThreadReactionSummary;
 import com.soomgil.community.application.command.LikeCommunityThreadCommand;
 import com.soomgil.community.domain.model.CommunityException;
@@ -20,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class LikeCommunityThreadCommandHandler
-	implements CommandHandler<LikeCommunityThreadCommand, CommunityThreadReactionSummary> {
+public class LikeCommunityThreadCommandHandler {
 
 	private final CommunityThreadMapper threadMapper;
 	private final ThreadLikeMapper threadLikeMapper;
@@ -34,7 +32,6 @@ public class LikeCommunityThreadCommandHandler
 		this.threadLikeMapper = threadLikeMapper;
 	}
 
-	@Override
 	public CommunityThreadReactionSummary handle(LikeCommunityThreadCommand command) {
 		threadMapper.findById(command.threadId())
 			.filter(CommunityThreadRecord::isPubliclyReadable)

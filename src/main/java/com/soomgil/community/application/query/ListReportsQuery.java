@@ -1,7 +1,5 @@
 package com.soomgil.community.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.community.api.dto.PagedContentReport;
 import com.soomgil.community.api.dto.ReportStatus;
 
 /**
@@ -15,5 +13,5 @@ public record ListReportsQuery(
 	ReportStatus status,
 	int page,
 	int size
-) implements Query<PagedContentReport> {
+) {
 }

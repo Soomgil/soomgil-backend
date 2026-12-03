@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.CommunityPostDetail;
 import com.soomgil.community.api.dto.PostVisibility;
 import java.util.List;
 import java.util.UUID;
@@ -29,5 +27,5 @@ public record UpdateCommunityPostCommand(
 	UUID coverMediaFileId,
 	List<UUID> mediaFileIds,
 	List<String> hashtags
-) implements Command<CommunityPostDetail> {
+) {
 }

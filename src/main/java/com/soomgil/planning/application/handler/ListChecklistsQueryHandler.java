@@ -1,6 +1,5 @@
 package com.soomgil.planning.application.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.planning.api.dto.Checklist;
 import com.soomgil.planning.application.query.ListChecklistsQuery;
 import com.soomgil.planning.application.service.PlanningAssembler;
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListChecklistsQueryHandler implements QueryHandler<ListChecklistsQuery, List<Checklist>> {
+public class ListChecklistsQueryHandler {
 
 	private final ChecklistMapper checklistMapper;
 	private final ChecklistItemMapper itemMapper;
@@ -50,7 +49,6 @@ public class ListChecklistsQueryHandler implements QueryHandler<ListChecklistsQu
 		this.accessChecker = accessChecker;
 	}
 
-	@Override
 	public List<Checklist> handle(ListChecklistsQuery query) {
 		accessChecker.requireMember(query.tripId(), query.viewerUserId());
 

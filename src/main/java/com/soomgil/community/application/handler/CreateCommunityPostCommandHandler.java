@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityPostDetail;
 import com.soomgil.community.api.dto.PostVisibility;
 import com.soomgil.community.application.command.CreateCommunityPostCommand;
@@ -35,8 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class CreateCommunityPostCommandHandler
-	implements CommandHandler<CreateCommunityPostCommand, CommunityPostDetail> {
+public class CreateCommunityPostCommandHandler {
 
 	private static final int SNAPSHOT_VERSION_INITIAL = 1;
 
@@ -69,7 +67,6 @@ public class CreateCommunityPostCommandHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"stories"})
 	public CommunityPostDetail handle(CreateCommunityPostCommand command) {
 		validateInputs(command);

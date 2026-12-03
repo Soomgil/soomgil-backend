@@ -1,7 +1,6 @@
 package com.soomgil.itinerary.application.command.handler;
 
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -20,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link DeleteItineraryItemCommand}를 처리해 item과 연결 route를 soft delete한다.
  */
 @Component
-public class DeleteItineraryItemHandler implements CommandHandler<DeleteItineraryItemCommand, ItineraryMutationResult> {
+public class DeleteItineraryItemHandler {
 
 	private final ItineraryCommandRepository repository;
 	private final CollaborationCommandEventRepository eventRepository;
@@ -39,7 +38,6 @@ public class DeleteItineraryItemHandler implements CommandHandler<DeleteItinerar
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	public ItineraryMutationResult handle(DeleteItineraryItemCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

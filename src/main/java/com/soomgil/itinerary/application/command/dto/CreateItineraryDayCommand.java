@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import com.soomgil.itinerary.domain.model.ItineraryDayGroupType;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -19,5 +18,5 @@ public record CreateItineraryDayCommand(
 	LocalDate date,
 	String title,
 	Integer sortOrder
-) implements Command<ItineraryMutationResult> {
+) {
 }

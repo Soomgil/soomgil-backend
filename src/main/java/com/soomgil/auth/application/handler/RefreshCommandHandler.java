@@ -12,7 +12,6 @@ import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
 import com.soomgil.auth.infrastructure.persistence.UserMapper;
 import com.soomgil.auth.infrastructure.persistence.UserProfileMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class RefreshCommandHandler implements CommandHandler<RefreshCommand, AuthTokenResult> {
+public class RefreshCommandHandler {
 
 	private final UserMapper userMapper;
 	private final EmailAddressMapper emailAddressMapper;
@@ -50,7 +49,6 @@ public class RefreshCommandHandler implements CommandHandler<RefreshCommand, Aut
 		this.authTokenService = authTokenService;
 	}
 
-	@Override
 	public AuthTokenResult handle(RefreshCommand command) {
 		String hash = authTokenService.hashRefreshToken(command.refreshToken());
 

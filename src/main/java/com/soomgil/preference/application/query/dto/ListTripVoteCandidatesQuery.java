@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,7 +26,7 @@ public record ListTripVoteCandidatesQuery(
 	int limit,
 	String destinationKeyword,
 	List<String> regionCodes
-) implements Query<List<TripVoteCandidateView>> {
+) {
 	public ListTripVoteCandidatesQuery {
 		regionCodes = regionCodes == null ? List.of() : List.copyOf(regionCodes);
 	}

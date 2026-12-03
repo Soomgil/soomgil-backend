@@ -1,7 +1,5 @@
 package com.soomgil.trip.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.common.cqrs.NoResult;
 import java.util.UUID;
 
 /**
@@ -11,5 +9,5 @@ public record RemoveTripMemberCommand(
 	UUID tripId,
 	UUID targetUserId,
 	UUID actorUserId
-) implements Command<NoResult> {
+) {
 }

@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import java.util.UUID;
 
 /**
@@ -12,5 +11,5 @@ import java.util.UUID;
 public record FindItineraryQuery(
 	UUID tripId,
 	UUID userId
-) implements Query<ItineraryView> {
+) {
 }

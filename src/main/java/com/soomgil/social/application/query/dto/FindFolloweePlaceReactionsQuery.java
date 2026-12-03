@@ -1,6 +1,5 @@
 package com.soomgil.social.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import com.soomgil.place.api.dto.PlaceRef;
 import java.util.List;
 
@@ -13,7 +12,7 @@ import java.util.List;
  */
 public record FindFolloweePlaceReactionsQuery(
 	List<PlaceRef> places
-) implements Query<List<FolloweePlaceReaction>> {
+) {
 
 	public FindFolloweePlaceReactionsQuery {
 		places = places == null ? List.of() : List.copyOf(places);

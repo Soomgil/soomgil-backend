@@ -1,6 +1,5 @@
 package com.soomgil.planning.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.planning.api.dto.Checklist;
 import com.soomgil.planning.api.dto.PlanningMutationResponse;
@@ -27,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class DeleteChecklistCommandHandler implements CommandHandler<DeleteChecklistCommand, PlanningMutationResponse> {
+public class DeleteChecklistCommandHandler {
 
 	private final ChecklistMapper checklistMapper;
 	private final ChecklistItemMapper itemMapper;
@@ -49,7 +48,6 @@ public class DeleteChecklistCommandHandler implements CommandHandler<DeleteCheck
 		this.broadcaster = broadcaster;
 	}
 
-	@Override
 	public PlanningMutationResponse handle(DeleteChecklistCommand command) {
 		accessChecker.requireMember(command.tripId(), command.actorUserId());
 

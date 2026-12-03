@@ -2,7 +2,6 @@ package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.MyPageCached;
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.CommunityPostSummary;
 import com.soomgil.community.api.dto.PagedCommunityPostSummary;
 import com.soomgil.community.application.query.ListCommunityPostsQuery;
@@ -22,8 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListCommunityPostsQueryHandler
-	implements QueryHandler<ListCommunityPostsQuery, PagedCommunityPostSummary> {
+public class ListCommunityPostsQueryHandler {
 
 	private static final int MAX_SIZE = 100;
 	private static final int DEFAULT_SIZE = 20;
@@ -39,7 +37,6 @@ public class ListCommunityPostsQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	@MyPageCached("stories")
 	public PagedCommunityPostSummary handle(ListCommunityPostsQuery query) {
 		int size = sanitizeSize(query.size());

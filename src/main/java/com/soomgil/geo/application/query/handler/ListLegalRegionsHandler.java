@@ -1,6 +1,5 @@
 package com.soomgil.geo.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.geo.application.port.LegalRegionPage;
 import com.soomgil.geo.application.port.LegalRegionQueryRepository;
 import com.soomgil.geo.application.query.dto.LegalRegionView;
@@ -17,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link ListLegalRegionsQuery}를 처리해 법정동 지역 목록을 조회한다.
  */
 @Component
-public class ListLegalRegionsHandler implements QueryHandler<ListLegalRegionsQuery, PagedLegalRegionView> {
+public class ListLegalRegionsHandler {
 
 	private static final int MAX_PAGE_SIZE = 100;
 
@@ -27,7 +26,6 @@ public class ListLegalRegionsHandler implements QueryHandler<ListLegalRegionsQue
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public PagedLegalRegionView handle(ListLegalRegionsQuery query) {
 		if (query.page() < 0) {

@@ -1,7 +1,5 @@
 package com.soomgil.planning.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.planning.api.dto.PlanningMutationResponse;
 import com.soomgil.planning.api.dto.PlanningScopeType;
 import java.util.UUID;
 
@@ -20,5 +18,5 @@ public record UpsertChecklistCommand(
 	PlanningScopeType scopeType,
 	UUID itineraryDayId,
 	String title
-) implements Command<PlanningMutationResponse> {
+) {
 }

@@ -1,6 +1,5 @@
 package com.soomgil.voting.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
@@ -20,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code VOTE_SESSION_NOT_FOUND}로 응답한다.
  */
 @Component
-public class FindVoteSessionResultHandler
-	implements QueryHandler<FindVoteSessionResultQuery, TripVoteSessionResult> {
+public class FindVoteSessionResultHandler {
 
 	private final VoteSessionRepository repository;
 	private final TripAccessGuard tripAccessGuard;
@@ -37,7 +35,6 @@ public class FindVoteSessionResultHandler
 		this.resultViewFactory = Objects.requireNonNull(resultViewFactory, "resultViewFactory must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public TripVoteSessionResult handle(FindVoteSessionResultQuery query) {
 		tripAccessGuard.requireActiveMember(query.tripId(), query.userId());

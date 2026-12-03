@@ -1,6 +1,5 @@
 package com.soomgil.search.application;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.application.CommunitySearchService;
 import com.soomgil.place.application.query.dto.PlaceSearchQuery;
 import com.soomgil.place.application.query.handler.PlaceSearchQueryHandler;
@@ -24,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * - users: 팔로워 수 DESC
  */
 @Component
-public class UnifiedSearchQueryHandler implements QueryHandler<UnifiedSearchQuery, UnifiedSearchResponse> {
+public class UnifiedSearchQueryHandler {
 
 	private static final int DEFAULT_SECTION_SIZE = 4;
 	private static final int MAX_SECTION_SIZE = 10;
@@ -46,7 +45,6 @@ public class UnifiedSearchQueryHandler implements QueryHandler<UnifiedSearchQuer
 		this.userSearchService = userSearchService;
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public UnifiedSearchResponse handle(UnifiedSearchQuery query) {
 		String q = normalizeQuery(query.query());

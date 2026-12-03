@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.CommunityPostShareTokenResponse;
 import java.util.UUID;
 
 /**
@@ -13,5 +11,5 @@ import java.util.UUID;
 public record RotatePostShareTokenCommand(
 	UUID postId,
 	UUID actorUserId
-) implements Command<CommunityPostShareTokenResponse> {
+) {
 }

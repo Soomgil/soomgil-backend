@@ -1,6 +1,5 @@
 package com.soomgil.geo.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
@@ -12,7 +11,7 @@ public record SyncLegalRegionsCommand(
 	String sourceFileName,
 	byte[] content,
 	Charset charset
-) implements Command<SyncLegalRegionsResult> {
+) {
 
 	public SyncLegalRegionsCommand {
 		source = normalizeSource(source);

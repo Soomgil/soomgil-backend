@@ -4,7 +4,6 @@ import com.soomgil.auth.api.dto.PolicyDocument;
 import com.soomgil.auth.application.query.ListPoliciesQuery;
 import com.soomgil.auth.domain.model.PolicyDocumentModel;
 import com.soomgil.auth.infrastructure.persistence.PolicyDocumentMapper;
-import com.soomgil.common.cqrs.QueryHandler;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -16,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListPoliciesQueryHandler implements QueryHandler<ListPoliciesQuery, List<PolicyDocument>> {
+public class ListPoliciesQueryHandler {
 
 	private final PolicyDocumentMapper policyDocumentMapper;
 
@@ -24,7 +23,6 @@ public class ListPoliciesQueryHandler implements QueryHandler<ListPoliciesQuery,
 		this.policyDocumentMapper = policyDocumentMapper;
 	}
 
-	@Override
 	public List<PolicyDocument> handle(ListPoliciesQuery query) {
 		return policyDocumentMapper.findAll(query.languageCode(), query.requiredOnly())
 			.stream()

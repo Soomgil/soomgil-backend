@@ -1,6 +1,5 @@
 package com.soomgil.geo.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.geo.application.port.LegalRegionQueryRepository;
 import com.soomgil.geo.application.query.dto.FindLegalRegionsByCodesQuery;
 import com.soomgil.geo.application.query.dto.LegalRegionView;
@@ -17,15 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>다른 모듈이 geo 테이블을 직접 읽지 않고 지역 이름을 얻는 공개 진입점이다.
  */
 @Component
-public class FindLegalRegionsByCodesHandler
-	implements QueryHandler<FindLegalRegionsByCodesQuery, List<LegalRegionView>> {
+public class FindLegalRegionsByCodesHandler {
 	private final LegalRegionQueryRepository repository;
 
 	public FindLegalRegionsByCodesHandler(LegalRegionQueryRepository repository) {
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public List<LegalRegionView> handle(FindLegalRegionsByCodesQuery query) {
 		if (query.codes().isEmpty()) {

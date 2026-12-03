@@ -89,6 +89,7 @@ docker compose up -d
 
 - Controller는 command/query handler를 호출합니다.
 - Command는 상태 변경, Query는 조회 책임을 가집니다.
+- 각 handler의 `handle()` 시그니처에 요청과 반환 타입을 직접 선언합니다.
 - DB 접근은 MyBatis mapper와 repository에서 처리합니다.
 - JPA/Hibernate는 사용하지 않습니다.
 

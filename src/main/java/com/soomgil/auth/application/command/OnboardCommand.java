@@ -1,6 +1,5 @@
 package com.soomgil.auth.application.command;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,5 +14,5 @@ public record OnboardCommand(
 	UUID userId,
 	String displayName,
 	List<UUID> acceptedPolicyDocumentIds
-) implements Command<AuthTokenResult> {
+) {
 }

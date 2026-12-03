@@ -1,6 +1,5 @@
 package com.soomgil.user.application.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.preference.api.dto.MyPreferenceSummary;
 import com.soomgil.preference.api.dto.SavedPlace;
@@ -32,8 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class GetUserPublicProfileQueryHandler
-	implements QueryHandler<GetUserPublicProfileQuery, UserPublicProfile> {
+public class GetUserPublicProfileQueryHandler {
 
 	private final UserPublicProfileMapper userPublicProfileMapper;
 	private final com.soomgil.social.infrastructure.persistence.UserFollowMapper userFollowMapper;
@@ -52,7 +50,6 @@ public class GetUserPublicProfileQueryHandler
 		this.preferenceQueryService = preferenceQueryService;
 	}
 
-	@Override
 	public UserPublicProfile handle(GetUserPublicProfileQuery query) {
 		UserProfileRecord record = userPublicProfileMapper.findByUserId(query.targetUserId())
 			.orElseThrow(() -> new UserException(ErrorCode.USER_NOT_FOUND,

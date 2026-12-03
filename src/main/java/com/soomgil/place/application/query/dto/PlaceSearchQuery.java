@@ -1,8 +1,5 @@
 package com.soomgil.place.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.place.api.dto.PagedPlaceSummary;
-
 /**
  * 관광지 검색 조건을 표현하는 query.
  *
@@ -20,5 +17,5 @@ public record PlaceSearchQuery(
 	String category,
 	int page,
 	int size
-) implements Query<PagedPlaceSummary> {
+) {
 }

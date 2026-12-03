@@ -1,6 +1,5 @@
 package com.soomgil.planning.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.planning.api.dto.Note;
 import com.soomgil.planning.api.dto.PlanningMutationResponse;
@@ -25,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class DeleteNoteCommandHandler implements CommandHandler<DeleteNoteCommand, PlanningMutationResponse> {
+public class DeleteNoteCommandHandler {
 
 	private final NoteMapper noteMapper;
 	private final PlanningAssembler assembler;
@@ -44,7 +43,6 @@ public class DeleteNoteCommandHandler implements CommandHandler<DeleteNoteComman
 		this.broadcaster = broadcaster;
 	}
 
-	@Override
 	public PlanningMutationResponse handle(DeleteNoteCommand command) {
 		accessChecker.requireMember(command.tripId(), command.actorUserId());
 

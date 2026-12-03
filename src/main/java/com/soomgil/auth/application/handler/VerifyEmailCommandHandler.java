@@ -10,7 +10,6 @@ import com.soomgil.auth.domain.model.UserStatus;
 import com.soomgil.auth.infrastructure.persistence.EmailVerificationTokenMapper;
 import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
 import com.soomgil.auth.infrastructure.persistence.UserMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
@@ -22,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class VerifyEmailCommandHandler implements CommandHandler<VerifyEmailCommand, UUID> {
+public class VerifyEmailCommandHandler {
 
 	private final EmailVerificationTokenMapper emailVerificationTokenMapper;
 	private final EmailAddressMapper emailAddressMapper;
@@ -41,7 +40,6 @@ public class VerifyEmailCommandHandler implements CommandHandler<VerifyEmailComm
 		this.tokenGenerator = tokenGenerator;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"profile"})
 	public UUID handle(VerifyEmailCommand command) {
 		String hash = tokenGenerator.hash(command.token());

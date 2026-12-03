@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.CommunityThread;
 import com.soomgil.community.api.dto.PagedCommunityThread;
 import com.soomgil.community.application.query.ListCommunityThreadsQuery;
@@ -20,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListCommunityThreadsQueryHandler
-	implements QueryHandler<ListCommunityThreadsQuery, PagedCommunityThread> {
+public class ListCommunityThreadsQueryHandler {
 
 	private static final int DEFAULT_SIZE = 20;
 	private static final int MAX_SIZE = 100;
@@ -38,7 +36,6 @@ public class ListCommunityThreadsQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public PagedCommunityThread handle(ListCommunityThreadsQuery query) {
 		int page = Math.max(query.page(), 0);
 		int size = normalizeSize(query.size());

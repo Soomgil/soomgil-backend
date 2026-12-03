@@ -1,6 +1,5 @@
 package com.soomgil.planning.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.planning.api.dto.Checklist;
 import com.soomgil.planning.api.dto.ChecklistItemOrder;
@@ -33,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class ReorderChecklistItemsCommandHandler implements CommandHandler<ReorderChecklistItemsCommand, PlanningMutationResponse> {
+public class ReorderChecklistItemsCommandHandler {
 
 	private final ChecklistItemMapper itemMapper;
 	private final ChecklistMapper checklistMapper;
@@ -55,7 +54,6 @@ public class ReorderChecklistItemsCommandHandler implements CommandHandler<Reord
 		this.broadcaster = broadcaster;
 	}
 
-	@Override
 	public PlanningMutationResponse handle(ReorderChecklistItemsCommand command) {
 		accessChecker.requireMember(command.tripId(), command.actorUserId());
 

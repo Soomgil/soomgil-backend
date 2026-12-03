@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.trip.application.port.TripQueryRepository;
 import com.soomgil.trip.application.query.dto.ListTripInvitesQuery;
 import com.soomgil.trip.application.query.dto.TripInviteView;
@@ -15,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>초대 code는 owner에게만 노출한다.
  */
 @Component
-public class ListTripInvitesHandler implements QueryHandler<ListTripInvitesQuery, List<TripInviteView>> {
+public class ListTripInvitesHandler {
 
 	private final TripAccessGuard accessGuard;
 	private final TripQueryRepository repository;
@@ -25,7 +24,6 @@ public class ListTripInvitesHandler implements QueryHandler<ListTripInvitesQuery
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public List<TripInviteView> handle(ListTripInvitesQuery query) {
 		accessGuard.requireOwner(query.tripId(), query.actorUserId());

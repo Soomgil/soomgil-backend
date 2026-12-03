@@ -1,6 +1,5 @@
 package com.soomgil.collaboration.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.UUID;
 
 /**
@@ -20,5 +19,5 @@ public record UndoRedoCommand(
 	long baseVersion,
 	Long commandEventId,
 	UndoRedoAction action
-) implements Command<UndoRedoResult> {
+) {
 }

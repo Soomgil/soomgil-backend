@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.UUID;
 
 /**
@@ -12,5 +11,5 @@ import java.util.UUID;
 public record AcceptTripInviteCommand(
 	String inviteCode,
 	UUID actorUserId
-) implements Command<AcceptTripInviteResult> {
+) {
 }

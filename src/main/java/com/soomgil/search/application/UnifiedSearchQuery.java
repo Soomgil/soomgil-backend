@@ -1,7 +1,5 @@
 package com.soomgil.search.application;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.search.api.dto.UnifiedSearchResponse;
 import java.util.UUID;
 
 /**
@@ -15,5 +13,5 @@ public record UnifiedSearchQuery(
 	UUID requesterUserId,
 	String query,
 	int size
-) implements Query<UnifiedSearchResponse> {
+) {
 }

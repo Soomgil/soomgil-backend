@@ -1,7 +1,5 @@
 package com.soomgil.community.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.community.api.dto.CommunityPostDetail;
 import java.util.UUID;
 
 /**
@@ -15,5 +13,5 @@ public record GetCommunityPostQuery(
 	UUID postId,
 	UUID viewerUserId,
 	String shareToken
-) implements Query<CommunityPostDetail> {
+) {
 }

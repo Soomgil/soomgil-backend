@@ -14,7 +14,6 @@ import com.soomgil.auth.infrastructure.persistence.PasswordCredentialMapper;
 import com.soomgil.auth.infrastructure.persistence.UserMapper;
 import com.soomgil.auth.infrastructure.persistence.UserProfileMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
@@ -29,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class LoginCommandHandler implements CommandHandler<LoginCommand, AuthTokenResult> {
+public class LoginCommandHandler {
 
 	private final UserMapper userMapper;
 	private final EmailAddressMapper emailAddressMapper;
@@ -57,7 +56,6 @@ public class LoginCommandHandler implements CommandHandler<LoginCommand, AuthTok
 		this.authTokenService = authTokenService;
 	}
 
-	@Override
 	public AuthTokenResult handle(LoginCommand command) {
 		String normalizedEmail = EmailAddress.normalize(command.email());
 

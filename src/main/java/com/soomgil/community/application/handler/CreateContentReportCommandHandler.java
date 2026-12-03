@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.ContentReport;
 import com.soomgil.community.api.dto.ReportStatus;
 import com.soomgil.community.application.command.CreateContentReportCommand;
@@ -28,8 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class CreateContentReportCommandHandler
-	implements CommandHandler<CreateContentReportCommand, ContentReport> {
+public class CreateContentReportCommandHandler {
 
 	private final ContentReportMapper reportMapper;
 	private final ModerationTargetService targetService;
@@ -45,7 +43,6 @@ public class CreateContentReportCommandHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public ContentReport handle(CreateContentReportCommand command) {
 		UUID ownerUserId = targetService.requireTargetAndReturnOwner(
 			command.targetType(), command.targetId());

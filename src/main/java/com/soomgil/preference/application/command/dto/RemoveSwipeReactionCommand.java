@@ -1,7 +1,5 @@
 package com.soomgil.preference.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.place.api.dto.PlaceProvider;
 
 /**
@@ -13,5 +11,5 @@ import com.soomgil.place.api.dto.PlaceProvider;
 public record RemoveSwipeReactionCommand(
 	PlaceProvider provider,
 	String externalPlaceId
-) implements Command<NoResult> {
+) {
 }

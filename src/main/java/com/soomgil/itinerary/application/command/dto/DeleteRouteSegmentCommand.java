@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.UUID;
 
 /**
@@ -16,5 +15,5 @@ public record DeleteRouteSegmentCommand(
 	UUID actorUserId,
 	long baseVersion,
 	UUID routeId
-) implements Command<ItineraryMutationResult> {
+) {
 }

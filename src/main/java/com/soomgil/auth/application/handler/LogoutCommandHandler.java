@@ -5,7 +5,6 @@ import com.soomgil.auth.application.service.AuthTokenService;
 import com.soomgil.auth.domain.model.AuthException;
 import com.soomgil.auth.domain.model.UserSession;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
@@ -20,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class LogoutCommandHandler implements CommandHandler<LogoutCommand, NoResult> {
+public class LogoutCommandHandler {
 
 	private final UserSessionMapper userSessionMapper;
 	private final AuthTokenService authTokenService;
@@ -30,7 +29,6 @@ public class LogoutCommandHandler implements CommandHandler<LogoutCommand, NoRes
 		this.authTokenService = authTokenService;
 	}
 
-	@Override
 	public NoResult handle(LogoutCommand command) {
 		if (command.allDevices()) {
 			userSessionMapper.revokeAllForUser(command.userId(), Instant.now(), "USER_LOGOUT_ALL");

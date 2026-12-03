@@ -1,6 +1,5 @@
 package com.soomgil.media.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -33,7 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /** storage object의 실재·MIME·크기·연결 권한을 확인한 뒤 metadata를 등록한다. */
 @Service
-public class CreateMediaFileCommandHandler implements CommandHandler<CreateMediaFileCommand, MediaFileMetadata> {
+public class CreateMediaFileCommandHandler {
 
 	private final ObjectStorageGateway storage;
 	private final MediaFileRepository repository;
@@ -101,7 +100,6 @@ public class CreateMediaFileCommandHandler implements CommandHandler<CreateMedia
 	}
 
 	@Transactional
-	@Override
 	public MediaFileMetadata handle(CreateMediaFileCommand command) {
 		StorageObjectKey key = new StorageObjectKey(command.objectKey());
 		MediaPurpose purpose = keyPolicy.requireOwnedPurpose(command.userId(), key);

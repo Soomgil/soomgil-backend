@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.CommunityThreadReactionSummary;
 import java.util.UUID;
 
 /**
@@ -15,5 +13,5 @@ import java.util.UUID;
 public record UnlikeCommunityThreadCommand(
 	UUID threadId,
 	UUID actorUserId
-) implements Command<CommunityThreadReactionSummary> {
+) {
 }

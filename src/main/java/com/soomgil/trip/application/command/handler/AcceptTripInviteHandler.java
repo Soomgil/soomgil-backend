@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -27,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>초대 수락은 멤버십 추가와 초대 상태 변경을 같은 transaction 안에서 수행한다.
  */
 @Component
-public class AcceptTripInviteHandler implements CommandHandler<AcceptTripInviteCommand, AcceptTripInviteResult> {
+public class AcceptTripInviteHandler {
 
 	private final TripCommandRepository commandRepository;
 	private final TripQueryRepository queryRepository;
@@ -43,7 +42,6 @@ public class AcceptTripInviteHandler implements CommandHandler<AcceptTripInviteC
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
 	public AcceptTripInviteResult handle(AcceptTripInviteCommand command) {

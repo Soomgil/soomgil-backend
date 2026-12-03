@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.CommunityComment;
 import com.soomgil.community.api.dto.PagedCommunityComment;
 import com.soomgil.community.application.query.ListCommentsQuery;
@@ -19,8 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListCommentsQueryHandler
-	implements QueryHandler<ListCommentsQuery, PagedCommunityComment> {
+public class ListCommentsQueryHandler {
 
 	private static final int MAX_SIZE = 100;
 	private static final int DEFAULT_SIZE = 20;
@@ -36,7 +34,6 @@ public class ListCommentsQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public PagedCommunityComment handle(ListCommentsQuery query) {
 		int size = sanitizeSize(query.size());
 		int page = Math.max(0, query.page());

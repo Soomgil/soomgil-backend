@@ -1,7 +1,5 @@
 package com.soomgil.community.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.community.api.dto.CommunityThread;
 import java.util.UUID;
 
 /**
@@ -16,5 +14,5 @@ import java.util.UUID;
 public record GetCommunityThreadQuery(
 	UUID threadId,
 	UUID viewerUserId
-) implements Query<CommunityThread> {
+) {
 }

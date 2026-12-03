@@ -1,7 +1,5 @@
 package com.soomgil.media.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.media.domain.model.MediaFileMetadata;
 import java.net.URI;
 import java.util.UUID;
 
@@ -16,5 +14,5 @@ public record CreateMediaFileCommand(
 	Integer height,
 	String linkedResourceType,
 	UUID linkedResourceId
-) implements Command<MediaFileMetadata> {
+) {
 }

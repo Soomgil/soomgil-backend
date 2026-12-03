@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityThread;
 import com.soomgil.community.application.command.CreateCommunityThreadCommand;
 import com.soomgil.community.application.service.CommunityThreadAssembler;
@@ -26,8 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class CreateCommunityThreadCommandHandler
-	implements CommandHandler<CreateCommunityThreadCommand, CommunityThread> {
+public class CreateCommunityThreadCommandHandler {
 
 	private final CommunityThreadMapper threadMapper;
 	private final CommunityThreadAssembler assembler;
@@ -44,7 +42,6 @@ public class CreateCommunityThreadCommandHandler
 		this.mediaLinker = new CommunityThreadMediaLinker(threadMediaMapper, mediaFileQueryService);
 	}
 
-	@Override
 	public CommunityThread handle(CreateCommunityThreadCommand command) {
 		mediaLinker.validateMediaCount(command.mediaFileIds());
 		if (!CommunityThreadPolicy.isValidContent(command.content())) {

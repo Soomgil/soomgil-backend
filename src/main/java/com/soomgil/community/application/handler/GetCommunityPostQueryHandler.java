@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.CommunityPostDetail;
 import com.soomgil.community.application.query.GetCommunityPostQuery;
 import com.soomgil.community.application.service.CommunityPostAssembler;
@@ -27,8 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class GetCommunityPostQueryHandler
-	implements QueryHandler<GetCommunityPostQuery, CommunityPostDetail> {
+public class GetCommunityPostQueryHandler {
 
 	private final CommunityPostMapper postMapper;
 	private final ShareTokenService shareTokenService;
@@ -44,7 +42,6 @@ public class GetCommunityPostQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public CommunityPostDetail handle(GetCommunityPostQuery query) {
 		CommunityPostRecord post = postMapper.findById(query.postId())
 			.orElseThrow(() -> new CommunityException(ErrorCode.POST_NOT_FOUND));

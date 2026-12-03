@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.application.command.DeleteCommunityThreadCommand;
 import com.soomgil.community.domain.model.CommunityException;
 import com.soomgil.community.domain.model.CommunityThreadRecord;
@@ -18,8 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class DeleteCommunityThreadCommandHandler
-	implements CommandHandler<DeleteCommunityThreadCommand, Void> {
+public class DeleteCommunityThreadCommandHandler {
 
 	private final CommunityThreadMapper threadMapper;
 
@@ -27,7 +25,6 @@ public class DeleteCommunityThreadCommandHandler
 		this.threadMapper = threadMapper;
 	}
 
-	@Override
 	public Void handle(DeleteCommunityThreadCommand command) {
 		CommunityThreadRecord thread = threadMapper.findById(command.threadId())
 			.filter(record -> !record.isDeleted())

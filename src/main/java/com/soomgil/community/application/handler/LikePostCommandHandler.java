@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityPostReactionSummary;
 import com.soomgil.community.application.command.LikePostCommand;
 import com.soomgil.community.domain.model.CommunityException;
@@ -20,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class LikePostCommandHandler
-	implements CommandHandler<LikePostCommand, CommunityPostReactionSummary> {
+public class LikePostCommandHandler {
 
 	private final CommunityPostMapper postMapper;
 	private final PostLikeMapper postLikeMapper;
@@ -31,7 +29,6 @@ public class LikePostCommandHandler
 		this.postLikeMapper = postLikeMapper;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"stories"})
 	public CommunityPostReactionSummary handle(LikePostCommand command) {
 		CommunityPostRecord post = postMapper.findById(command.postId())

@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.query.handler;
 
 import com.soomgil.global.cache.MyPageCached;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.trip.application.port.TripQueryRepository;
@@ -20,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>목록은 요청 사용자가 ACTIVE member인 여행방으로 제한한다.
  */
 @Component
-public class ListMyTripsHandler implements QueryHandler<ListMyTripsQuery, PagedTripSummaryView> {
+public class ListMyTripsHandler {
 
 	private static final int MAX_PAGE_SIZE = 100;
 
@@ -30,7 +29,6 @@ public class ListMyTripsHandler implements QueryHandler<ListMyTripsQuery, PagedT
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	@MyPageCached("trips")
 	public PagedTripSummaryView handle(ListMyTripsQuery query) {

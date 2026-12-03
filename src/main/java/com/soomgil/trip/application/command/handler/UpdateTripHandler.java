@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>기본 정보는 active member가 수정할 수 있고, 여행 상태 변경은 owner만 수정할 수 있다.
  */
 @Component
-public class UpdateTripHandler implements CommandHandler<UpdateTripCommand, NoResult> {
+public class UpdateTripHandler {
 
 	private final TripCommandRepository commandRepository;
 	private final TripAccessGuard accessGuard;
@@ -44,7 +43,6 @@ public class UpdateTripHandler implements CommandHandler<UpdateTripCommand, NoRe
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
 	public NoResult handle(UpdateTripCommand command) {

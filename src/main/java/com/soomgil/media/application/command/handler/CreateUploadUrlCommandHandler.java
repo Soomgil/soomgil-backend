@@ -1,6 +1,5 @@
 package com.soomgil.media.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.storage.ObjectStorageGateway;
@@ -24,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** 검증된 목적과 크기로 10분간 유효한 사용자 소유 upload URL을 발급한다. */
 @Service
-public class CreateUploadUrlCommandHandler implements CommandHandler<CreateUploadUrlCommand, UploadUrlView> {
+public class CreateUploadUrlCommandHandler {
 
 	private static final Duration UPLOAD_VALIDITY = Duration.ofMinutes(10);
 	private static final Duration INTENT_RETENTION = Duration.ofHours(24);
@@ -62,7 +61,6 @@ public class CreateUploadUrlCommandHandler implements CommandHandler<CreateUploa
 		this.timeProvider = timeProvider;
 	}
 
-	@Override
 	@Transactional
 	public UploadUrlView handle(CreateUploadUrlCommand command) {
 		uploadPolicy.validate(command.purpose(), command.mimeType(), command.byteSize());

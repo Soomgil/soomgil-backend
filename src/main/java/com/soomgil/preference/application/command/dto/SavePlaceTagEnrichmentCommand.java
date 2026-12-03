@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -29,5 +28,5 @@ public record SavePlaceTagEnrichmentCommand(
 	String promptVersion,
 	String selectionPolicyVersion,
 	List<SavePlaceTagCandidateCommand> candidates
-) implements Command<SavePlaceTagEnrichmentResult> {
+) {
 }

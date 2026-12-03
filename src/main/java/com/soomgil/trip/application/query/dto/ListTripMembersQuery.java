@@ -1,8 +1,6 @@
 package com.soomgil.trip.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import com.soomgil.trip.domain.model.TripMemberStatus;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -14,5 +12,5 @@ public record ListTripMembersQuery(
 	UUID tripId,
 	UUID userId,
 	TripMemberStatus status
-) implements Query<List<TripMemberView>> {
+) {
 }

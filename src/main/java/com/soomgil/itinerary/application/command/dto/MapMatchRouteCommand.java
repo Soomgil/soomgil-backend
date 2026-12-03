@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import com.soomgil.itinerary.application.port.RouteCoordinate;
 import com.soomgil.itinerary.domain.model.RouteMode;
 import java.util.List;
@@ -29,5 +28,5 @@ public record MapMatchRouteCommand(
 	List<RouteCoordinate> coordinates,
 	List<Double> radiuses,
 	Boolean tidy
-) implements Command<MapMatchRouteResult> {
+) {
 }

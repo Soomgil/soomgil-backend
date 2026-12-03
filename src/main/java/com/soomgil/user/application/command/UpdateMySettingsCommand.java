@@ -1,7 +1,5 @@
 package com.soomgil.user.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.user.api.dto.UserSettings;
 import java.util.UUID;
 
 /**
@@ -26,5 +24,5 @@ public record UpdateMySettingsCommand(
 	String timezone,
 	Boolean marketingEmailOptIn,
 	Boolean tripInviteEmailOptIn
-) implements Command<UserSettings> {
+) {
 }

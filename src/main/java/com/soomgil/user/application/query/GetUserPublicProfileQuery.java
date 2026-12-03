@@ -1,7 +1,5 @@
 package com.soomgil.user.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.user.api.dto.UserPublicProfile;
 import java.util.UUID;
 
 /**
@@ -21,5 +19,5 @@ import java.util.UUID;
 public record GetUserPublicProfileQuery(
 	UUID viewerUserId,
 	UUID targetUserId
-) implements Query<UserPublicProfile> {
+) {
 }

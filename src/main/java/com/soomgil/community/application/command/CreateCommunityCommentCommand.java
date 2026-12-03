@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.CommunityComment;
 import java.util.UUID;
 
 /**
@@ -17,5 +15,5 @@ public record CreateCommunityCommentCommand(
 	UUID actorUserId,
 	UUID parentCommentId,
 	String content
-) implements Command<CommunityComment> {
+) {
 }

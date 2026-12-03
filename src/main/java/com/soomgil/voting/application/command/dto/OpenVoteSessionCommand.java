@@ -1,7 +1,5 @@
 package com.soomgil.voting.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.voting.api.dto.TripVoteSessionDetail;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,7 +23,7 @@ public record OpenVoteSessionCommand(
 	int selectionCount,
 	Integer candidateCount,
 	List<String> legalRegionCodes
-) implements Command<TripVoteSessionDetail> {
+) {
 	public OpenVoteSessionCommand {
 		legalRegionCodes = legalRegionCodes == null ? List.of() : List.copyOf(legalRegionCodes);
 	}

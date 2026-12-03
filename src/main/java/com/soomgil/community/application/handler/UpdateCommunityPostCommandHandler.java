@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityPostDetail;
 import com.soomgil.community.api.dto.PostVisibility;
 import com.soomgil.community.application.command.UpdateCommunityPostCommand;
@@ -34,8 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class UpdateCommunityPostCommandHandler
-	implements CommandHandler<UpdateCommunityPostCommand, CommunityPostDetail> {
+public class UpdateCommunityPostCommandHandler {
 
 	private final CommunityPostMapper postMapper;
 	private final HashtagMapper hashtagMapper;
@@ -57,7 +55,6 @@ public class UpdateCommunityPostCommandHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"stories"})
 	public CommunityPostDetail handle(UpdateCommunityPostCommand command) {
 		CommunityPostRecord post = postMapper.findById(command.postId())

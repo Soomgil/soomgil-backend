@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.CommunityThread;
 import com.soomgil.community.application.query.GetCommunityThreadQuery;
 import com.soomgil.community.application.service.CommunityThreadAssembler;
@@ -19,8 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class GetCommunityThreadQueryHandler
-	implements QueryHandler<GetCommunityThreadQuery, CommunityThread> {
+public class GetCommunityThreadQueryHandler {
 
 	private final CommunityThreadMapper threadMapper;
 	private final CommunityThreadAssembler assembler;
@@ -33,7 +31,6 @@ public class GetCommunityThreadQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public CommunityThread handle(GetCommunityThreadQuery query) {
 		CommunityThreadRecord thread = threadMapper.findById(query.threadId())
 			.filter(CommunityThreadRecord::isPubliclyReadable)

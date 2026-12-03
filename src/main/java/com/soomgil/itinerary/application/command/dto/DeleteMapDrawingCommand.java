@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.UUID;
 
 /**
@@ -18,7 +17,7 @@ public record DeleteMapDrawingCommand(
 	long baseVersion,
 	UUID drawingId,
 	String websocketSessionId
-) implements Command<ItineraryMutationResult> {
+) {
 	public DeleteMapDrawingCommand(UUID tripId, UUID actorUserId, long baseVersion, UUID drawingId) {
 		this(tripId, actorUserId, baseVersion, drawingId, null);
 	}

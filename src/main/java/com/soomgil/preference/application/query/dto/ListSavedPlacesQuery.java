@@ -1,8 +1,5 @@
 package com.soomgil.preference.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.preference.api.dto.PagedSavedPlace;
-
 /**
  * 현재 사용자의 저장 장소 목록을 조회하는 query.
  *
@@ -12,5 +9,5 @@ import com.soomgil.preference.api.dto.PagedSavedPlace;
 public record ListSavedPlacesQuery(
 	int page,
 	int size
-) implements Query<PagedSavedPlace> {
+) {
 }

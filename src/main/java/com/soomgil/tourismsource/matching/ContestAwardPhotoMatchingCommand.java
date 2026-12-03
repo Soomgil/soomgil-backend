@@ -1,6 +1,5 @@
 package com.soomgil.tourismsource.matching;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.UUID;
 
 /**
@@ -10,5 +9,5 @@ import java.util.UUID;
  */
 public record ContestAwardPhotoMatchingCommand(
 	UUID photoId
-) implements Command<ContestAwardPhotoMatchingResult> {
+) {
 }

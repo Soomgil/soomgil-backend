@@ -2,7 +2,6 @@ package com.soomgil.itinerary.application.command.handler;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -35,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>2~25개 경유점을 순서대로 연결하며 계산 실패 시 경로를 저장하지 않는다.
  */
 @Component
-public class MapMatchRouteHandler implements CommandHandler<MapMatchRouteCommand, MapMatchRouteResult> {
+public class MapMatchRouteHandler {
 
 	private static final String PROVIDER = "MAPBOX";
 
@@ -65,7 +64,6 @@ public class MapMatchRouteHandler implements CommandHandler<MapMatchRouteCommand
 		this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
 	}
 
-	@Override
 	@Transactional
 	public MapMatchRouteResult handle(MapMatchRouteCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

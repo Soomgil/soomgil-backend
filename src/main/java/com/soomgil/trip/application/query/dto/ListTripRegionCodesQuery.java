@@ -1,7 +1,5 @@
 package com.soomgil.trip.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -16,5 +14,5 @@ import java.util.UUID;
 public record ListTripRegionCodesQuery(
 	UUID tripId,
 	UUID userId
-) implements Query<List<String>> {
+) {
 }

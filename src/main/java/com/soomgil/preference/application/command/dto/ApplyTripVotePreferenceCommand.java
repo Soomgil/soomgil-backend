@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,7 +25,7 @@ public record ApplyTripVotePreferenceCommand(
 	UUID voteSessionId,
 	UUID userId,
 	List<TripVoteStickerPlace> places
-) implements Command<ApplyTripVotePreferenceResult> {
+) {
 
 	public ApplyTripVotePreferenceCommand {
 		places = places == null ? List.of() : List.copyOf(places);

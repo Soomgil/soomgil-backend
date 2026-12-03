@@ -1,7 +1,5 @@
 package com.soomgil.voting.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.voting.api.dto.TripVoteSessionState;
 import java.util.UUID;
 
 /**
@@ -16,5 +14,5 @@ import java.util.UUID;
 public record FindCurrentVoteSessionQuery(
 	UUID tripId,
 	UUID userId
-) implements Query<TripVoteSessionState> {
+) {
 }

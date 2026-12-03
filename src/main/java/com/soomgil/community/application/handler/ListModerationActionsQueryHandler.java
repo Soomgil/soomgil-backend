@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.ModerationAction;
 import com.soomgil.community.api.dto.PagedModerationAction;
 import com.soomgil.community.application.query.ListModerationActionsQuery;
@@ -19,8 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListModerationActionsQueryHandler
-	implements QueryHandler<ListModerationActionsQuery, PagedModerationAction> {
+public class ListModerationActionsQueryHandler {
 
 	private static final int MAX_SIZE = 100;
 	private static final int DEFAULT_SIZE = 20;
@@ -36,7 +34,6 @@ public class ListModerationActionsQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public PagedModerationAction handle(ListModerationActionsQuery query) {
 		int size = sanitizeSize(query.size());
 		int page = Math.max(0, query.page());

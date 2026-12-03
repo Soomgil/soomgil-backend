@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -19,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>owner 권한을 확인한 뒤 PENDING 초대를 REVOKED로 전환한다.
  */
 @Component
-public class RevokeTripInviteHandler implements CommandHandler<RevokeTripInviteCommand, NoResult> {
+public class RevokeTripInviteHandler {
 
 	private final TripCommandRepository commandRepository;
 	private final TripAccessGuard accessGuard;
@@ -35,7 +34,6 @@ public class RevokeTripInviteHandler implements CommandHandler<RevokeTripInviteC
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	public NoResult handle(RevokeTripInviteCommand command) {
 		accessGuard.requireOwner(command.tripId(), command.actorUserId());

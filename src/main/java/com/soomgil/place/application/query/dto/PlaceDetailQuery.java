@@ -1,7 +1,5 @@
 package com.soomgil.place.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.place.api.dto.PlaceDetail;
 import com.soomgil.place.api.dto.PlaceProvider;
 
 /**
@@ -14,6 +12,6 @@ public record PlaceDetailQuery(
 	PlaceProvider provider,
 	String externalPlaceId,
     boolean includeInfo
-) implements Query<PlaceDetail> {
+) {
     public PlaceDetailQuery(PlaceProvider provider,String externalPlaceId) { this(provider,externalPlaceId,true); }
 }

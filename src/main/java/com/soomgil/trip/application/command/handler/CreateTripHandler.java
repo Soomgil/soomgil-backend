@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.trip.application.command.dto.CreateTripCommand;
@@ -22,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  * ACTIVE MEMBER row가 함께 저장된다.
  */
 @Component
-public class CreateTripHandler implements CommandHandler<CreateTripCommand, CreateTripResult> {
+public class CreateTripHandler {
 
 	private final TripCommandRepository repository;
 	private final TimeProvider timeProvider;
@@ -32,7 +31,6 @@ public class CreateTripHandler implements CommandHandler<CreateTripCommand, Crea
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
 	public CreateTripResult handle(CreateTripCommand command) {

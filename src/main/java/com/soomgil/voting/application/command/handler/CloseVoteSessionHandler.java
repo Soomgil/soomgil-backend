@@ -1,6 +1,5 @@
 package com.soomgil.voting.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 모두 조건부 UPDATE로 보호되므로 재시도해도 일정과 취향이 중복 반영되지 않는다.
  */
 @Component
-public class CloseVoteSessionHandler implements CommandHandler<CloseVoteSessionCommand, TripVoteSessionResult> {
+public class CloseVoteSessionHandler {
 
 	private final VoteSessionRepository repository;
 	private final TripAccessGuard tripAccessGuard;
@@ -48,7 +47,6 @@ public class CloseVoteSessionHandler implements CommandHandler<CloseVoteSessionC
 		this.resultViewFactory = Objects.requireNonNull(resultViewFactory, "resultViewFactory must not be null");
 	}
 
-	@Override
 	@Transactional
 	public TripVoteSessionResult handle(CloseVoteSessionCommand command) {
 		tripAccessGuard.requireOwner(command.tripId(), command.actorUserId());

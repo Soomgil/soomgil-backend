@@ -1,6 +1,5 @@
 package com.soomgil.media.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -15,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** media 소유권을 확인하고 soft delete한 뒤 7일 후 object purge를 예약한다. */
 @Service
-public class DeleteMediaFileCommandHandler implements CommandHandler<DeleteMediaFileCommand, NoResult> {
+public class DeleteMediaFileCommandHandler {
 
 	private static final Duration PURGE_RETENTION = Duration.ofDays(7);
 	private final MediaFileRepository repository;
@@ -27,7 +26,6 @@ public class DeleteMediaFileCommandHandler implements CommandHandler<DeleteMedia
 	}
 
 	@Transactional
-	@Override
 	public NoResult handle(DeleteMediaFileCommand command) {
 		MediaFileMetadata mediaFile = repository.findById(command.mediaFileId());
 		if (mediaFile == null) {

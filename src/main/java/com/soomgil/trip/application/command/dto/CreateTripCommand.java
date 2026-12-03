@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,7 +14,7 @@ public record CreateTripCommand(
 	String title,
 	String displayDestination,
 	List<String> legalRegionCodes
-) implements Command<CreateTripResult> {
+) {
 
 	public CreateTripCommand {
 		legalRegionCodes = legalRegionCodes == null ? List.of() : List.copyOf(legalRegionCodes);

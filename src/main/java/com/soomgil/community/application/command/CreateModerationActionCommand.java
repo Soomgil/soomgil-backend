@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.ModerationAction;
 import com.soomgil.community.api.dto.ModerationActionType;
 import com.soomgil.community.api.dto.ReportTargetType;
 import java.util.UUID;
@@ -26,5 +24,5 @@ public record CreateModerationActionCommand(
 	ModerationActionType action,
 	String moderationReason,
 	UUID reportId
-) implements Command<ModerationAction> {
+) {
 }

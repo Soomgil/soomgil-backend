@@ -1,7 +1,6 @@
 package com.soomgil.user.application.handler;
 
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.user.api.dto.PagedUserSummary;
 import com.soomgil.user.api.dto.UserSummary;
 import com.soomgil.user.application.query.SearchUsersQuery;
@@ -20,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class SearchUsersQueryHandler implements QueryHandler<SearchUsersQuery, PagedUserSummary> {
+public class SearchUsersQueryHandler {
 
 	private static final int MAX_SIZE = 100;
 	private static final int DEFAULT_SIZE = 20;
@@ -31,7 +30,6 @@ public class SearchUsersQueryHandler implements QueryHandler<SearchUsersQuery, P
 		this.userSearchMapper = userSearchMapper;
 	}
 
-	@Override
 	public PagedUserSummary handle(SearchUsersQuery query) {
 		int size = sanitizeSize(query.size());
 		int page = Math.max(0, query.page());

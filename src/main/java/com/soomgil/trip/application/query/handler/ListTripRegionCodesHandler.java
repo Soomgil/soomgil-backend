@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.trip.application.port.TripQueryRepository;
 import com.soomgil.trip.application.query.dto.ListTripRegionCodesQuery;
 import java.util.List;
@@ -15,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 호출자는 이 경우 대표 목적지 문자열 같은 대체 검색 기준을 사용해야 한다.
  */
 @Component
-public class ListTripRegionCodesHandler implements QueryHandler<ListTripRegionCodesQuery, List<String>> {
+public class ListTripRegionCodesHandler {
 
 	private final TripAccessGuard accessGuard;
 	private final TripQueryRepository repository;
@@ -25,7 +24,6 @@ public class ListTripRegionCodesHandler implements QueryHandler<ListTripRegionCo
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public List<String> handle(ListTripRegionCodesQuery query) {
 		accessGuard.requireActiveMember(query.tripId(), query.userId());

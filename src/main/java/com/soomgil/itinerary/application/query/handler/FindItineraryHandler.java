@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.itinerary.application.command.dto.ItineraryItemView;
@@ -24,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link FindItineraryQuery}를 처리해 여행방 itinerary snapshot을 조회한다.
  */
 @Component
-public class FindItineraryHandler implements QueryHandler<FindItineraryQuery, ItineraryView> {
+public class FindItineraryHandler {
 
 	private final TripAccessGuard tripAccessGuard;
 	private final ItineraryQueryRepository repository;
@@ -34,7 +33,6 @@ public class FindItineraryHandler implements QueryHandler<FindItineraryQuery, It
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public ItineraryView handle(FindItineraryQuery query) {
 		tripAccessGuard.requireActiveMember(query.tripId(), query.userId());

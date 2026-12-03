@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.ContentReport;
 import com.soomgil.community.api.dto.ReportStatus;
 import com.soomgil.community.application.command.ResolveReportCommand;
@@ -28,8 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class ResolveReportCommandHandler
-	implements CommandHandler<ResolveReportCommand, ContentReport> {
+public class ResolveReportCommandHandler {
 
 	private final ContentReportMapper reportMapper;
 	private final ModerationAccessGuard accessGuard;
@@ -51,7 +49,6 @@ public class ResolveReportCommandHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"stories"})
 	public ContentReport handle(ResolveReportCommand command) {
 		accessGuard.requireModerator(command.moderatorUserId());

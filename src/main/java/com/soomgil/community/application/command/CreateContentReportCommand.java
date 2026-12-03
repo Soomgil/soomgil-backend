@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.ContentReport;
 import com.soomgil.community.api.dto.ReportReasonCode;
 import com.soomgil.community.api.dto.ReportTargetType;
 import java.util.UUID;
@@ -23,5 +21,5 @@ public record CreateContentReportCommand(
 	UUID targetId,
 	ReportReasonCode reasonCode,
 	String detail
-) implements Command<ContentReport> {
+) {
 }

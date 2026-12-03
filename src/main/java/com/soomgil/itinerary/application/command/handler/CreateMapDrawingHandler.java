@@ -3,7 +3,6 @@ package com.soomgil.itinerary.application.command.handler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -32,7 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * <p>preview stroke는 저장하지 않고, 사용자가 저장한 GeoJSON geometry만 영구화한다.
  */
 @Component
-public class CreateMapDrawingHandler implements CommandHandler<CreateMapDrawingCommand, ItineraryMutationResult> {
+public class CreateMapDrawingHandler {
 
 	private final ItineraryCommandRepository repository;
 	private final CollaborationCommandEventRepository eventRepository;
@@ -72,7 +71,6 @@ public class CreateMapDrawingHandler implements CommandHandler<CreateMapDrawingC
 			new MapDrawingObjectPolicy(), (tripId, mediaFileId) -> true);
 	}
 
-	@Override
 	@Transactional
 	public ItineraryMutationResult handle(CreateMapDrawingCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

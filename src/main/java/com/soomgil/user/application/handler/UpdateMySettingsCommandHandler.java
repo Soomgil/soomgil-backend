@@ -1,7 +1,6 @@
 package com.soomgil.user.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.api.dto.UserSettings;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
@@ -27,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class UpdateMySettingsCommandHandler implements CommandHandler<UpdateMySettingsCommand, UserSettings> {
+public class UpdateMySettingsCommandHandler {
 
 	private final UserMeSettingsMapper settingsMapper;
 
@@ -35,7 +34,6 @@ public class UpdateMySettingsCommandHandler implements CommandHandler<UpdateMySe
 		this.settingsMapper = settingsMapper;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"profile"})
 	public UserSettings handle(UpdateMySettingsCommand command) {
 		UserSettingsRecord current = settingsMapper.findByUserId(command.userId())

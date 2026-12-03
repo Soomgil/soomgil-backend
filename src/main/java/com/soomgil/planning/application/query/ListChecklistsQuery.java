@@ -1,9 +1,6 @@
 package com.soomgil.planning.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.planning.api.dto.Checklist;
 import com.soomgil.planning.api.dto.PlanningScopeType;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -22,5 +19,5 @@ public record ListChecklistsQuery(
 	PlanningScopeType scopeType,
 	UUID itineraryDayId,
 	UUID viewerUserId
-) implements Query<List<Checklist>> {
+) {
 }

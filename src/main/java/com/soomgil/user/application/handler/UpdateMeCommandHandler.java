@@ -6,7 +6,6 @@ import com.soomgil.auth.domain.model.AuthUser;
 import com.soomgil.auth.domain.model.EmailAddress;
 import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
 import com.soomgil.auth.infrastructure.persistence.UserMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.api.dto.User;
 import com.soomgil.user.api.dto.UserProfile;
@@ -45,7 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class UpdateMeCommandHandler implements CommandHandler<UpdateMeCommand, User> {
+public class UpdateMeCommandHandler {
 
 	private final UserMeMapper userMeMapper;
 	private final UserMeSettingsMapper userSettingsMapper;
@@ -67,7 +66,6 @@ public class UpdateMeCommandHandler implements CommandHandler<UpdateMeCommand, U
 		this.mediaFileMapper = mediaFileMapper;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"profile","social","stories"})
 	public User handle(UpdateMeCommand command) {
 		UserProfileRecord current = userMeMapper.findFull(command.userId())

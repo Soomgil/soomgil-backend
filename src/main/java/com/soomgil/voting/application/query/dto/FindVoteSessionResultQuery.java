@@ -1,7 +1,5 @@
 package com.soomgil.voting.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.voting.api.dto.TripVoteSessionResult;
 import java.util.UUID;
 
 /**
@@ -15,5 +13,5 @@ public record FindVoteSessionResultQuery(
 	UUID tripId,
 	UUID sessionId,
 	UUID userId
-) implements Query<TripVoteSessionResult> {
+) {
 }

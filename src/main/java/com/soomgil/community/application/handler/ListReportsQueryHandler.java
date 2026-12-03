@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.ContentReport;
 import com.soomgil.community.api.dto.PagedContentReport;
 import com.soomgil.community.application.query.ListReportsQuery;
@@ -20,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListReportsQueryHandler
-	implements QueryHandler<ListReportsQuery, PagedContentReport> {
+public class ListReportsQueryHandler {
 
 	private static final int MAX_SIZE = 100;
 	private static final int DEFAULT_SIZE = 20;
@@ -37,7 +35,6 @@ public class ListReportsQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public PagedContentReport handle(ListReportsQuery query) {
 		int size = sanitizeSize(query.size());
 		int page = Math.max(0, query.page());

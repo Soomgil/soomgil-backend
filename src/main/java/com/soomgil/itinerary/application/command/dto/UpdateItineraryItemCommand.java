@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.net.URI;
 import java.util.UUID;
 
@@ -31,5 +30,5 @@ public record UpdateItineraryItemCommand(
 	Double lat,
 	Double lng,
 	URI thumbnailUrl
-) implements Command<ItineraryMutationResult> {
+) {
 }

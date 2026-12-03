@@ -1,7 +1,5 @@
 package com.soomgil.community.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.community.api.dto.PagedCommunityThread;
 import java.util.UUID;
 
 /**
@@ -23,5 +21,5 @@ public record ListCommunityThreadsQuery(
 	String query,
 	int page,
 	int size
-) implements Query<PagedCommunityThread> {
+) {
 }

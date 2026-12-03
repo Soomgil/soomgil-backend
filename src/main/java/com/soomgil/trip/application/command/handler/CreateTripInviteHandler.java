@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.trip.application.command.dto.CreateTripInviteCommand;
@@ -27,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>초대 생성은 owner 전용 작업이다. invite token 원문은 저장하지 않고 SHA-256 hash만 저장한다.
  */
 @Component
-public class CreateTripInviteHandler implements CommandHandler<CreateTripInviteCommand, CreateTripInviteResult> {
+public class CreateTripInviteHandler {
 
 	private final TripCommandRepository commandRepository;
 	private final TripAccessGuard accessGuard;
@@ -49,7 +48,6 @@ public class CreateTripInviteHandler implements CommandHandler<CreateTripInviteC
 		this.notificationPublisher = Objects.requireNonNull(notificationPublisher, "notificationPublisher must not be null");
 	}
 
-	@Override
 	@Transactional
 	public CreateTripInviteResult handle(CreateTripInviteCommand command) {
 		TripAccessView access = accessGuard.requireOwner(command.tripId(), command.actorUserId());

@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -24,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 정책 확정 전까지 막는다.
  */
 @Component
-public class RemoveTripMemberHandler implements CommandHandler<RemoveTripMemberCommand, NoResult> {
+public class RemoveTripMemberHandler {
 
 	private final TripCommandRepository commandRepository;
 	private final TripQueryRepository queryRepository;
@@ -42,7 +41,6 @@ public class RemoveTripMemberHandler implements CommandHandler<RemoveTripMemberC
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
 	public NoResult handle(RemoveTripMemberCommand command) {

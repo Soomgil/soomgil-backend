@@ -1,6 +1,5 @@
 package com.soomgil.voting.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
 import com.soomgil.voting.api.dto.TripVoteSessionState;
 import com.soomgil.voting.application.port.VoteParticipantRecord;
@@ -23,8 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 세션이 아예 없거나 요청자가 참여자가 아니면 지도 화면으로 안내한다.
  */
 @Component
-public class FindCurrentVoteSessionHandler
-	implements QueryHandler<FindCurrentVoteSessionQuery, TripVoteSessionState> {
+public class FindCurrentVoteSessionHandler {
 
 	private final VoteSessionRepository repository;
 	private final TripAccessGuard tripAccessGuard;
@@ -40,7 +38,6 @@ public class FindCurrentVoteSessionHandler
 		this.assembler = Objects.requireNonNull(assembler, "assembler must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public TripVoteSessionState handle(FindCurrentVoteSessionQuery query) {
 		tripAccessGuard.requireActiveMember(query.tripId(), query.userId());

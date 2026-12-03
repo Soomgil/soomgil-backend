@@ -1,6 +1,5 @@
 package com.soomgil.voting.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -35,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 실제 종료는 한 번만 일어난다.
  */
 @Component
-public class SubmitMyVoteHandler implements CommandHandler<SubmitMyVoteCommand, TripVoteSessionState> {
+public class SubmitMyVoteHandler {
 
 	private final VoteSessionRepository repository;
 	private final TripAccessGuard tripAccessGuard;
@@ -64,7 +63,6 @@ public class SubmitMyVoteHandler implements CommandHandler<SubmitMyVoteCommand, 
 		this.realtimePublisher = Objects.requireNonNull(realtimePublisher, "realtimePublisher must not be null");
 	}
 
-	@Override
 	@Transactional
 	public TripVoteSessionState handle(SubmitMyVoteCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());
