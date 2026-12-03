@@ -1,5 +1,6 @@
 package com.soomgil.user.api;
 
+import com.soomgil.user.application.UserSearchService;
 import com.soomgil.user.application.UserSettingsService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -35,7 +36,6 @@ import com.soomgil.user.application.command.UpdateMeCommand;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
 import com.soomgil.user.application.handler.GetUserPublicProfileQueryHandler;
 import com.soomgil.user.application.handler.RequestAccountDeletionCommandHandler;
-import com.soomgil.user.application.handler.SearchUsersQueryHandler;
 import com.soomgil.user.application.handler.UpdateMeCommandHandler;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.application.query.SearchUsersQuery;
@@ -94,7 +94,7 @@ class UserControllerWebMvcTest {
 	@MockBean
 	private UserSettingsService userSettingsService;
 	@MockBean
-	private SearchUsersQueryHandler searchUsersQueryHandler;
+	private UserSearchService userSearchService;
 	@MockBean
 	private GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler;
 
@@ -203,7 +203,7 @@ class UserControllerWebMvcTest {
 			List.of(new UserSummary(UUID.randomUUID(), "민지", null)),
 			new PageMeta(0, 20, 1L, 1, List.of())
 		);
-		when(searchUsersQueryHandler.handle(any(SearchUsersQuery.class))).thenReturn(result);
+		when(userSearchService.search(any(SearchUsersQuery.class))).thenReturn(result);
 
 		mockMvc.perform(get("/api/v1/users")
 				.with(asCurrentUser())

@@ -1,5 +1,6 @@
 package com.soomgil.user.api;
 
+import com.soomgil.user.application.UserSearchService;
 import com.soomgil.user.application.UserSettingsService;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
 import com.soomgil.auth.application.query.GetCurrentUserQuery;
@@ -16,7 +17,6 @@ import com.soomgil.user.application.command.UpdateMeCommand;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
 import com.soomgil.user.application.handler.GetUserPublicProfileQueryHandler;
 import com.soomgil.user.application.handler.RequestAccountDeletionCommandHandler;
-import com.soomgil.user.application.handler.SearchUsersQueryHandler;
 import com.soomgil.user.application.handler.UpdateMeCommandHandler;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.application.query.SearchUsersQuery;
@@ -53,7 +53,7 @@ public class UserController extends ApiControllerSupport {
 	private final UpdateMeCommandHandler updateMeCommandHandler;
 	private final RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler;
 	private final UserSettingsService userSettingsService;
-	private final SearchUsersQueryHandler searchUsersQueryHandler;
+	private final UserSearchService userSearchService;
 	private final GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler;
 
 	public UserController(
@@ -61,14 +61,14 @@ public class UserController extends ApiControllerSupport {
 		UpdateMeCommandHandler updateMeCommandHandler,
 		RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler,
 		UserSettingsService userSettingsService,
-		SearchUsersQueryHandler searchUsersQueryHandler,
+		UserSearchService userSearchService,
 		GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler
 	) {
 		this.getCurrentUserQueryHandler = getCurrentUserQueryHandler;
 		this.updateMeCommandHandler = updateMeCommandHandler;
 		this.requestAccountDeletionCommandHandler = requestAccountDeletionCommandHandler;
 		this.userSettingsService = userSettingsService;
-		this.searchUsersQueryHandler = searchUsersQueryHandler;
+		this.userSearchService = userSearchService;
 		this.getUserPublicProfileQueryHandler = getUserPublicProfileQueryHandler;
 	}
 
@@ -127,7 +127,7 @@ public class UserController extends ApiControllerSupport {
 		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "20") int size
 	) {
-		return searchUsersQueryHandler.handle(new SearchUsersQuery(query, page, size));
+		return userSearchService.search(new SearchUsersQuery(query, page, size));
 	}
 
 	@GetMapping("/users/{userId}")

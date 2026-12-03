@@ -1,5 +1,7 @@
 package com.soomgil.user.application.handler;
 
+import com.soomgil.social.infrastructure.persistence.UserFollowMapper;
+import com.soomgil.user.application.UserSearchService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -15,12 +17,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link SearchUsersQueryHandler} 단위 테스트.
+ * {@link UserSearchService} 단위 테스트.
  */
-class SearchUsersQueryHandlerTest {
+class UserSearchServiceTest {
 
 	private final UserSearchMapper mapper = mock(UserSearchMapper.class);
-	private final SearchUsersQueryHandler handler = new SearchUsersQueryHandler(mapper);
+	private final UserSearchService handler = new UserSearchService(mapper, mock(UserFollowMapper.class));
 
 	@Test
 	@DisplayName("검색어를 display_name LIKE 검색하고 결과를 PagedUserSummary로 조립한다")
@@ -33,7 +35,7 @@ class SearchUsersQueryHandlerTest {
 		));
 		when(mapper.count("민")).thenReturn(2L);
 
-		PagedUserSummary result = handler.handle(new SearchUsersQuery("민", 0, 20));
+		PagedUserSummary result = handler.search(new SearchUsersQuery("민", 0, 20));
 
 		assertThat(result.items()).hasSize(2);
 		assertThat(result.items().get(0).id()).isEqualTo(userId1);
@@ -49,7 +51,7 @@ class SearchUsersQueryHandlerTest {
 		when(mapper.search(null, 20, 0)).thenReturn(List.of());
 		when(mapper.count(null)).thenReturn(0L);
 
-		PagedUserSummary result = handler.handle(new SearchUsersQuery("   ", 0, 20));
+		PagedUserSummary result = handler.search(new SearchUsersQuery("   ", 0, 20));
 
 		assertThat(result.items()).isEmpty();
 		assertThat(result.page().totalElements()).isEqualTo(0L);
@@ -61,7 +63,7 @@ class SearchUsersQueryHandlerTest {
 		when(mapper.search(null, 20, 0)).thenReturn(List.of());
 		when(mapper.count(null)).thenReturn(0L);
 
-		handler.handle(new SearchUsersQuery(null, 0, 0));
+		handler.search(new SearchUsersQuery(null, 0, 0));
 
 		org.mockito.Mockito.verify(mapper).search(null, 20, 0);
 	}
@@ -72,7 +74,7 @@ class SearchUsersQueryHandlerTest {
 		when(mapper.search(null, 100, 0)).thenReturn(List.of());
 		when(mapper.count(null)).thenReturn(0L);
 
-		handler.handle(new SearchUsersQuery(null, 0, 500));
+		handler.search(new SearchUsersQuery(null, 0, 500));
 
 		org.mockito.Mockito.verify(mapper).search(null, 100, 0);
 	}
@@ -83,7 +85,7 @@ class SearchUsersQueryHandlerTest {
 		when(mapper.search(null, 20, 0)).thenReturn(List.of());
 		when(mapper.count(null)).thenReturn(0L);
 
-		handler.handle(new SearchUsersQuery(null, -5, 20));
+		handler.search(new SearchUsersQuery(null, -5, 20));
 
 		org.mockito.Mockito.verify(mapper).search(null, 20, 0);
 	}
@@ -94,7 +96,7 @@ class SearchUsersQueryHandlerTest {
 		when(mapper.search(null, 20, 0)).thenReturn(List.of());
 		when(mapper.count(null)).thenReturn(45L);
 
-		PagedUserSummary result = handler.handle(new SearchUsersQuery(null, 0, 20));
+		PagedUserSummary result = handler.search(new SearchUsersQuery(null, 0, 20));
 
 		assertThat(result.page().totalPages()).isEqualTo(3);
 	}
