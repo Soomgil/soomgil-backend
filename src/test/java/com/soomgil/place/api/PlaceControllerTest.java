@@ -1,5 +1,6 @@
 package com.soomgil.place.api;
 
+import com.soomgil.place.application.service.PlaceQueryService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -43,12 +44,12 @@ class PlaceControllerTest {
 	void setUp() {
 		searchHandler = new RecordingPlaceSearchQueryHandler();
 		detailHandler = new RecordingPlaceDetailQueryHandler();
-		mockMvc = MockMvcBuilders.standaloneSetup(new PlaceController(
+		mockMvc = MockMvcBuilders.standaloneSetup(new PlaceController(new PlaceQueryService(
 			searchHandler,
 			detailHandler,
 			mock(PopularPlacesQueryHandler.class),
 			mock(RegionViewportQueryHandler.class)
-		))
+		)))
 			.setControllerAdvice(new GlobalExceptionHandler(new ProblemDetailsFactory()))
 			.setMessageConverters(new MappingJackson2HttpMessageConverter(
 				Jackson2ObjectMapperBuilder.json()

@@ -1,5 +1,6 @@
 package com.soomgil.geo.application.query.handler;
 
+import com.soomgil.geo.application.service.LegalRegionQueryService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -14,10 +15,10 @@ import com.soomgil.global.error.ErrorCode;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class ListLegalRegionsHandlerTest {
+class LegalRegionQueryServiceTest {
 
 	private final CapturingLegalRegionQueryRepository repository = new CapturingLegalRegionQueryRepository();
-	private final ListLegalRegionsHandler handler = new ListLegalRegionsHandler(repository);
+	private final LegalRegionQueryService service = new LegalRegionQueryService(repository);
 
 	@Test
 	void listsLegalRegionsWithFilters() {
@@ -30,7 +31,7 @@ class ListLegalRegionsHandlerTest {
 			true
 		)), 1);
 
-		PagedLegalRegionView result = handler.handle(new ListLegalRegionsQuery(
+		PagedLegalRegionView result = service.listLegalRegions(new ListLegalRegionsQuery(
 			" 서울 ",
 			LegalRegionLevel.SIDO,
 			null,
@@ -51,7 +52,7 @@ class ListLegalRegionsHandlerTest {
 
 	@Test
 	void rejectsInvalidPage() {
-		assertThatThrownBy(() -> handler.handle(new ListLegalRegionsQuery(
+		assertThatThrownBy(() -> service.listLegalRegions(new ListLegalRegionsQuery(
 			null,
 			null,
 			null,
@@ -66,7 +67,7 @@ class ListLegalRegionsHandlerTest {
 
 	@Test
 	void rejectsInvalidParentCode() {
-		assertThatThrownBy(() -> handler.handle(new ListLegalRegionsQuery(
+		assertThatThrownBy(() -> service.listLegalRegions(new ListLegalRegionsQuery(
 			null,
 			null,
 			"1100",

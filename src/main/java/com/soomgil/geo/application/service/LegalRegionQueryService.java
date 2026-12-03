@@ -1,4 +1,4 @@
-package com.soomgil.geo.application.query.handler;
+package com.soomgil.geo.application.service;
 
 import com.soomgil.geo.application.port.LegalRegionPage;
 import com.soomgil.geo.application.port.LegalRegionQueryRepository;
@@ -9,25 +9,28 @@ import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import java.util.List;
 import java.util.Objects;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * {@link ListLegalRegionsQuery}를 처리해 법정동 지역 목록을 조회한다.
- */
-@Component
-public class ListLegalRegionsHandler {
+/** 법정동 목록과 행정구역 페이징을 제공한다. */
+@Service
+public class LegalRegionQueryService {
 
 	private static final int MAX_PAGE_SIZE = 100;
 
 	private final LegalRegionQueryRepository repository;
 
-	public ListLegalRegionsHandler(LegalRegionQueryRepository repository) {
+	public LegalRegionQueryService(
+		LegalRegionQueryRepository repository
+	) {
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
+	/**
+	 * {@link ListLegalRegionsQuery}를 처리해 법정동 지역 목록을 조회한다.
+	 */
 	@Transactional(readOnly = true)
-	public PagedLegalRegionView handle(ListLegalRegionsQuery query) {
+	public PagedLegalRegionView listLegalRegions(ListLegalRegionsQuery query) {
 		if (query.page() < 0) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, "Page must be greater than or equal to 0.");
 		}

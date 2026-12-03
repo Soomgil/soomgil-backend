@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * - users: 팔로워 수 DESC
  */
 @Component
-public class UnifiedSearchQueryHandler {
+public class UnifiedSearchService {
 
 	private static final int DEFAULT_SECTION_SIZE = 4;
 	private static final int MAX_SECTION_SIZE = 10;
@@ -33,7 +33,7 @@ public class UnifiedSearchQueryHandler {
 	private final CommunitySearchService communitySearchService;
 	private final UserSearchService userSearchService;
 
-	public UnifiedSearchQueryHandler(
+	public UnifiedSearchService(
 		TripSearchService tripSearchService,
 		PlaceSearchQueryHandler placeSearchHandler,
 		CommunitySearchService communitySearchService,
@@ -46,7 +46,7 @@ public class UnifiedSearchQueryHandler {
 	}
 
 	@Transactional(readOnly = true)
-	public UnifiedSearchResponse handle(UnifiedSearchQuery query) {
+	public UnifiedSearchResponse search(UnifiedSearchQuery query) {
 		String q = normalizeQuery(query.query());
 		int size = clampSize(query.size());
 		UUID requesterUserId = query.requesterUserId();

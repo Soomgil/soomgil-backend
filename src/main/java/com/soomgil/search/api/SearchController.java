@@ -5,7 +5,7 @@ import com.soomgil.global.error.ErrorCode;
 import com.soomgil.global.security.CurrentUser;
 import com.soomgil.search.api.dto.UnifiedSearchResponse;
 import com.soomgil.search.application.UnifiedSearchQuery;
-import com.soomgil.search.application.UnifiedSearchQueryHandler;
+import com.soomgil.search.application.UnifiedSearchService;
 import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,10 +29,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/search")
 public class SearchController {
 
-	private final UnifiedSearchQueryHandler handler;
+	private final UnifiedSearchService unifiedSearchService;
 
-	public SearchController(UnifiedSearchQueryHandler handler) {
-		this.handler = handler;
+	public SearchController(UnifiedSearchService unifiedSearchService) {
+		this.unifiedSearchService = unifiedSearchService;
 	}
 
 	@GetMapping
@@ -45,6 +45,6 @@ public class SearchController {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED, "Login required for search.");
 		}
 		UUID userId = currentUser.userId();
-		return handler.handle(new UnifiedSearchQuery(userId, query, size));
+		return unifiedSearchService.search(new UnifiedSearchQuery(userId, query, size));
 	}
 }
