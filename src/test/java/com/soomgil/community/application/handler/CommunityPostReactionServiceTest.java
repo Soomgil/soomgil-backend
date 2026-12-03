@@ -1,5 +1,8 @@
 package com.soomgil.community.application.handler;
 
+import com.soomgil.community.application.service.ShareTokenService;
+import com.soomgil.community.application.service.CommunityPostAssembler;
+import com.soomgil.community.application.service.CommunityPostService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,15 +27,15 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class LikePostCommandHandlerTest {
+class CommunityPostReactionServiceTest {
 
 	private final CommunityPostMapper postMapper = mock(CommunityPostMapper.class);
 	private final PostLikeMapper postLikeMapper = mock(PostLikeMapper.class);
 
-	private final LikePostCommandHandler likeHandler =
-		new LikePostCommandHandler(postMapper, postLikeMapper);
-	private final UnlikePostCommandHandler unlikeHandler =
-		new UnlikePostCommandHandler(postMapper, postLikeMapper);
+	private final CommunityPostService service = new CommunityPostService(
+		postMapper, mock(CommunityPostAssembler.class), mock(ShareTokenService.class), postLikeMapper,
+		mock(CreateCommunityPostCommandHandler.class), mock(UpdateCommunityPostCommandHandler.class)
+	);
 
 	@Test
 	@DisplayName("좋아요 - 정상 처리 시 liked=true와 현재 좋아요 수를 반환한다")
@@ -44,7 +47,7 @@ class LikePostCommandHandlerTest {
 			.thenReturn(Optional.of(samplePost(postId, userId)));
 		when(postLikeMapper.countByPostId(postId)).thenReturn(3);
 
-		CommunityPostReactionSummary result = likeHandler.handle(
+		CommunityPostReactionSummary result = service.likePost(
 			new LikePostCommand(postId, userId)
 		);
 
@@ -63,7 +66,7 @@ class LikePostCommandHandlerTest {
 			.thenReturn(Optional.of(samplePost(postId, userId)));
 		when(postLikeMapper.countByPostId(postId)).thenReturn(1);
 
-		CommunityPostReactionSummary result = unlikeHandler.handle(
+		CommunityPostReactionSummary result = service.unlikePost(
 			new UnlikePostCommand(postId, userId)
 		);
 
@@ -78,7 +81,7 @@ class LikePostCommandHandlerTest {
 		UUID postId = UUID.randomUUID();
 		when(postMapper.findById(postId)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> likeHandler.handle(new LikePostCommand(postId, UUID.randomUUID())))
+		assertThatThrownBy(() -> service.likePost(new LikePostCommand(postId, UUID.randomUUID())))
 			.isInstanceOf(CommunityException.class)
 			.satisfies(ex -> assertThat(((CommunityException) ex).errorCode())
 				.isEqualTo(ErrorCode.POST_NOT_FOUND));

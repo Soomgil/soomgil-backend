@@ -1,5 +1,7 @@
 package com.soomgil.community.application.handler;
 
+import com.soomgil.community.infrastructure.persistence.mapper.PostLikeMapper;
+import com.soomgil.community.application.service.CommunityPostService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,14 +29,15 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class GetCommunityPostQueryHandlerTest {
+class CommunityPostReadServiceTest {
 
 	private final CommunityPostMapper postMapper = mock(CommunityPostMapper.class);
 	private final ShareTokenService shareTokenService = mock(ShareTokenService.class);
 	private final CommunityPostAssembler assembler = mock(CommunityPostAssembler.class);
 
-	private final GetCommunityPostQueryHandler handler = new GetCommunityPostQueryHandler(
-		postMapper, shareTokenService, assembler
+	private final CommunityPostService service = new CommunityPostService(
+		postMapper, assembler, shareTokenService, mock(PostLikeMapper.class),
+		mock(CreateCommunityPostCommandHandler.class), mock(UpdateCommunityPostCommandHandler.class)
 	);
 
 	@Test
@@ -46,7 +49,7 @@ class GetCommunityPostQueryHandlerTest {
 		when(assembler.toDetail(any(), any(), any(), eq(true)))
 			.thenReturn(sampleDetail(postId));
 
-		CommunityPostDetail result = handler.handle(
+		CommunityPostDetail result = service.getPost(
 			new GetCommunityPostQuery(postId, null, null)
 		);
 
@@ -60,7 +63,7 @@ class GetCommunityPostQueryHandlerTest {
 		when(postMapper.findById(postId))
 			.thenReturn(Optional.of(samplePost(postId, UUID.randomUUID(), PostVisibility.UNLISTED)));
 
-		assertThatThrownBy(() -> handler.handle(
+		assertThatThrownBy(() -> service.getPost(
 			new GetCommunityPostQuery(postId, null, null)
 		))
 			.isInstanceOf(CommunityException.class)
@@ -79,7 +82,7 @@ class GetCommunityPostQueryHandlerTest {
 		when(assembler.toDetail(any(), any(), any(), eq(true)))
 			.thenReturn(sampleDetail(postId));
 
-		CommunityPostDetail result = handler.handle(
+		CommunityPostDetail result = service.getPost(
 			new GetCommunityPostQuery(postId, null, "raw-token")
 		);
 
@@ -95,7 +98,7 @@ class GetCommunityPostQueryHandlerTest {
 			.thenReturn(Optional.of(samplePost(postId, UUID.randomUUID(), PostVisibility.UNLISTED)));
 		when(shareTokenService.hash("wrong-token")).thenReturn("wrong-hash");
 
-		assertThatThrownBy(() -> handler.handle(
+		assertThatThrownBy(() -> service.getPost(
 			new GetCommunityPostQuery(postId, null, "wrong-token")
 		))
 			.isInstanceOf(CommunityException.class)
@@ -111,7 +114,7 @@ class GetCommunityPostQueryHandlerTest {
 		when(postMapper.findById(postId))
 			.thenReturn(Optional.of(deletedPost(postId, publisherId, PostVisibility.PUBLIC)));
 
-		assertThatThrownBy(() -> handler.handle(
+		assertThatThrownBy(() -> service.getPost(
 			new GetCommunityPostQuery(postId, UUID.randomUUID(), null)
 		))
 			.isInstanceOf(CommunityException.class)
@@ -129,7 +132,7 @@ class GetCommunityPostQueryHandlerTest {
 		when(assembler.toDetail(any(), eq(publisherId), any(), eq(true)))
 			.thenReturn(sampleDetail(postId));
 
-		CommunityPostDetail result = handler.handle(
+		CommunityPostDetail result = service.getPost(
 			new GetCommunityPostQuery(postId, publisherId, null)
 		);
 

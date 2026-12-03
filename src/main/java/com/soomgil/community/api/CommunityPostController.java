@@ -1,5 +1,6 @@
 package com.soomgil.community.api;
 
+import com.soomgil.community.application.service.CommunityPostService;
 import com.soomgil.common.api.ApiControllerSupport;
 import com.soomgil.community.api.dto.CommunityComment;
 import com.soomgil.community.api.dto.CommunityPostDetail;
@@ -21,16 +22,9 @@ import com.soomgil.community.application.command.RotatePostShareTokenCommand;
 import com.soomgil.community.application.command.UnlikePostCommand;
 import com.soomgil.community.application.command.UpdateCommunityPostCommand;
 import com.soomgil.community.application.handler.CreateCommunityCommentCommandHandler;
-import com.soomgil.community.application.handler.CreateCommunityPostCommandHandler;
 import com.soomgil.community.application.handler.DeleteCommunityCommentCommandHandler;
-import com.soomgil.community.application.handler.DeleteCommunityPostCommandHandler;
-import com.soomgil.community.application.handler.GetCommunityPostQueryHandler;
-import com.soomgil.community.application.handler.LikePostCommandHandler;
 import com.soomgil.community.application.handler.ListCommentsQueryHandler;
-import com.soomgil.community.application.handler.ListCommunityPostsQueryHandler;
 import com.soomgil.community.application.handler.RotatePostShareTokenCommandHandler;
-import com.soomgil.community.application.handler.UnlikePostCommandHandler;
-import com.soomgil.community.application.handler.UpdateCommunityPostCommandHandler;
 import com.soomgil.community.application.service.RetripCommunityPostService;
 import com.soomgil.community.application.query.GetCommunityPostQuery;
 import com.soomgil.community.application.query.ListCommentsQuery;
@@ -68,41 +62,23 @@ import org.springframework.web.bind.annotation.RestController;
 @SecurityRequirement(name = "bearerAuth")
 public class CommunityPostController extends ApiControllerSupport {
 
-	private final CreateCommunityPostCommandHandler createCommunityPostCommandHandler;
-	private final UpdateCommunityPostCommandHandler updateCommunityPostCommandHandler;
-	private final DeleteCommunityPostCommandHandler deleteCommunityPostCommandHandler;
+	private final CommunityPostService communityPostService;
 	private final RotatePostShareTokenCommandHandler rotatePostShareTokenCommandHandler;
-	private final GetCommunityPostQueryHandler getCommunityPostQueryHandler;
-	private final ListCommunityPostsQueryHandler listCommunityPostsQueryHandler;
-	private final LikePostCommandHandler likePostCommandHandler;
-	private final UnlikePostCommandHandler unlikePostCommandHandler;
 	private final CreateCommunityCommentCommandHandler createCommunityCommentCommandHandler;
 	private final DeleteCommunityCommentCommandHandler deleteCommunityCommentCommandHandler;
 	private final ListCommentsQueryHandler listCommentsQueryHandler;
 	private final RetripCommunityPostService retripCommunityPostService;
 
 	public CommunityPostController(
-		CreateCommunityPostCommandHandler createCommunityPostCommandHandler,
-		UpdateCommunityPostCommandHandler updateCommunityPostCommandHandler,
-		DeleteCommunityPostCommandHandler deleteCommunityPostCommandHandler,
+		CommunityPostService communityPostService,
 		RotatePostShareTokenCommandHandler rotatePostShareTokenCommandHandler,
-		GetCommunityPostQueryHandler getCommunityPostQueryHandler,
-		ListCommunityPostsQueryHandler listCommunityPostsQueryHandler,
-		LikePostCommandHandler likePostCommandHandler,
-		UnlikePostCommandHandler unlikePostCommandHandler,
 		CreateCommunityCommentCommandHandler createCommunityCommentCommandHandler,
 		DeleteCommunityCommentCommandHandler deleteCommunityCommentCommandHandler,
 		ListCommentsQueryHandler listCommentsQueryHandler,
 		RetripCommunityPostService retripCommunityPostService
 	) {
-		this.createCommunityPostCommandHandler = createCommunityPostCommandHandler;
-		this.updateCommunityPostCommandHandler = updateCommunityPostCommandHandler;
-		this.deleteCommunityPostCommandHandler = deleteCommunityPostCommandHandler;
+		this.communityPostService = communityPostService;
 		this.rotatePostShareTokenCommandHandler = rotatePostShareTokenCommandHandler;
-		this.getCommunityPostQueryHandler = getCommunityPostQueryHandler;
-		this.listCommunityPostsQueryHandler = listCommunityPostsQueryHandler;
-		this.likePostCommandHandler = likePostCommandHandler;
-		this.unlikePostCommandHandler = unlikePostCommandHandler;
 		this.createCommunityCommentCommandHandler = createCommunityCommentCommandHandler;
 		this.deleteCommunityCommentCommandHandler = deleteCommunityCommentCommandHandler;
 		this.listCommentsQueryHandler = listCommentsQueryHandler;
@@ -121,7 +97,7 @@ public class CommunityPostController extends ApiControllerSupport {
 		@RequestParam(required = false) List<String> sort
 	) {
 		UUID viewerUserId = currentUser != null ? currentUser.userId() : null;
-		return listCommunityPostsQueryHandler.handle(
+		return communityPostService.listPosts(
 			new ListCommunityPostsQuery(authorId, visibility, page, size, viewerUserId)
 		);
 	}
@@ -132,7 +108,7 @@ public class CommunityPostController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody CreateCommunityPostRequest request
 	) {
-		return createCommunityPostCommandHandler.handle(new CreateCommunityPostCommand(
+		return communityPostService.createPost(new CreateCommunityPostCommand(
 			request.sourceTripId(),
 			request.baseVersion(),
 			currentUser.userId(),
@@ -152,7 +128,7 @@ public class CommunityPostController extends ApiControllerSupport {
 		@RequestParam(name = "share", required = false) String shareToken
 	) {
 		UUID viewerUserId = currentUser != null ? currentUser.userId() : null;
-		return getCommunityPostQueryHandler.handle(
+		return communityPostService.getPost(
 			new GetCommunityPostQuery(postId, viewerUserId, shareToken)
 		);
 	}
@@ -163,7 +139,7 @@ public class CommunityPostController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody UpdateCommunityPostRequest request
 	) {
-		return updateCommunityPostCommandHandler.handle(new UpdateCommunityPostCommand(
+		return communityPostService.updatePost(new UpdateCommunityPostCommand(
 			postId,
 			currentUser.userId(),
 			request.title(),
@@ -181,7 +157,7 @@ public class CommunityPostController extends ApiControllerSupport {
 		@PathVariable UUID postId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		deleteCommunityPostCommandHandler.handle(
+		communityPostService.deletePost(
 			new DeleteCommunityPostCommand(postId, currentUser.userId(), null)
 		);
 	}
@@ -191,7 +167,7 @@ public class CommunityPostController extends ApiControllerSupport {
 		@PathVariable UUID postId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return likePostCommandHandler.handle(
+		return communityPostService.likePost(
 			new LikePostCommand(postId, currentUser.userId())
 		);
 	}
@@ -201,7 +177,7 @@ public class CommunityPostController extends ApiControllerSupport {
 		@PathVariable UUID postId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return unlikePostCommandHandler.handle(
+		return communityPostService.unlikePost(
 			new UnlikePostCommand(postId, currentUser.userId())
 		);
 	}
