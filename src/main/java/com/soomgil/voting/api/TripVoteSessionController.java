@@ -1,5 +1,6 @@
 package com.soomgil.voting.api;
 
+import com.soomgil.voting.application.service.VoteQueryService;
 import com.soomgil.common.api.ApiControllerSupport;
 import com.soomgil.global.security.CurrentUser;
 import com.soomgil.voting.api.dto.CloseVoteSessionRequest;
@@ -22,8 +23,6 @@ import com.soomgil.voting.application.command.handler.SaveMyVoteStickersHandler;
 import com.soomgil.voting.application.command.handler.SubmitMyVoteHandler;
 import com.soomgil.voting.application.query.dto.FindCurrentVoteSessionQuery;
 import com.soomgil.voting.application.query.dto.FindVoteSessionResultQuery;
-import com.soomgil.voting.application.query.handler.FindCurrentVoteSessionHandler;
-import com.soomgil.voting.application.query.handler.FindVoteSessionResultHandler;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -59,23 +58,20 @@ public class TripVoteSessionController extends ApiControllerSupport {
 	private final SaveMyVoteStickersHandler saveMyVoteStickersHandler;
 	private final SubmitMyVoteHandler submitMyVoteHandler;
 	private final CloseVoteSessionHandler closeVoteSessionHandler;
-	private final FindCurrentVoteSessionHandler findCurrentVoteSessionHandler;
-	private final FindVoteSessionResultHandler findVoteSessionResultHandler;
+	private final VoteQueryService voteQueryService;
 
 	public TripVoteSessionController(
 		OpenVoteSessionHandler openVoteSessionHandler,
 		SaveMyVoteStickersHandler saveMyVoteStickersHandler,
 		SubmitMyVoteHandler submitMyVoteHandler,
 		CloseVoteSessionHandler closeVoteSessionHandler,
-		FindCurrentVoteSessionHandler findCurrentVoteSessionHandler,
-		FindVoteSessionResultHandler findVoteSessionResultHandler
+		VoteQueryService voteQueryService
 	) {
 		this.openVoteSessionHandler = openVoteSessionHandler;
 		this.saveMyVoteStickersHandler = saveMyVoteStickersHandler;
 		this.submitMyVoteHandler = submitMyVoteHandler;
 		this.closeVoteSessionHandler = closeVoteSessionHandler;
-		this.findCurrentVoteSessionHandler = findCurrentVoteSessionHandler;
-		this.findVoteSessionResultHandler = findVoteSessionResultHandler;
+		this.voteQueryService = voteQueryService;
 	}
 
 	/**
@@ -90,7 +86,7 @@ public class TripVoteSessionController extends ApiControllerSupport {
 		@PathVariable UUID tripId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return findCurrentVoteSessionHandler.handle(
+		return voteQueryService.findCurrentSession(
 			new FindCurrentVoteSessionQuery(tripId, currentUser.userId())
 		);
 	}
@@ -200,7 +196,7 @@ public class TripVoteSessionController extends ApiControllerSupport {
 		@PathVariable UUID sessionId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return findVoteSessionResultHandler.handle(
+		return voteQueryService.findResult(
 			new FindVoteSessionResultQuery(tripId, sessionId, currentUser.userId())
 		);
 	}

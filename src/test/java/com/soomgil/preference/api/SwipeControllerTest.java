@@ -1,5 +1,9 @@
 package com.soomgil.preference.api;
 
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
+import com.soomgil.preference.application.command.handler.PreferenceSavedPlaceService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -29,9 +33,7 @@ import com.soomgil.preference.application.command.dto.SavePlaceCommand;
 import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand;
 import com.soomgil.preference.application.command.dto.UnsavePlaceCommand;
 import com.soomgil.preference.application.command.dto.UpsertSwipeReactionCommand;
-import com.soomgil.preference.application.command.handler.SavePlaceCommandHandler;
 import com.soomgil.preference.application.command.handler.RemoveSwipeReactionCommandHandler;
-import com.soomgil.preference.application.command.handler.UnsavePlaceCommandHandler;
 import com.soomgil.preference.application.command.handler.UpsertSwipeReactionCommandHandler;
 import com.soomgil.preference.application.query.dto.ListSavedPlacesQuery;
 import com.soomgil.preference.application.query.dto.ListMyPreferencesQuery;
@@ -58,8 +60,7 @@ class SwipeControllerTest {
 	private RecordingSwipeFeedQueryHandler feedHandler;
 	private RecordingUpsertSwipeReactionCommandHandler reactionHandler;
 	private RecordingRemoveSwipeReactionCommandHandler removeReactionHandler;
-	private RecordingSavePlaceCommandHandler saveHandler;
-	private RecordingUnsavePlaceCommandHandler unsaveHandler;
+	private PreferenceSavedPlaceService savedPlaceService;
 	private RecordingListSavedPlacesQueryHandler listSavedPlacesHandler;
 	private RecordingListMyPreferencesQueryHandler listMyPreferencesHandler;
 	private ObjectMapper objectMapper;
@@ -71,8 +72,8 @@ class SwipeControllerTest {
 		feedHandler = new RecordingSwipeFeedQueryHandler();
 		reactionHandler = new RecordingUpsertSwipeReactionCommandHandler();
 		removeReactionHandler = new RecordingRemoveSwipeReactionCommandHandler();
-		saveHandler = new RecordingSavePlaceCommandHandler();
-		unsaveHandler = new RecordingUnsavePlaceCommandHandler();
+		savedPlaceService = mock(PreferenceSavedPlaceService.class);
+		when(savedPlaceService.save(new SavePlaceCommand(PlaceProvider.KTO, "126508"))).thenReturn(savedPlace());
 		listSavedPlacesHandler = new RecordingListSavedPlacesQueryHandler();
 		listMyPreferencesHandler = new RecordingListMyPreferencesQueryHandler();
 		objectMapper = Jackson2ObjectMapperBuilder.json()
@@ -83,8 +84,7 @@ class SwipeControllerTest {
 				feedHandler,
 				reactionHandler,
 				removeReactionHandler,
-				saveHandler,
-				unsaveHandler,
+				savedPlaceService,
 				listSavedPlacesHandler,
 				listMyPreferencesHandler,
 				tagPreparationService
@@ -183,8 +183,7 @@ class SwipeControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.place.externalPlaceId").value("126508"));
 
-		assertThat(saveHandler.lastCommand.provider()).isEqualTo(PlaceProvider.KTO);
-		assertThat(saveHandler.lastCommand.externalPlaceId()).isEqualTo("126508");
+		verify(savedPlaceService).save(new SavePlaceCommand(PlaceProvider.KTO, "126508"));
 	}
 
 	@Test
@@ -192,8 +191,7 @@ class SwipeControllerTest {
 		mockMvc.perform(delete("/api/v1/places/KTO/126508/save"))
 			.andExpect(status().isNoContent());
 
-		assertThat(unsaveHandler.lastCommand.provider()).isEqualTo(PlaceProvider.KTO);
-		assertThat(unsaveHandler.lastCommand.externalPlaceId()).isEqualTo("126508");
+		verify(savedPlaceService).unsave(new UnsavePlaceCommand(PlaceProvider.KTO, "126508"));
 	}
 
 	private static PlaceSummary place() {
@@ -263,17 +261,6 @@ class SwipeControllerTest {
 		}
 	}
 
-	private static final class RecordingSavePlaceCommandHandler implements SavePlaceCommandHandler {
-
-		private SavePlaceCommand lastCommand;
-
-		@Override
-		public SavedPlace handle(SavePlaceCommand command) {
-			lastCommand = command;
-			return savedPlace();
-		}
-	}
-
 	private static final class RecordingRemoveSwipeReactionCommandHandler
 		implements RemoveSwipeReactionCommandHandler {
 
@@ -281,17 +268,6 @@ class SwipeControllerTest {
 
 		@Override
 		public NoResult handle(RemoveSwipeReactionCommand command) {
-			lastCommand = command;
-			return NoResult.INSTANCE;
-		}
-	}
-
-	private static final class RecordingUnsavePlaceCommandHandler implements UnsavePlaceCommandHandler {
-
-		private UnsavePlaceCommand lastCommand;
-
-		@Override
-		public NoResult handle(UnsavePlaceCommand command) {
 			lastCommand = command;
 			return NoResult.INSTANCE;
 		}

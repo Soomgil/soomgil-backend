@@ -27,18 +27,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @Import({
 	TestcontainersConfiguration.class,
-	SavedPlaceCommandHandlerIntegrationTest.CurrentUserTestConfiguration.class
+	SavedPlaceServiceIntegrationTest.CurrentUserTestConfiguration.class
 })
 @SpringBootTest
-class SavedPlaceCommandHandlerIntegrationTest {
+class SavedPlaceServiceIntegrationTest {
 
 	private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000801");
 
 	@Autowired
-	private SavePlaceCommandHandler saveHandler;
-
-	@Autowired
-	private UnsavePlaceCommandHandler unsaveHandler;
+	private PreferenceSavedPlaceService savedPlaceService;
 
 	@Autowired
 	private ListSavedPlacesQueryHandler listHandler;
@@ -95,7 +92,7 @@ class SavedPlaceCommandHandlerIntegrationTest {
 	void savesListsAndUnsavesSuperLikedPlace() {
 		insertReaction("SUPER_LIKE");
 
-		SavedPlace savedPlace = saveHandler.handle(new SavePlaceCommand(PlaceProvider.KTO, "126508"));
+		SavedPlace savedPlace = savedPlaceService.save(new SavePlaceCommand(PlaceProvider.KTO, "126508"));
 
 		assertThat(savedPlace.place().externalPlaceId()).isEqualTo("126508");
 		assertThat(savedPlace.place().name()).isEqualTo("Haeundae Beach");
@@ -106,7 +103,7 @@ class SavedPlaceCommandHandlerIntegrationTest {
 		assertThat(savedPlaces.items().getFirst().id()).isEqualTo(savedPlace.id());
 		assertThat(savedPlaces.page().totalElements()).isEqualTo(1L);
 
-		unsaveHandler.handle(new UnsavePlaceCommand(PlaceProvider.KTO, "126508"));
+		savedPlaceService.unsave(new UnsavePlaceCommand(PlaceProvider.KTO, "126508"));
 
 		PagedSavedPlace afterUnsave = listHandler.handle(new ListSavedPlacesQuery(0, 20));
 		assertThat(afterUnsave.items()).isEmpty();
@@ -117,7 +114,7 @@ class SavedPlaceCommandHandlerIntegrationTest {
 	void refusesToSavePlaceWithoutSuperLikeReaction() {
 		insertReaction("LIKE");
 
-		assertThatThrownBy(() -> saveHandler.handle(new SavePlaceCommand(PlaceProvider.KTO, "126508")))
+		assertThatThrownBy(() -> savedPlaceService.save(new SavePlaceCommand(PlaceProvider.KTO, "126508")))
 			.isInstanceOf(BusinessException.class)
 			.extracting("errorCode")
 			.isEqualTo(ErrorCode.BUSINESS_RULE_VIOLATION);

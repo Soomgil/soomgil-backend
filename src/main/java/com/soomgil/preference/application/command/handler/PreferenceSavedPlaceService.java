@@ -1,5 +1,6 @@
 package com.soomgil.preference.application.command.handler;
 
+import com.soomgil.global.cache.InvalidatesMyPageCache;
 import com.soomgil.common.api.dto.PageMeta;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.id.Ids;
@@ -51,6 +52,7 @@ public class PreferenceSavedPlaceService {
 	}
 
 	@Transactional
+	@InvalidatesMyPageCache({"saved"})
 	public SavedPlace save(SavePlaceCommand command) {
 		UUID userId = currentUserId();
 		String provider = command.provider().name();
@@ -80,6 +82,7 @@ public class PreferenceSavedPlaceService {
 	}
 
 	@Transactional
+	@InvalidatesMyPageCache({"saved"})
 	public NoResult unsave(UnsavePlaceCommand command) {
 		UUID userId = currentUserId();
 		int updatedRows = mapper.softDeleteSavedPlace(
