@@ -1,5 +1,11 @@
 package com.soomgil.planning.application.handler;
 
+import com.soomgil.planning.application.handler.ListChecklistsQueryHandler;
+import com.soomgil.planning.application.handler.ReorderChecklistItemsCommandHandler;
+import com.soomgil.planning.application.handler.CreateChecklistItemCommandHandler;
+import com.soomgil.planning.application.handler.UpsertChecklistCommandHandler;
+import com.soomgil.planning.infrastructure.persistence.mapper.ChecklistMemberStatusMapper;
+import com.soomgil.planning.application.service.PlanningChecklistService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,7 +35,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class DeleteChecklistCommandHandlerTest {
+class DeleteChecklistServiceTest {
 
 	private final ChecklistMapper checklistMapper = mock(ChecklistMapper.class);
 	private final ChecklistItemMapper itemMapper = mock(ChecklistItemMapper.class);
@@ -37,8 +43,17 @@ class DeleteChecklistCommandHandlerTest {
 	private final TripMemberAccessChecker accessChecker = mock(TripMemberAccessChecker.class);
 	private final PlanningEventBroadcaster broadcaster = mock(PlanningEventBroadcaster.class);
 
-	private final DeleteChecklistCommandHandler handler = new DeleteChecklistCommandHandler(
-		checklistMapper, itemMapper, assembler, accessChecker, broadcaster
+	private final PlanningChecklistService handler = new PlanningChecklistService(
+		checklistMapper,
+		itemMapper,
+		assembler,
+		accessChecker,
+		broadcaster,
+		mock(ChecklistMemberStatusMapper.class),
+		mock(UpsertChecklistCommandHandler.class),
+		mock(CreateChecklistItemCommandHandler.class),
+		mock(ReorderChecklistItemsCommandHandler.class),
+		mock(ListChecklistsQueryHandler.class)
 	);
 
 	@Test
@@ -60,7 +75,7 @@ class DeleteChecklistCommandHandlerTest {
 		when(assembler.toMutationResponse(eq(tripId), any(Checklist.class)))
 			.thenReturn(stubResponse);
 
-		PlanningMutationResponse result = handler.handle(new DeleteChecklistCommand(
+		PlanningMutationResponse result = handler.deleteChecklist(new DeleteChecklistCommand(
 			tripId, checklistId, actorId
 		));
 
@@ -78,7 +93,7 @@ class DeleteChecklistCommandHandlerTest {
 
 		when(checklistMapper.findById(checklistId)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> handler.handle(new DeleteChecklistCommand(
+		assertThatThrownBy(() -> handler.deleteChecklist(new DeleteChecklistCommand(
 			tripId, checklistId, UUID.randomUUID()
 		)))
 			.isInstanceOf(PlanningException.class)

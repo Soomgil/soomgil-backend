@@ -1,5 +1,12 @@
 package com.soomgil.planning.application.handler;
 
+import com.soomgil.planning.application.handler.ListChecklistsQueryHandler;
+import com.soomgil.planning.application.handler.ReorderChecklistItemsCommandHandler;
+import com.soomgil.planning.application.handler.CreateChecklistItemCommandHandler;
+import com.soomgil.planning.application.handler.UpsertChecklistCommandHandler;
+import com.soomgil.planning.infrastructure.persistence.mapper.ChecklistMemberStatusMapper;
+import com.soomgil.planning.infrastructure.persistence.mapper.ChecklistMapper;
+import com.soomgil.planning.application.service.PlanningChecklistService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -23,15 +30,24 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class UpdateChecklistItemCommandHandlerTest {
+class UpdateItemServiceTest {
 
 	private final ChecklistItemMapper itemMapper = mock(ChecklistItemMapper.class);
 	private final PlanningAssembler assembler = mock(PlanningAssembler.class);
 	private final TripMemberAccessChecker accessChecker = mock(TripMemberAccessChecker.class);
 	private final PlanningEventBroadcaster broadcaster = mock(PlanningEventBroadcaster.class);
 
-	private final UpdateChecklistItemCommandHandler handler = new UpdateChecklistItemCommandHandler(
-		itemMapper, assembler, accessChecker, broadcaster
+	private final PlanningChecklistService handler = new PlanningChecklistService(
+		mock(ChecklistMapper.class),
+		itemMapper,
+		assembler,
+		accessChecker,
+		broadcaster,
+		mock(ChecklistMemberStatusMapper.class),
+		mock(UpsertChecklistCommandHandler.class),
+		mock(CreateChecklistItemCommandHandler.class),
+		mock(ReorderChecklistItemsCommandHandler.class),
+		mock(ListChecklistsQueryHandler.class)
 	);
 
 	@Test
@@ -53,7 +69,7 @@ class UpdateChecklistItemCommandHandlerTest {
 		when(assembler.toMutationResponse(eq(tripId), any(ChecklistItem.class)))
 			.thenReturn(stubResponse);
 
-		PlanningMutationResponse result = handler.handle(new UpdateChecklistItemCommand(
+		PlanningMutationResponse result = handler.updateItem(new UpdateChecklistItemCommand(
 			tripId, checklistId, itemId, actorId, "새 본문", null
 		));
 
@@ -81,7 +97,7 @@ class UpdateChecklistItemCommandHandlerTest {
 		when(assembler.toMutationResponse(eq(tripId), any(ChecklistItem.class)))
 			.thenReturn(stubResponse);
 
-		PlanningMutationResponse result = handler.handle(new UpdateChecklistItemCommand(
+		PlanningMutationResponse result = handler.updateItem(new UpdateChecklistItemCommand(
 			tripId, checklistId, itemId, actorId, null, 10
 		));
 

@@ -1,5 +1,8 @@
 package com.soomgil.planning.application.handler;
 
+import com.soomgil.planning.application.handler.GetNoteQueryHandler;
+import com.soomgil.planning.application.handler.UpsertNoteCommandHandler;
+import com.soomgil.planning.application.service.PlanningNoteService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,15 +30,20 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class DeleteNoteCommandHandlerTest {
+class DeleteNoteServiceTest {
 
 	private final NoteMapper noteMapper = mock(NoteMapper.class);
 	private final PlanningAssembler assembler = mock(PlanningAssembler.class);
 	private final TripMemberAccessChecker accessChecker = mock(TripMemberAccessChecker.class);
 	private final PlanningEventBroadcaster broadcaster = mock(PlanningEventBroadcaster.class);
 
-	private final DeleteNoteCommandHandler handler = new DeleteNoteCommandHandler(
-		noteMapper, assembler, accessChecker, broadcaster
+	private final PlanningNoteService handler = new PlanningNoteService(
+		noteMapper,
+		assembler,
+		accessChecker,
+		broadcaster,
+		mock(UpsertNoteCommandHandler.class),
+		mock(GetNoteQueryHandler.class)
 	);
 
 	@Test
@@ -55,7 +63,7 @@ class DeleteNoteCommandHandlerTest {
 			tripId, null, null, false, false, stubNote, null, null, null);
 		when(assembler.toMutationResponse(eq(tripId), any(Note.class))).thenReturn(stubResponse);
 
-		PlanningMutationResponse result = handler.handle(new DeleteNoteCommand(
+		PlanningMutationResponse result = handler.deleteNote(new DeleteNoteCommand(
 			tripId, noteId, actorId, 2
 		));
 
@@ -72,7 +80,7 @@ class DeleteNoteCommandHandlerTest {
 
 		when(noteMapper.findById(noteId)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> handler.handle(new DeleteNoteCommand(
+		assertThatThrownBy(() -> handler.deleteNote(new DeleteNoteCommand(
 			tripId, noteId, UUID.randomUUID(), 1
 		)))
 			.isInstanceOf(PlanningException.class)
@@ -92,7 +100,7 @@ class DeleteNoteCommandHandlerTest {
 			"본문", 1, actorId, actorId, null, null, Instant.now(), Instant.now());
 		when(noteMapper.findById(noteId)).thenReturn(Optional.of(existing));
 
-		assertThatThrownBy(() -> handler.handle(new DeleteNoteCommand(
+		assertThatThrownBy(() -> handler.deleteNote(new DeleteNoteCommand(
 			requestedTripId, noteId, actorId, 1
 		)))
 			.isInstanceOf(PlanningException.class)
@@ -113,7 +121,7 @@ class DeleteNoteCommandHandlerTest {
 		when(noteMapper.findById(noteId)).thenReturn(Optional.of(existing));
 		when(noteMapper.softDelete(any(), any(), any(), eq(2L))).thenReturn(0);
 
-		assertThatThrownBy(() -> handler.handle(new DeleteNoteCommand(
+		assertThatThrownBy(() -> handler.deleteNote(new DeleteNoteCommand(
 			tripId, noteId, actorId, 2
 		)))
 			.isInstanceOf(PlanningException.class)

@@ -1,5 +1,11 @@
 package com.soomgil.planning.application.handler;
 
+import com.soomgil.planning.application.handler.ListChecklistsQueryHandler;
+import com.soomgil.planning.application.handler.ReorderChecklistItemsCommandHandler;
+import com.soomgil.planning.application.handler.CreateChecklistItemCommandHandler;
+import com.soomgil.planning.application.handler.UpsertChecklistCommandHandler;
+import com.soomgil.planning.infrastructure.persistence.mapper.ChecklistMapper;
+import com.soomgil.planning.application.service.PlanningChecklistService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -26,7 +32,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class UpdateChecklistMemberStatusCommandHandlerTest {
+class UpdateMemberStatusServiceTest {
 
 	private final ChecklistItemMapper itemMapper = mock(ChecklistItemMapper.class);
 	private final ChecklistMemberStatusMapper statusMapper = mock(ChecklistMemberStatusMapper.class);
@@ -34,10 +40,19 @@ class UpdateChecklistMemberStatusCommandHandlerTest {
 	private final TripMemberAccessChecker accessChecker = mock(TripMemberAccessChecker.class);
 	private final PlanningEventBroadcaster broadcaster = mock(PlanningEventBroadcaster.class);
 
-	private final UpdateChecklistMemberStatusCommandHandler handler =
-		new UpdateChecklistMemberStatusCommandHandler(
-			itemMapper, statusMapper, assembler, accessChecker, broadcaster
-		);
+	private final PlanningChecklistService handler =
+		new PlanningChecklistService(
+		mock(ChecklistMapper.class),
+		itemMapper,
+		assembler,
+		accessChecker,
+		broadcaster,
+		statusMapper,
+		mock(UpsertChecklistCommandHandler.class),
+		mock(CreateChecklistItemCommandHandler.class),
+		mock(ReorderChecklistItemsCommandHandler.class),
+		mock(ListChecklistsQueryHandler.class)
+	);
 
 	@Test
 	@DisplayName("first touch: 기존 멤버 상태가 없으면 INSERT한다")
@@ -58,7 +73,7 @@ class UpdateChecklistMemberStatusCommandHandlerTest {
 		when(assembler.toMutationResponse(eq(tripId), any(ChecklistMemberStatus.class)))
 			.thenReturn(stubResponse);
 
-		PlanningMutationResponse result = handler.handle(new UpdateChecklistMemberStatusCommand(
+		PlanningMutationResponse result = handler.updateMemberStatus(new UpdateChecklistMemberStatusCommand(
 			tripId, checklistId, itemId, actorId, true
 		));
 
@@ -89,7 +104,7 @@ class UpdateChecklistMemberStatusCommandHandlerTest {
 		when(assembler.toMutationResponse(eq(tripId), any(ChecklistMemberStatus.class)))
 			.thenReturn(stubResponse);
 
-		PlanningMutationResponse result = handler.handle(new UpdateChecklistMemberStatusCommand(
+		PlanningMutationResponse result = handler.updateMemberStatus(new UpdateChecklistMemberStatusCommand(
 			tripId, checklistId, itemId, actorId, true
 		));
 
