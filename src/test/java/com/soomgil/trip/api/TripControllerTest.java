@@ -1,5 +1,7 @@
 package com.soomgil.trip.api;
 
+import com.soomgil.trip.application.service.TripInvitationService;
+import com.soomgil.trip.application.query.handler.TripOverviewService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -14,7 +16,6 @@ import com.soomgil.trip.application.command.handler.CreateTripHandler;
 import com.soomgil.trip.application.command.handler.CreateTripInviteHandler;
 import com.soomgil.trip.application.command.handler.DeleteTripHandler;
 import com.soomgil.trip.application.command.handler.RemoveTripMemberHandler;
-import com.soomgil.trip.application.command.handler.RevokeTripInviteHandler;
 import com.soomgil.trip.application.command.handler.UpdateTripHandler;
 import com.soomgil.trip.application.port.TripInviteCodeGenerator;
 import com.soomgil.trip.application.port.TripAccessSnapshot;
@@ -27,8 +28,6 @@ import com.soomgil.trip.application.port.TripSettingsUpdate;
 import com.soomgil.trip.application.port.TripSummaryPage;
 import com.soomgil.trip.application.query.handler.FindTripDetailHandler;
 import com.soomgil.trip.application.query.handler.FindNearestTripHandler;
-import com.soomgil.trip.application.query.handler.ListTripInvitesHandler;
-import com.soomgil.trip.application.query.handler.ListMyTripsHandler;
 import com.soomgil.trip.application.query.handler.ListTripMembersHandler;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
 import com.soomgil.trip.domain.model.Trip;
@@ -75,14 +74,13 @@ class TripControllerTest {
 				new NoopTripCommandRepository(), queryRepository, fixedTime(), fixedCodeGenerator(),
 				(inviteId, tripId, actorUserId, recipientUserId, inviteCode, createdAt) -> { }
 			),
-			new RevokeTripInviteHandler(new NoopTripCommandRepository(), queryRepository, fixedTime()),
+			new TripInvitationService(accessGuard, queryRepository, new NoopTripCommandRepository(), fixedTime()),
 			new UpdateTripHandler(new NoopTripCommandRepository(), queryRepository, fixedTime()),
 			new DeleteTripHandler(new NoopTripCommandRepository(), queryRepository, fixedTime()),
 			new RemoveTripMemberHandler(new NoopTripCommandRepository(), queryRepository, fixedTime()),
-			new ListMyTripsHandler(queryRepository),
+			new TripOverviewService(queryRepository),
 			new FindTripDetailHandler(accessGuard, queryRepository, org.mockito.Mockito.mock(com.soomgil.geo.application.query.handler.FindLegalRegionsByCodesHandler.class)),
 			new ListTripMembersHandler(accessGuard, queryRepository),
-			new ListTripInvitesHandler(accessGuard, queryRepository),
 			mock(FindDisplayNameQueryHandler.class),
 			mock(FindNearestTripHandler.class)
 		);

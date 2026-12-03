@@ -1,5 +1,7 @@
 package com.soomgil.trip.application.command.handler;
 
+import com.soomgil.trip.application.query.handler.TripAccessGuard;
+import com.soomgil.trip.application.service.TripInvitationService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -25,16 +27,17 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class RevokeTripInviteHandlerTest {
+class TripInvitationRevokeServiceTest {
 
 	private final UUID tripId = UUID.randomUUID();
 	private final UUID inviteId = UUID.randomUUID();
 	private final UUID ownerUserId = UUID.randomUUID();
 	private final CapturingTripCommandRepository commandRepository = new CapturingTripCommandRepository();
 	private final StubTripQueryRepository queryRepository = new StubTripQueryRepository();
-	private final RevokeTripInviteHandler handler = new RevokeTripInviteHandler(
-		commandRepository,
+	private final TripInvitationService service = new TripInvitationService(
+		new TripAccessGuard(queryRepository),
 		queryRepository,
+		commandRepository,
 		fixedTime()
 	);
 
@@ -48,7 +51,7 @@ class RevokeTripInviteHandlerTest {
 			ownerUserId
 		));
 
-		handler.handle(new RevokeTripInviteCommand(tripId, inviteId, ownerUserId));
+		service.revokeInvite(new RevokeTripInviteCommand(tripId, inviteId, ownerUserId));
 
 		assertThat(commandRepository.revokedInviteId).isEqualTo(inviteId);
 		assertThat(commandRepository.revokedByUserId).isEqualTo(ownerUserId);
@@ -66,7 +69,7 @@ class RevokeTripInviteHandlerTest {
 			ownerUserId
 		));
 
-		assertThatThrownBy(() -> handler.handle(new RevokeTripInviteCommand(tripId, inviteId, memberUserId)))
+		assertThatThrownBy(() -> service.revokeInvite(new RevokeTripInviteCommand(tripId, inviteId, memberUserId)))
 			.isInstanceOfSatisfying(BusinessException.class, exception ->
 				assertThat(exception.errorCode()).isEqualTo(ErrorCode.FORBIDDEN)
 		);
@@ -83,7 +86,7 @@ class RevokeTripInviteHandlerTest {
 		));
 		commandRepository.revokeResult = false;
 
-		assertThatThrownBy(() -> handler.handle(new RevokeTripInviteCommand(tripId, inviteId, ownerUserId)))
+		assertThatThrownBy(() -> service.revokeInvite(new RevokeTripInviteCommand(tripId, inviteId, ownerUserId)))
 			.isInstanceOfSatisfying(BusinessException.class, exception ->
 				assertThat(exception.errorCode()).isEqualTo(ErrorCode.CONFLICT)
 			);

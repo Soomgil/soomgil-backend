@@ -1,5 +1,7 @@
 package com.soomgil.trip.api;
 
+import com.soomgil.trip.application.service.TripInvitationService;
+import com.soomgil.trip.application.query.handler.TripOverviewService;
 import com.soomgil.common.api.ApiControllerSupport;
 import com.soomgil.common.id.Ids;
 import com.soomgil.global.error.BusinessException;
@@ -16,7 +18,6 @@ import com.soomgil.trip.application.command.handler.CreateTripHandler;
 import com.soomgil.trip.application.command.handler.CreateTripInviteHandler;
 import com.soomgil.trip.application.command.handler.DeleteTripHandler;
 import com.soomgil.trip.application.command.handler.RemoveTripMemberHandler;
-import com.soomgil.trip.application.command.handler.RevokeTripInviteHandler;
 import com.soomgil.trip.application.command.handler.UpdateTripHandler;
 import com.soomgil.trip.application.query.dto.FindNearestTripQuery;
 import com.soomgil.trip.application.query.dto.FindTripDetailQuery;
@@ -30,8 +31,6 @@ import com.soomgil.trip.application.query.dto.TripMemberView;
 import com.soomgil.trip.application.query.dto.TripSummaryView;
 import com.soomgil.trip.application.query.handler.FindNearestTripHandler;
 import com.soomgil.trip.application.query.handler.FindTripDetailHandler;
-import com.soomgil.trip.application.query.handler.ListTripInvitesHandler;
-import com.soomgil.trip.application.query.handler.ListMyTripsHandler;
 import com.soomgil.trip.application.query.handler.ListTripMembersHandler;
 import com.soomgil.trip.api.dto.CreateTripInviteRequest;
 import com.soomgil.trip.api.dto.CreateTripRequest;
@@ -75,41 +74,38 @@ public class TripController extends ApiControllerSupport {
 
 	private final CreateTripHandler createTripHandler;
 	private final CreateTripInviteHandler createTripInviteHandler;
-	private final RevokeTripInviteHandler revokeTripInviteHandler;
+	private final TripInvitationService tripInvitationService;
 	private final UpdateTripHandler updateTripHandler;
 	private final DeleteTripHandler deleteTripHandler;
 	private final RemoveTripMemberHandler removeTripMemberHandler;
-	private final ListMyTripsHandler listMyTripsHandler;
+	private final TripOverviewService tripOverviewService;
 	private final FindTripDetailHandler findTripDetailHandler;
 	private final ListTripMembersHandler listTripMembersHandler;
-	private final ListTripInvitesHandler listTripInvitesHandler;
 	private final FindDisplayNameQueryHandler displayNameHandler;
 	private final FindNearestTripHandler findNearestTripHandler;
 
 	public TripController(
 		CreateTripHandler createTripHandler,
 		CreateTripInviteHandler createTripInviteHandler,
-		RevokeTripInviteHandler revokeTripInviteHandler,
+		TripInvitationService tripInvitationService,
 		UpdateTripHandler updateTripHandler,
 		DeleteTripHandler deleteTripHandler,
 		RemoveTripMemberHandler removeTripMemberHandler,
-		ListMyTripsHandler listMyTripsHandler,
+		TripOverviewService tripOverviewService,
 		FindTripDetailHandler findTripDetailHandler,
 		ListTripMembersHandler listTripMembersHandler,
-		ListTripInvitesHandler listTripInvitesHandler,
 		FindDisplayNameQueryHandler displayNameHandler,
 		FindNearestTripHandler findNearestTripHandler
 	) {
 		this.createTripHandler = Objects.requireNonNull(createTripHandler, "createTripHandler must not be null");
 		this.createTripInviteHandler = Objects.requireNonNull(createTripInviteHandler, "createTripInviteHandler must not be null");
-		this.revokeTripInviteHandler = Objects.requireNonNull(revokeTripInviteHandler, "revokeTripInviteHandler must not be null");
+		this.tripInvitationService = Objects.requireNonNull(tripInvitationService, "tripInvitationService must not be null");
 		this.updateTripHandler = Objects.requireNonNull(updateTripHandler, "updateTripHandler must not be null");
 		this.deleteTripHandler = Objects.requireNonNull(deleteTripHandler, "deleteTripHandler must not be null");
 		this.removeTripMemberHandler = Objects.requireNonNull(removeTripMemberHandler, "removeTripMemberHandler must not be null");
-		this.listMyTripsHandler = Objects.requireNonNull(listMyTripsHandler, "listMyTripsHandler must not be null");
+		this.tripOverviewService = Objects.requireNonNull(tripOverviewService, "tripOverviewService must not be null");
 		this.findTripDetailHandler = Objects.requireNonNull(findTripDetailHandler, "findTripDetailHandler must not be null");
 		this.listTripMembersHandler = Objects.requireNonNull(listTripMembersHandler, "listTripMembersHandler must not be null");
-		this.listTripInvitesHandler = Objects.requireNonNull(listTripInvitesHandler, "listTripInvitesHandler must not be null");
 		this.displayNameHandler = Objects.requireNonNull(displayNameHandler, "displayNameHandler must not be null");
 		this.findNearestTripHandler = Objects.requireNonNull(findNearestTripHandler, "findNearestTripHandler must not be null");
 	}
@@ -124,7 +120,7 @@ public class TripController extends ApiControllerSupport {
 		Principal principal
 	) {
 		UUID currentUserId = currentUserId(principal);
-		PagedTripSummaryView result = listMyTripsHandler.handle(new ListMyTripsQuery(
+		PagedTripSummaryView result = tripOverviewService.listMyTrips(new ListMyTripsQuery(
 			currentUserId,
 			toDomainStatus(status),
 			toDomainRole(role),
@@ -215,7 +211,7 @@ public class TripController extends ApiControllerSupport {
 		Principal principal
 	) {
 		UUID currentUserId = currentUserId(principal);
-		return listTripInvitesHandler.handle(new ListTripInvitesQuery(
+		return tripInvitationService.listInvites(new ListTripInvitesQuery(
 			tripId,
 			currentUserId,
 			toDomainInviteStatus(status)
@@ -245,7 +241,7 @@ public class TripController extends ApiControllerSupport {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void revokeTripInvite(@PathVariable UUID tripId, @PathVariable UUID inviteId, Principal principal) {
 		UUID currentUserId = currentUserId(principal);
-		revokeTripInviteHandler.handle(new RevokeTripInviteCommand(tripId, inviteId, currentUserId));
+		tripInvitationService.revokeInvite(new RevokeTripInviteCommand(tripId, inviteId, currentUserId));
 	}
 
 	private UUID currentUserId(Principal principal) {

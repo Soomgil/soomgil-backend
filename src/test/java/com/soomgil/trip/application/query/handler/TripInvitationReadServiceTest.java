@@ -1,5 +1,9 @@
 package com.soomgil.trip.application.query.handler;
 
+import static org.mockito.Mockito.mock;
+import com.soomgil.common.time.TimeProvider;
+import com.soomgil.trip.application.port.TripCommandRepository;
+import com.soomgil.trip.application.service.TripInvitationService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -23,13 +27,15 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class ListTripInvitesHandlerTest {
+class TripInvitationReadServiceTest {
 
 	private final UUID tripId = UUID.randomUUID();
 	private final UUID ownerUserId = UUID.randomUUID();
 	private final UUID memberUserId = UUID.randomUUID();
 	private final StubTripQueryRepository repository = new StubTripQueryRepository();
-	private final ListTripInvitesHandler handler = new ListTripInvitesHandler(new TripAccessGuard(repository), repository);
+	private final TripInvitationService service = new TripInvitationService(
+		new TripAccessGuard(repository), repository, mock(TripCommandRepository.class), mock(TimeProvider.class)
+	);
 
 	@Test
 	void ownerCanListTripInvites() {
@@ -50,7 +56,7 @@ class ListTripInvitesHandlerTest {
 			Instant.parse("2026-06-16T00:00:00Z")
 		));
 
-		List<TripInviteView> invites = handler.handle(new ListTripInvitesQuery(
+		List<TripInviteView> invites = service.listInvites(new ListTripInvitesQuery(
 			tripId,
 			ownerUserId,
 			InviteStatus.PENDING
@@ -71,7 +77,7 @@ class ListTripInvitesHandlerTest {
 			ownerUserId
 		));
 
-		assertThatThrownBy(() -> handler.handle(new ListTripInvitesQuery(tripId, memberUserId, null)))
+		assertThatThrownBy(() -> service.listInvites(new ListTripInvitesQuery(tripId, memberUserId, null)))
 			.isInstanceOfSatisfying(BusinessException.class, exception ->
 				assertThat(exception.errorCode()).isEqualTo(ErrorCode.FORBIDDEN)
 			);

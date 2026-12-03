@@ -10,28 +10,31 @@ import com.soomgil.trip.application.query.dto.PagedTripSummaryView;
 import com.soomgil.trip.application.query.dto.TripSummaryView;
 import java.util.List;
 import java.util.Objects;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * {@link ListMyTripsQuery}를 처리해 현재 사용자의 여행방 목록을 조회한다.
- *
- * <p>목록은 요청 사용자가 ACTIVE member인 여행방으로 제한한다.
- */
-@Component
-public class ListMyTripsHandler {
+/** 내 여행 목록을 조회한다. */
+@Service
+public class TripOverviewService {
 
 	private static final int MAX_PAGE_SIZE = 100;
 
 	private final TripQueryRepository repository;
 
-	public ListMyTripsHandler(TripQueryRepository repository) {
+	public TripOverviewService(
+		TripQueryRepository repository
+	) {
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
+	/**
+	 * {@link ListMyTripsQuery}를 처리해 현재 사용자의 여행방 목록을 조회한다.
+	 *
+	 * <p>목록은 요청 사용자가 ACTIVE member인 여행방으로 제한한다.
+	 */
 	@Transactional(readOnly = true)
 	@MyPageCached("trips")
-	public PagedTripSummaryView handle(ListMyTripsQuery query) {
+	public PagedTripSummaryView listMyTrips(ListMyTripsQuery query) {
 		if (query.page() < 0) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, "Page must be greater than or equal to 0.");
 		}

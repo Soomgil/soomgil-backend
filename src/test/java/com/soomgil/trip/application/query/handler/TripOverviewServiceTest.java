@@ -21,11 +21,11 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class ListMyTripsHandlerTest {
+class TripOverviewServiceTest {
 
 	private final UUID userId = UUID.randomUUID();
 	private final StubTripQueryRepository repository = new StubTripQueryRepository();
-	private final ListMyTripsHandler handler = new ListMyTripsHandler(repository);
+	private final TripOverviewService service = new TripOverviewService(repository);
 
 	@Test
 	void listsTripsWhereCurrentUserIsActiveMember() {
@@ -36,7 +36,7 @@ class ListMyTripsHandlerTest {
 			trip(memberTripId, UUID.randomUUID())
 		), 2);
 
-		PagedTripSummaryView page = handler.handle(new ListMyTripsQuery(
+		PagedTripSummaryView page = service.listMyTrips(new ListMyTripsQuery(
 			userId,
 			TripStatus.ACTIVE,
 			null,
