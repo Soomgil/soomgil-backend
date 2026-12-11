@@ -5,12 +5,13 @@ import com.soomgil.collaboration.api.dto.MapCursorRequest;
 import com.soomgil.collaboration.infrastructure.websocket.CollaborationWebSocketSessionRegistry;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
-import com.soomgil.trip.application.query.handler.TripAccessGuard;
+import com.soomgil.trip.application.port.TripCursorAccess;
 import java.security.Principal;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.converter.MessageConversionException;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -20,7 +21,6 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
@@ -29,7 +29,7 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 public class MapCursorController {
 
 	private static final long MIN_INTERVAL_NANOS = 50_000_000L;
-	private final TripAccessGuard tripAccessGuard;
+	private final TripCursorAccess tripCursorAccess;
 	private final SimpMessagingTemplate messagingTemplate;
 	private final CollaborationWebSocketSessionRegistry sessionRegistry;
 	private final TimeProvider timeProvider;
@@ -38,22 +38,22 @@ public class MapCursorController {
 
 	@Autowired
 	public MapCursorController(
-		TripAccessGuard tripAccessGuard,
+		TripCursorAccess tripCursorAccess,
 		SimpMessagingTemplate messagingTemplate,
 		CollaborationWebSocketSessionRegistry sessionRegistry,
 		TimeProvider timeProvider
 	) {
-		this(tripAccessGuard, messagingTemplate, sessionRegistry, timeProvider, System::nanoTime);
+		this(tripCursorAccess, messagingTemplate, sessionRegistry, timeProvider, System::nanoTime);
 	}
 
 	MapCursorController(
-		TripAccessGuard tripAccessGuard,
+		TripCursorAccess tripCursorAccess,
 		SimpMessagingTemplate messagingTemplate,
 		CollaborationWebSocketSessionRegistry sessionRegistry,
 		TimeProvider timeProvider,
 		LongSupplier nanoTime
 	) {
-		this.tripAccessGuard = Objects.requireNonNull(tripAccessGuard, "tripAccessGuard must not be null");
+		this.tripCursorAccess = Objects.requireNonNull(tripCursorAccess, "tripCursorAccess must not be null");
 		this.messagingTemplate = Objects.requireNonNull(messagingTemplate, "messagingTemplate must not be null");
 		this.sessionRegistry = Objects.requireNonNull(sessionRegistry, "sessionRegistry must not be null");
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
@@ -69,10 +69,10 @@ public class MapCursorController {
 	) {
 		validate(request);
 		UUID userId = requireUser(principal, sessionId);
-		requireMember(tripId, userId);
 		if (!allow(sessionId)) {
 			return;
 		}
+		requireMember(tripId, userId);
 		messagingTemplate.convertAndSend(
 			"/topic/trips/" + tripId + "/presence",
 			new MapCursorEvent(
@@ -114,7 +114,7 @@ public class MapCursorController {
 
 	private void requireMember(UUID tripId, UUID userId) {
 		try {
-			tripAccessGuard.requireActiveMember(tripId, userId);
+			tripCursorAccess.requireActiveMember(tripId, userId);
 		}
 		catch (BusinessException exception) {
 			throw new AccessDeniedException("Trip member cursor is required.", exception);

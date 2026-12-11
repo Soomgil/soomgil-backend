@@ -119,7 +119,8 @@ public interface TripCommandMapper {
 		@Param("updatedAt") Instant updatedAt
 	);
 
-	void leaveAllActiveMemberships(
+	/** 활성 멤버십을 탈퇴 처리하고 실제로 변경된 여행방 ID를 반환한다. */
+	List<UUID> leaveAllActiveMemberships(
 		@Param("userId") UUID userId,
 		@Param("leftAt") Instant leftAt
 	);
