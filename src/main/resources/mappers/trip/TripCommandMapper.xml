@@ -198,12 +198,13 @@
       AND status != 'DELETED'
   </update>
 
-  <update id="leaveAllActiveMemberships">
+  <select id="leaveAllActiveMemberships" resultType="java.util.UUID" affectData="true" flushCache="true">
     UPDATE trip.trip_members
     SET status = 'LEFT',
         left_at = #{leftAt},
         removed_by_user_id = NULL
     WHERE user_id = #{userId}
       AND status = 'ACTIVE'
-  </update>
+    RETURNING trip_id
+  </select>
 </mapper>

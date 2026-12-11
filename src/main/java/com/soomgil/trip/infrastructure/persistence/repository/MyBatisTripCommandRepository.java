@@ -5,6 +5,7 @@ import com.soomgil.trip.application.port.TripSettingsUpdate;
 import com.soomgil.trip.domain.model.Trip;
 import com.soomgil.trip.domain.model.TripInvite;
 import com.soomgil.trip.domain.model.TripMember;
+import com.soomgil.trip.infrastructure.cache.RedisTripCursorAccess;
 import com.soomgil.trip.infrastructure.persistence.mapper.TripCommandMapper;
 import com.soomgil.trip.infrastructure.persistence.row.TripInviteRow;
 import com.soomgil.trip.infrastructure.persistence.row.TripMemberRow;
@@ -26,9 +27,11 @@ import org.springframework.stereotype.Repository;
 public class MyBatisTripCommandRepository implements TripCommandRepository {
 
 	private final TripCommandMapper mapper;
+	private final RedisTripCursorAccess cursorAccess;
 
-	public MyBatisTripCommandRepository(TripCommandMapper mapper) {
+	public MyBatisTripCommandRepository(TripCommandMapper mapper, RedisTripCursorAccess cursorAccess) {
 		this.mapper = Objects.requireNonNull(mapper, "mapper must not be null");
+		this.cursorAccess = Objects.requireNonNull(cursorAccess, "cursorAccess must not be null");
 	}
 
 	@Override
@@ -118,6 +121,7 @@ public class MyBatisTripCommandRepository implements TripCommandRepository {
 			null,
 			null
 		));
+		cursorAccess.invalidateMemberAfterCommit(member.tripId(), member.userId());
 	}
 
 	@Override
@@ -142,11 +146,13 @@ public class MyBatisTripCommandRepository implements TripCommandRepository {
 	@Override
 	public void softDeleteTrip(UUID tripId, Instant deletedAt) {
 		mapper.softDeleteTrip(tripId, deletedAt);
+		cursorAccess.invalidateTripAfterCommit(tripId);
 	}
 
 	@Override
 	public void removeTripMember(UUID tripId, UUID userId, UUID removedByUserId, Instant removedAt) {
 		mapper.removeTripMember(tripId, userId, removedByUserId, removedAt);
+		cursorAccess.invalidateMemberAfterCommit(tripId, userId);
 	}
 
 	@Override
@@ -155,9 +161,11 @@ public class MyBatisTripCommandRepository implements TripCommandRepository {
 			mapper.findNextActiveMemberUserId(tripId, userId)
 				.ifPresentOrElse(
 					newOwnerUserId -> mapper.transferTripOwnership(tripId, newOwnerUserId, departedAt),
-					() -> mapper.softDeleteTrip(tripId, departedAt)
+					() -> softDeleteTrip(tripId, departedAt)
 				);
 		}
-		mapper.leaveAllActiveMemberships(userId, departedAt);
+		for (UUID tripId : mapper.leaveAllActiveMemberships(userId, departedAt)) {
+			cursorAccess.invalidateMemberAfterCommit(tripId, userId);
+		}
 	}
 }
