@@ -3,6 +3,7 @@ package com.soomgil.user.application;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.domain.model.UserException;
 import com.soomgil.user.infrastructure.persistence.UserMeMapper;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +29,20 @@ public class TravelCompanionService {
 	/** 검사 결과를 유지한 채 기본 프로필로 복귀한다. */
 	public void resetPhoto(UUID userId) {
 		requireProfile(profiles.resetPhoto(userId));
+	}
+
+	/** 본인이 직접 기록한 시도를 최근 등록 순으로 반환한다. */
+	public List<String> footprints(UUID userId) {
+		return profiles.footprints(userId);
+	}
+
+	/** 같은 지역을 반복 등록해도 스탬프는 하나만 유지한다. */
+	public void markVisited(UUID userId, String region, boolean visited) {
+		if (visited) {
+			profiles.addFootprint(userId, region);
+		} else {
+			profiles.removeFootprint(userId, region);
+		}
 	}
 
 	private void requireProfile(int rows) {

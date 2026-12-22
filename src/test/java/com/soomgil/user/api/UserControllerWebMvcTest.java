@@ -117,6 +117,23 @@ class UserControllerWebMvcTest {
 		org.mockito.Mockito.verify(companions).resetPhoto(AUTHENTICATED_USER_ID);
 	}
 
+	@Test
+	void recordsOnlySupportedRegionsForCurrentUser() throws Exception {
+		String url = "/api/v1/me/footprints";
+		when(companions.footprints(AUTHENTICATED_USER_ID)).thenReturn(java.util.List.of("jeju"));
+		mockMvc.perform(get(url).with(asCurrentUser()))
+			.andExpect(status().isOk()).andExpect(jsonPath("$[0]").value("jeju"));
+		for (boolean visited : new boolean[]{true, false}) {
+			mockMvc.perform(patch(url).with(asCurrentUser()).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"region\":\"seoul\",\"visited\":" + visited + "}"))
+				.andExpect(status().isNoContent());
+			org.mockito.Mockito.verify(companions).markVisited(AUTHENTICATED_USER_ID, "seoul", visited);
+		}
+		mockMvc.perform(patch(url).with(asCurrentUser()).contentType(MediaType.APPLICATION_JSON)
+			.content("{\"region\":\"unknown\",\"visited\":true}"))
+			.andExpect(status().isBadRequest());
+	}
+
 	static RequestPostProcessor asCurrentUser() {
 		org.springframework.security.authentication.UsernamePasswordAuthenticationToken authentication =
 			new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(

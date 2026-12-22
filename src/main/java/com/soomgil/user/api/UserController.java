@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -83,6 +84,23 @@ public class UserController extends ApiControllerSupport {
 
 	/** @param code 홈의 여행 검사에서 선택된 네 가지 유형 중 하나 */
 	public record TravelChoice(@NotNull @Pattern(regexp = "REST|SNAP|TREK|BITE") String code) {}
+
+	/** 국내 17개 시도 중 사용자가 방문 여부를 직접 변경한 지역과 변경 후 상태. */
+	public record Footprint(
+		@NotNull @Pattern(regexp = "busan|daegu|daejeon|gangwon|gwangju|gyeonggi|incheon|jeju|sejong|seoul|ulsan|(north|south)-(chungcheong|gyeongsang|jeolla)") String region,
+		@NotNull Boolean visited
+	) {}
+
+	@GetMapping("/me/footprints")
+	public List<String> footprints(@AuthenticationPrincipal CurrentUser user) {
+		return companions.footprints(user.userId());
+	}
+
+	@PatchMapping("/me/footprints")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void markVisited(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody Footprint body) {
+		companions.markVisited(user.userId(), body.region(), body.visited());
+	}
 
 	@GetMapping("/me/travel-type")
 	public TravelResult travelType(@AuthenticationPrincipal CurrentUser user) {

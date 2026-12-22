@@ -1,6 +1,9 @@
 package com.soomgil.user.infrastructure.persistence;
 
 import com.soomgil.user.domain.model.UserProfileRecord;
+import java.util.List;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Delete;
 import java.util.Optional;
 import java.util.UUID;
 import org.apache.ibatis.annotations.Mapper;
@@ -16,6 +19,15 @@ import org.apache.ibatis.annotations.Update;
  */
 @Mapper
 public interface UserMeMapper {
+
+	@Select("SELECT region FROM auth.user_footprints WHERE user_id = #{id} ORDER BY recorded_at DESC, region")
+	List<String> footprints(@Param("id") UUID id);
+
+	@Insert("INSERT INTO auth.user_footprints(user_id, region) VALUES(#{id}, #{region}) ON CONFLICT DO NOTHING")
+	void addFootprint(@Param("id") UUID id, @Param("region") String region);
+
+	@Delete("DELETE FROM auth.user_footprints WHERE user_id = #{id} AND region = #{region}")
+	void removeFootprint(@Param("id") UUID id, @Param("region") String region);
 
 	/** 로그인한 회원이 마지막으로 완료한 여행 검사 결과. 미검사 시 null이다. */
 	@Select("SELECT travel_type FROM auth.user_profiles WHERE user_id = #{userId}")
