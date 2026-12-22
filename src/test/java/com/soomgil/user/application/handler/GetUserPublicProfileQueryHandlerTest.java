@@ -16,6 +16,7 @@ import com.soomgil.preference.application.command.handler.PreferenceSavedPlaceSe
 import com.soomgil.preference.application.query.handler.PreferenceUserPreferenceQueryService;
 import com.soomgil.user.api.dto.UserProfileVisibility;
 import com.soomgil.user.api.dto.UserPublicProfile;
+import com.soomgil.user.application.TravelCompanionService;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.domain.model.UserProfileRecord;
 import com.soomgil.user.infrastructure.persistence.UserPublicProfileMapper;
@@ -38,9 +39,10 @@ class GetUserPublicProfileQueryHandlerTest {
 	private final PreferenceSavedPlaceService savedPlaceService = mock(PreferenceSavedPlaceService.class);
 	private final PreferenceUserPreferenceQueryService preferenceQueryService =
 		mock(PreferenceUserPreferenceQueryService.class);
+	private final TravelCompanionService companions = mock(TravelCompanionService.class);
 	private final GetUserPublicProfileQueryHandler handler =
 		new GetUserPublicProfileQueryHandler(
-			mapper, userFollowMapper, savedPlaceService, preferenceQueryService
+			mapper, userFollowMapper, savedPlaceService, preferenceQueryService, companions
 		);
 
 	@Test
@@ -71,6 +73,8 @@ class GetUserPublicProfileQueryHandlerTest {
 		assertThat(result.followStatus()).isNull();
 		assertThat(result.superLikedPlaces()).isEmpty();
 		assertThat(result.preferences()).isNotNull();
+		assertThat(result.travelType()).isEqualTo("BITE");
+		assertThat(result.footprints()).containsExactly("jeju", "seoul");
 	}
 
 	@Test
@@ -94,6 +98,10 @@ class GetUserPublicProfileQueryHandlerTest {
 		assertThat(result.profileVisibility()).isEqualTo(UserProfileVisibility.PRIVATE);
 		assertThat(result.superLikedPlaces()).isEmpty();
 		assertThat(result.preferences()).isNull();
+		assertThat(result.travelType()).isNull();
+		assertThat(result.footprints()).isEmpty();
+		verify(companions, never()).get(targetId);
+		verify(companions, never()).footprints(targetId);
 		verify(savedPlaceService, never()).listForUser(targetId, 0, 100);
 		verify(preferenceQueryService, never()).listPreferences(targetId);
 	}
@@ -115,6 +123,8 @@ class GetUserPublicProfileQueryHandlerTest {
 
 		assertThat(result.bio()).isEqualTo("비공개 자기소개");
 		assertThat(result.preferences()).isNotNull();
+		assertThat(result.travelType()).isEqualTo("BITE");
+		assertThat(result.footprints()).containsExactly("jeju", "seoul");
 	}
 
 	@Test
@@ -131,6 +141,8 @@ class GetUserPublicProfileQueryHandlerTest {
 	}
 
 	private void stubVisibleDetails(UUID targetId) {
+		when(companions.get(targetId)).thenReturn("BITE");
+		when(companions.footprints(targetId)).thenReturn(java.util.List.of("jeju", "seoul"));
 		when(savedPlaceService.listForUser(targetId, 0, 100)).thenReturn(new PagedSavedPlace(
 			List.of(), new PageMeta(0, 100, 0L, 0, List.of("createdAt,desc"))
 		));

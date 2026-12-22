@@ -268,7 +268,7 @@ class UserControllerWebMvcTest {
 	void getUserProfileReturnsPublicProfile() throws Exception {
 		UserPublicProfile profile = new UserPublicProfile(
 			UUID.randomUUID(), "민지", null, "안녕하세요", null, null, null, null,
-			UserProfileVisibility.PUBLIC, java.util.List.of(), null
+			UserProfileVisibility.PUBLIC, java.util.List.of(), null, "REST", java.util.List.of("busan")
 		);
 		when(getUserPublicProfileQueryHandler.handle(any(GetUserPublicProfileQuery.class))).thenReturn(profile);
 
@@ -277,6 +277,8 @@ class UserControllerWebMvcTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.displayName").value("민지"))
 			.andExpect(jsonPath("$.bio").value("안녕하세요"))
+			.andExpect(jsonPath("$.travelType").value("REST"))
+			.andExpect(jsonPath("$.footprints[0]").value("busan"))
 			.andExpect(jsonPath("$.profileVisibility").value("PUBLIC"));
 	}
 

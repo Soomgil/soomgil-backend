@@ -7,6 +7,7 @@ import com.soomgil.preference.application.command.handler.PreferenceSavedPlaceSe
 import com.soomgil.preference.application.query.handler.PreferenceUserPreferenceQueryService;
 import com.soomgil.user.api.dto.UserPublicProfile;
 import com.soomgil.user.api.dto.UserProfileVisibility;
+import com.soomgil.user.application.TravelCompanionService;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.domain.model.UserException;
 import com.soomgil.user.domain.model.UserProfileRecord;
@@ -33,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class GetUserPublicProfileQueryHandler {
 
+	private final TravelCompanionService companions;
 	private final UserPublicProfileMapper userPublicProfileMapper;
 	private final com.soomgil.social.infrastructure.persistence.UserFollowMapper userFollowMapper;
 	private final PreferenceSavedPlaceService savedPlaceService;
@@ -42,8 +44,10 @@ public class GetUserPublicProfileQueryHandler {
 		UserPublicProfileMapper userPublicProfileMapper,
 		com.soomgil.social.infrastructure.persistence.UserFollowMapper userFollowMapper,
 		PreferenceSavedPlaceService savedPlaceService,
-		PreferenceUserPreferenceQueryService preferenceQueryService
+		PreferenceUserPreferenceQueryService preferenceQueryService,
+		TravelCompanionService companions
 	) {
+		this.companions = companions;
 		this.userPublicProfileMapper = userPublicProfileMapper;
 		this.userFollowMapper = userFollowMapper;
 		this.savedPlaceService = savedPlaceService;
@@ -98,7 +102,9 @@ public class GetUserPublicProfileQueryHandler {
 			followStatus,
 			record.profileVisibility(),
 			superLikedPlaces,
-			preferences
+			preferences,
+			canViewDetails ? companions.get(query.targetUserId()) : null,
+			canViewDetails ? companions.footprints(query.targetUserId()) : List.of()
 		);
 	}
 }
