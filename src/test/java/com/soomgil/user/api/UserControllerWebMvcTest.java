@@ -97,6 +97,25 @@ class UserControllerWebMvcTest {
 	private UserSearchService userSearchService;
 	@MockBean
 	private GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler;
+	@MockBean
+	private com.soomgil.user.application.TravelCompanionService companions;
+
+	@Test
+	void readsAndWritesOwnTravelType() throws Exception {
+		when(companions.get(AUTHENTICATED_USER_ID)).thenReturn("TREK");
+		mockMvc.perform(get("/api/v1/me/travel-type").with(asCurrentUser()))
+			.andExpect(status().isOk()).andExpect(jsonPath("$.code").value("TREK"));
+		mockMvc.perform(patch("/api/v1/me/travel-type").with(asCurrentUser())
+			.contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"REST\"}"))
+			.andExpect(status().isNoContent());
+		org.mockito.Mockito.verify(companions).save(AUTHENTICATED_USER_ID, "REST");
+		mockMvc.perform(patch("/api/v1/me/travel-type").with(asCurrentUser())
+			.contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"FAKE\"}"))
+			.andExpect(status().isBadRequest());
+		mockMvc.perform(delete("/api/v1/me/profile-image").with(asCurrentUser()))
+			.andExpect(status().isNoContent());
+		org.mockito.Mockito.verify(companions).resetPhoto(AUTHENTICATED_USER_ID);
+	}
 
 	static RequestPostProcessor asCurrentUser() {
 		org.springframework.security.authentication.UsernamePasswordAuthenticationToken authentication =

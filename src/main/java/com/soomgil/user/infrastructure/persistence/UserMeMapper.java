@@ -17,6 +17,21 @@ import org.apache.ibatis.annotations.Update;
 @Mapper
 public interface UserMeMapper {
 
+	/** 로그인한 회원이 마지막으로 완료한 여행 검사 결과. 미검사 시 null이다. */
+	@Select("SELECT travel_type FROM auth.user_profiles WHERE user_id = #{userId}")
+	String travelType(@Param("userId") UUID userId);
+
+	/** 다른 프로필 정보는 유지하고 여행 유형만 변경한다. */
+	@Update("UPDATE auth.user_profiles SET travel_type = #{code}, updated_at = now() WHERE user_id = #{userId}")
+	int saveTravelType(@Param("userId") UUID userId, @Param("code") String code);
+
+	/** 원본 파일은 삭제하지 않고 프로필 사진 연결만 해제한다. */
+	@Update("""
+		UPDATE auth.user_profiles SET profile_image_url = NULL, profile_media_file_id = NULL, updated_at = now()
+		WHERE user_id = #{userId}
+		""")
+	int resetPhoto(@Param("userId") UUID userId);
+
 	/**
 	 * 사용자 식별자로 전체 프로필 row를 조회한다.
 	 *

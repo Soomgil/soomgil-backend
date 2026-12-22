@@ -1,6 +1,7 @@
 package com.soomgil.user.api;
 
 import com.soomgil.user.application.UserSearchService;
+import com.soomgil.user.application.TravelCompanionService;
 import com.soomgil.user.application.UserSettingsService;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
 import com.soomgil.auth.application.query.GetCurrentUserQuery;
@@ -22,6 +23,8 @@ import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.application.query.SearchUsersQuery;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -48,6 +51,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 @RequestMapping("/api/v1")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController extends ApiControllerSupport {
+	private final TravelCompanionService companions;
 
 	private final GetCurrentUserQueryHandler getCurrentUserQueryHandler;
 	private final UpdateMeCommandHandler updateMeCommandHandler;
@@ -57,6 +61,7 @@ public class UserController extends ApiControllerSupport {
 	private final GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler;
 
 	public UserController(
+		TravelCompanionService companions,
 		GetCurrentUserQueryHandler getCurrentUserQueryHandler,
 		UpdateMeCommandHandler updateMeCommandHandler,
 		RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler,
@@ -64,12 +69,36 @@ public class UserController extends ApiControllerSupport {
 		UserSearchService userSearchService,
 		GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler
 	) {
+		this.companions = companions;
 		this.getCurrentUserQueryHandler = getCurrentUserQueryHandler;
 		this.updateMeCommandHandler = updateMeCommandHandler;
 		this.requestAccountDeletionCommandHandler = requestAccountDeletionCommandHandler;
 		this.userSettingsService = userSettingsService;
 		this.userSearchService = userSearchService;
 		this.getUserPublicProfileQueryHandler = getUserPublicProfileQueryHandler;
+	}
+
+	/** @param code 마지막으로 완료한 여행 유형. 미검사 시 null이다. */
+	public record TravelResult(String code) {}
+
+	/** @param code 홈의 여행 검사에서 선택된 네 가지 유형 중 하나 */
+	public record TravelChoice(@NotNull @Pattern(regexp = "REST|SNAP|TREK|BITE") String code) {}
+
+	@GetMapping("/me/travel-type")
+	public TravelResult travelType(@AuthenticationPrincipal CurrentUser user) {
+		return new TravelResult(companions.get(user.userId()));
+	}
+
+	@PatchMapping("/me/travel-type")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void changeTravelType(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody TravelChoice choice) {
+		companions.save(user.userId(), choice.code());
+	}
+
+	@DeleteMapping("/me/profile-image")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void resetPhoto(@AuthenticationPrincipal CurrentUser user) {
+		companions.resetPhoto(user.userId());
 	}
 
 	@GetMapping("/me")
