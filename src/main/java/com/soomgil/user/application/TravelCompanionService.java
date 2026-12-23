@@ -1,11 +1,13 @@
 package com.soomgil.user.application;
 
+import com.soomgil.global.cache.InvalidatesMyPageCache;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.domain.model.UserException;
 import com.soomgil.user.infrastructure.persistence.UserMeMapper;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** 여행 검사 결과와 직접 등록한 사진을 서로 독립적으로 관리한다. */
 @Service
@@ -27,6 +29,8 @@ public class TravelCompanionService {
 	}
 
 	/** 검사 결과를 유지한 채 기본 프로필로 복귀한다. */
+	@Transactional
+	@InvalidatesMyPageCache({"profile", "social", "stories"})
 	public void resetPhoto(UUID userId) {
 		requireProfile(profiles.resetPhoto(userId));
 	}

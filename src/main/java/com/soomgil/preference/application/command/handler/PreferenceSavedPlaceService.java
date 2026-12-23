@@ -2,7 +2,6 @@ package com.soomgil.preference.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.id.Ids;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -83,7 +82,7 @@ public class PreferenceSavedPlaceService {
 
 	@Transactional
 	@InvalidatesMyPageCache({"saved"})
-	public NoResult unsave(UnsavePlaceCommand command) {
+	public void unsave(UnsavePlaceCommand command) {
 		UUID userId = currentUserId();
 		int updatedRows = mapper.softDeleteSavedPlace(
 			userId.toString(),
@@ -93,7 +92,6 @@ public class PreferenceSavedPlaceService {
 		if (updatedRows == 0) {
 			throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "Saved place was not found.");
 		}
-		return NoResult.INSTANCE;
 	}
 
 	@Transactional(readOnly = true)

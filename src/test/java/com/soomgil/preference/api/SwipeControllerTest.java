@@ -14,7 +14,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.place.api.dto.PlaceRef;
 import com.soomgil.place.api.dto.PlaceProvider;
 import com.soomgil.place.api.dto.PlaceSourceStatus;
@@ -267,9 +266,8 @@ class SwipeControllerTest {
 		private RemoveSwipeReactionCommand lastCommand;
 
 		@Override
-		public NoResult handle(RemoveSwipeReactionCommand command) {
+		public void handle(RemoveSwipeReactionCommand command) {
 			lastCommand = command;
-			return NoResult.INSTANCE;
 		}
 	}
 

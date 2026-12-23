@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.command.handler;
 
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.global.cache.InvalidatesMyPageCache;
 import com.soomgil.global.security.CurrentUserProvider;
 import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand;
@@ -48,7 +47,7 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 	@Override
 	@Transactional
 	@InvalidatesMyPageCache({"preferences", "saved"})
-	public NoResult handle(RemoveSwipeReactionCommand command) {
+	public void handle(RemoveSwipeReactionCommand command) {
 		CurrentUserProvider provider = currentUserProvider.getIfAvailable();
 		if (provider == null) {
 			throw new IllegalStateException("CurrentUserProvider is required to remove swipe reactions.");
@@ -62,7 +61,7 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 			command.externalPlaceId()
 		);
 		if (previous == null) {
-			return NoResult.INSTANCE;
+			return;
 		}
 
 		List<PlaceTagEvidence> previousEvidence = previous.placeTagEnrichmentId() == null
@@ -112,6 +111,5 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 		}
 
 		realtimePublisher.publish(userId);
-		return NoResult.INSTANCE;
 	}
 }

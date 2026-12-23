@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -139,10 +140,11 @@ public class MediaService {
 				}
 			}
 		}
-		return new MediaContent(mediaFile.mimeType(), storage.read(mediaFile.objectKey()));
+		MediaType mediaType = MediaType.parseMediaType(mediaFile.mimeType());
+		return new MediaContent(mediaType, storage.read(mediaFile.objectKey()));
 	}
 
 	/** 접근 검사를 통과한 미디어의 MIME 타입과 파일 바이트. */
-	public record MediaContent(String mimeType, byte[] bytes) {
+	public record MediaContent(MediaType mediaType, byte[] bytes) {
 	}
 }

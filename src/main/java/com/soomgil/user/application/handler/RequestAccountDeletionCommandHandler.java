@@ -1,7 +1,6 @@
 package com.soomgil.user.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.trip.application.port.TripCommandRepository;
 import com.soomgil.user.application.command.RequestAccountDeletionCommand;
 import com.soomgil.user.infrastructure.persistence.UserAccountCommandMapper;
@@ -38,10 +37,10 @@ public class RequestAccountDeletionCommandHandler {
 	}
 
 	@InvalidatesMyPageCache({"profile","social","stories","trips","preferences","saved"})
-	public NoResult handle(RequestAccountDeletionCommand command) {
+	public void handle(RequestAccountDeletionCommand command) {
 		OffsetDateTime deletedAt = OffsetDateTime.now();
 		if (accountCommandMapper.markDeleted(command.userId(), deletedAt) == 0) {
-			return NoResult.INSTANCE;
+			return;
 		}
 
 		tripCommandRepository.departUserForAccountDeletion(command.userId(), deletedAt.toInstant());
@@ -54,6 +53,5 @@ public class RequestAccountDeletionCommandHandler {
 		accountCommandMapper.anonymizeProfile(command.userId());
 		accountCommandMapper.disableEmailSettings(command.userId(), deletedAt);
 		accountCommandMapper.anonymizeSecurityEvents(command.userId());
-		return NoResult.INSTANCE;
 	}
 }

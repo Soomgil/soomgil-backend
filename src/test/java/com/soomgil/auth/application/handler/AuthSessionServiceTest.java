@@ -13,7 +13,6 @@ import com.soomgil.auth.application.command.LogoutCommand;
 import com.soomgil.auth.application.service.AuthTokenService;
 import com.soomgil.auth.domain.model.UserSession;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
-import com.soomgil.common.cqrs.NoResult;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,7 +31,7 @@ class AuthSessionServiceTest {
 	void revokesAllSessionsWhenAllDevices() {
 		UUID userId = UUID.randomUUID();
 
-		NoResult result = service.logout(new LogoutCommand(userId, "any-token", true));
+		service.logout(new LogoutCommand(userId, "any-token", true));
 
 		verify(userSessionMapper).revokeAllForUser(eq(userId), any(Instant.class), eq("USER_LOGOUT_ALL"));
 		verify(authTokenService, never()).hashRefreshToken(anyString());
@@ -68,8 +67,8 @@ class AuthSessionServiceTest {
 	}
 
 	@Test
-	@DisplayName("refreshToken hash로 session을 찾지 못해도 예외 없이 NoResult를 반환한다")
-	void returnsNoResultWhenSessionNotFoundByToken() {
+	@DisplayName("refreshToken hash로 session을 찾지 못해도 예외 없이 종료한다")
+	void returnsWhenSessionNotFoundByToken() {
 		UUID userId = UUID.randomUUID();
 		when(authTokenService.hashRefreshToken("raw-token")).thenReturn("hash");
 		when(userSessionMapper.findByRefreshTokenHash("hash")).thenReturn(Optional.empty());

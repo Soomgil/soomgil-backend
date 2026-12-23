@@ -4,7 +4,6 @@ import com.soomgil.auth.application.command.SendEmailVerificationCommand;
 import com.soomgil.auth.application.service.EmailVerificationService;
 import com.soomgil.auth.domain.model.EmailAddress;
 import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
-import com.soomgil.common.cqrs.NoResult;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +29,7 @@ public class SendEmailVerificationCommandHandler {
 		this.emailVerificationService = emailVerificationService;
 	}
 
-	public NoResult handle(SendEmailVerificationCommand command) {
+	public void handle(SendEmailVerificationCommand command) {
 		String normalizedEmail = EmailAddress.normalize(command.email());
 
 		EmailAddress emailAddress = emailAddressMapper.findActiveByNormalizedEmail(normalizedEmail)
@@ -38,11 +37,9 @@ public class SendEmailVerificationCommandHandler {
 
 		// 계정이 없거나 이미 인증된 경우 조용히 무시 (보안: 계정 존재 여부 노출 방지)
 		if (emailAddress == null || emailAddress.verifiedAt() != null) {
-			return NoResult.INSTANCE;
+			return;
 		}
 
 		emailVerificationService.issueAndSend(emailAddress.id(), emailAddress.email());
-
-		return NoResult.INSTANCE;
 	}
 }

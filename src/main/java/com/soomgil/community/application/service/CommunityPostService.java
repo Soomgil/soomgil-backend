@@ -1,7 +1,6 @@
 package com.soomgil.community.application.service;
 
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.community.api.dto.CommunityPostDetail;
 import com.soomgil.community.api.dto.CommunityPostReactionSummary;
 import com.soomgil.community.api.dto.CommunityPostSummary;
@@ -147,12 +146,12 @@ public class CommunityPostService {
 	 */
 	@Transactional
 	@InvalidatesMyPageCache({"stories"})
-	public NoResult deletePost(DeleteCommunityPostCommand command) {
+	public void deletePost(DeleteCommunityPostCommand command) {
 		CommunityPostRecord post = postMapper.findById(command.postId())
 			.orElseThrow(() -> new CommunityException(ErrorCode.POST_NOT_FOUND));
 
 		if (post.isDeleted()) {
-			return NoResult.INSTANCE;
+			return;
 		}
 
 		if (!post.isPublishedBy(command.actorUserId())) {
@@ -160,7 +159,6 @@ public class CommunityPostService {
 		}
 
 		postMapper.softDelete(command.postId(), command.reason(), Instant.now());
-		return NoResult.INSTANCE;
 	}
 
 	/**

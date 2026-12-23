@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -45,7 +44,7 @@ public class UpdateTripHandler {
 
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
-	public NoResult handle(UpdateTripCommand command) {
+	public void handle(UpdateTripCommand command) {
 		Objects.requireNonNull(command.tripId(), "tripId must not be null");
 		Objects.requireNonNull(command.actorUserId(), "actorUserId must not be null");
 		TripAccessView access = accessGuard.requireActiveMember(command.tripId(), command.actorUserId());
@@ -74,7 +73,6 @@ public class UpdateTripHandler {
 		if (command.legalRegionCodesProvided()) {
 			commandRepository.replaceTripRegions(command.tripId(), normalizedRegionCodes(command.legalRegionCodes()), now);
 		}
-		return NoResult.INSTANCE;
 	}
 
 	private void validateStatus(TripStatus status) {

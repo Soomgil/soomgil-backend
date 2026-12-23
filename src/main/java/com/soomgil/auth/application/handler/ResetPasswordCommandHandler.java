@@ -8,7 +8,6 @@ import com.soomgil.auth.domain.model.PasswordResetToken;
 import com.soomgil.auth.infrastructure.persistence.PasswordCredentialMapper;
 import com.soomgil.auth.infrastructure.persistence.PasswordResetTokenMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
 import org.springframework.stereotype.Component;
@@ -44,7 +43,7 @@ public class ResetPasswordCommandHandler {
 		this.tokenGenerator = tokenGenerator;
 	}
 
-	public NoResult handle(ResetPasswordCommand command) {
+	public void handle(ResetPasswordCommand command) {
 		String hash = tokenGenerator.hash(command.token());
 
 		PasswordResetToken token = passwordResetTokenMapper.findByTokenHash(hash)
@@ -61,7 +60,5 @@ public class ResetPasswordCommandHandler {
 		passwordResetTokenMapper.markUsed(token.id(), Instant.now());
 		passwordCredentialMapper.upsertPasswordHash(token.userId(), passwordHasher.hash(command.newPassword()));
 		userSessionMapper.revokeAllForUser(token.userId(), Instant.now(), "PASSWORD_RESET");
-
-		return NoResult.INSTANCE;
 	}
 }

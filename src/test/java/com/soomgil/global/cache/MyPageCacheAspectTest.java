@@ -7,6 +7,8 @@ import static org.mockito.Mockito.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.soomgil.global.security.CurrentUser;
+import com.soomgil.user.application.TravelCompanionService;
+import com.soomgil.user.infrastructure.persistence.UserMeMapper;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
@@ -73,6 +75,25 @@ class MyPageCacheAspectTest {
         proxy.change();
         TransactionSynchronizationManager.clearSynchronization();
         assertThat(proxy.load(0).value()).isEqualTo(2);
+    }
+    @Test void resetPhotoInvalidatesProfileAndRelatedViewsOnlyAfterCommit() {
+        UUID userId = UUID.randomUUID();
+        login(userId);
+        var profiles = mock(UserMeMapper.class);
+        when(profiles.resetPhoto(userId)).thenReturn(1);
+        var factory = new AspectJProxyFactory(new TravelCompanionService(profiles));
+        factory.addAspect(new MyPageCacheAspect(redis, new ObjectMapper(), 120));
+        TravelCompanionService service = factory.getProxy();
+
+        assertThat(proxy.load(0).value()).isEqualTo(1);
+        TransactionSynchronizationManager.initSynchronization();
+        service.resetPhoto(userId);
+        assertThat(proxy.load(0).value()).isEqualTo(1);
+        TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCommit());
+        TransactionSynchronizationManager.clearSynchronization();
+
+        assertThat(proxy.load(0).value()).isEqualTo(2);
+        assertThat(entries).containsKeys("soomgil:mypage:v1:social:generation", "soomgil:mypage:v1:stories:generation");
     }
     @Test void fallsBackWhenRedisIsUnavailable() {
         when(values.get(anyString())).thenThrow(new IllegalStateException("unavailable"));

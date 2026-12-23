@@ -40,7 +40,7 @@ class SendEmailVerificationCommandHandlerTest {
 	}
 
 	@Test
-	@DisplayName("이미 인증된 이메일은 메일을 발송하지 않고 조용히 NoResult를 반환한다")
+	@DisplayName("이미 인증된 이메일은 메일을 발송하지 않고 조용히 종료한다")
 	void doesNotSendForAlreadyVerifiedEmail() {
 		EmailAddress verified = new EmailAddress(
 			UUID.randomUUID(), UUID.randomUUID(), "user@example.com", "user@example.com", true, Instant.now()

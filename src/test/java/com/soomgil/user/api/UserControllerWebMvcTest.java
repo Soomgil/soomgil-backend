@@ -8,12 +8,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.global.error.GlobalExceptionHandler;
@@ -192,11 +192,11 @@ class UserControllerWebMvcTest {
 	@Test
 	@DisplayName("DELETE /me - 정상 요청은 204 No Content를 반환한다")
 	void deleteMeReturns204() throws Exception {
-		when(requestAccountDeletionCommandHandler.handle(any(RequestAccountDeletionCommand.class)))
-			.thenReturn(NoResult.INSTANCE);
-
 		mockMvc.perform(delete("/api/v1/me").with(asCurrentUser()))
-			.andExpect(status().isNoContent());
+			.andExpect(status().isNoContent())
+			.andExpect(content().string(""));
+		org.mockito.Mockito.verify(requestAccountDeletionCommandHandler)
+			.handle(new RequestAccountDeletionCommand(AUTHENTICATED_USER_ID));
 	}
 
 	@Test

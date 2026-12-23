@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.trip.application.command.dto.DeleteTripCommand;
 import com.soomgil.trip.application.port.TripCommandRepository;
@@ -34,12 +33,11 @@ public class DeleteTripHandler {
 
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
-	public NoResult handle(DeleteTripCommand command) {
+	public void handle(DeleteTripCommand command) {
 		Objects.requireNonNull(command.tripId(), "tripId must not be null");
 		Objects.requireNonNull(command.actorUserId(), "actorUserId must not be null");
 		accessGuard.requireOwner(command.tripId(), command.actorUserId());
 		Instant now = timeProvider.now();
 		commandRepository.softDeleteTrip(command.tripId(), now);
-		return NoResult.INSTANCE;
 	}
 }

@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -43,7 +42,7 @@ public class RemoveTripMemberHandler {
 
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
-	public NoResult handle(RemoveTripMemberCommand command) {
+	public void handle(RemoveTripMemberCommand command) {
 		Objects.requireNonNull(command.tripId(), "tripId must not be null");
 		Objects.requireNonNull(command.targetUserId(), "targetUserId must not be null");
 		Objects.requireNonNull(command.actorUserId(), "actorUserId must not be null");
@@ -52,7 +51,6 @@ public class RemoveTripMemberHandler {
 
 		Instant now = timeProvider.now();
 		commandRepository.removeTripMember(command.tripId(), command.targetUserId(), command.actorUserId(), now);
-		return NoResult.INSTANCE;
 	}
 
 	private void validateTarget(RemoveTripMemberCommand command) {

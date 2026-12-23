@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.service;
 
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -64,11 +63,10 @@ public class TripInvitationService {
 	 * <p>owner 권한을 확인한 뒤 PENDING 초대를 REVOKED로 전환한다.
 	 */
 	@Transactional
-	public NoResult revokeInvite(RevokeTripInviteCommand command) {
+	public void revokeInvite(RevokeTripInviteCommand command) {
 		accessGuard.requireOwner(command.tripId(), command.actorUserId());
 		if (!commandRepository.revokeTripInvite(command.inviteId(), command.actorUserId(), timeProvider.now())) {
 			throw new BusinessException(ErrorCode.CONFLICT, "Trip invite is no longer pending.");
 		}
-		return NoResult.INSTANCE;
 	}
 }
