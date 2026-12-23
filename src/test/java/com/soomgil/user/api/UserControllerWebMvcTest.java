@@ -205,7 +205,7 @@ class UserControllerWebMvcTest {
 		UserSettings settings = new UserSettings(
 			"ko", "Asia/Seoul", false, null, null, true
 		);
-		when(userSettingsService.getMySettings(any(com.soomgil.user.application.query.GetMySettingsQuery.class)))
+		when(userSettingsService.getMySettings(AUTHENTICATED_USER_ID))
 			.thenReturn(settings);
 
 		mockMvc.perform(get("/api/v1/me/settings").with(asCurrentUser()))

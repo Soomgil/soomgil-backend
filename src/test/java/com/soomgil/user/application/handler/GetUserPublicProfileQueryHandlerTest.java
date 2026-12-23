@@ -12,8 +12,8 @@ import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.preference.api.dto.MyPreferenceSummary;
 import com.soomgil.preference.api.dto.PagedSavedPlace;
-import com.soomgil.preference.application.command.handler.PreferenceSavedPlaceService;
-import com.soomgil.preference.application.query.handler.PreferenceUserPreferenceQueryService;
+import com.soomgil.preference.application.command.handler.SavedPlaceService;
+import com.soomgil.preference.application.query.handler.PreferenceQueryService;
 import com.soomgil.user.api.dto.UserProfileVisibility;
 import com.soomgil.user.api.dto.UserPublicProfile;
 import com.soomgil.user.application.TravelCompanionService;
@@ -36,9 +36,9 @@ class GetUserPublicProfileQueryHandlerTest {
 	private final UserPublicProfileMapper mapper = mock(UserPublicProfileMapper.class);
 	private final com.soomgil.social.infrastructure.persistence.UserFollowMapper userFollowMapper =
 		mock(com.soomgil.social.infrastructure.persistence.UserFollowMapper.class);
-	private final PreferenceSavedPlaceService savedPlaceService = mock(PreferenceSavedPlaceService.class);
-	private final PreferenceUserPreferenceQueryService preferenceQueryService =
-		mock(PreferenceUserPreferenceQueryService.class);
+	private final SavedPlaceService savedPlaceService = mock(SavedPlaceService.class);
+	private final PreferenceQueryService preferenceQueryService =
+		mock(PreferenceQueryService.class);
 	private final TravelCompanionService companions = mock(TravelCompanionService.class);
 	private final GetUserPublicProfileQueryHandler handler =
 		new GetUserPublicProfileQueryHandler(

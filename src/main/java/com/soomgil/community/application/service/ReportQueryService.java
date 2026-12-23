@@ -1,11 +1,9 @@
-package com.soomgil.community.application.handler;
+package com.soomgil.community.application.service;
 
 import com.soomgil.community.api.dto.ReportReason;
-import com.soomgil.community.application.query.ListReportReasonsQuery;
-import com.soomgil.community.application.service.CommunityReportAssembler;
 import com.soomgil.community.infrastructure.persistence.mapper.ReportReasonMapper;
 import java.util.List;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -13,14 +11,14 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>{@code sort_order} 오름차순으로 정렬된 활성({@code is_active=true}) 사유만 반환한다.
  */
-@Component
+@Service
 @Transactional(readOnly = true)
-public class ListReportReasonsQueryHandler {
+public class ReportQueryService {
 
 	private final ReportReasonMapper reasonMapper;
 	private final CommunityReportAssembler assembler;
 
-	public ListReportReasonsQueryHandler(
+	public ReportQueryService(
 		ReportReasonMapper reasonMapper,
 		CommunityReportAssembler assembler
 	) {
@@ -28,7 +26,7 @@ public class ListReportReasonsQueryHandler {
 		this.assembler = assembler;
 	}
 
-	public List<ReportReason> handle(ListReportReasonsQuery query) {
+	public List<ReportReason> listReasons() {
 		return reasonMapper.findAllActive().stream()
 			.map(assembler::toReason)
 			.toList();

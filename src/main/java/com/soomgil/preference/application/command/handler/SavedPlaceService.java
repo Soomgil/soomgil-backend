@@ -5,6 +5,7 @@ import com.soomgil.common.api.dto.PageMeta;
 import com.soomgil.common.id.Ids;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
+import com.soomgil.global.cache.MyPageCached;
 import com.soomgil.global.security.CurrentUserProvider;
 import com.soomgil.place.api.dto.PlaceProvider;
 import com.soomgil.place.api.dto.PlaceSourceStatus;
@@ -15,7 +16,6 @@ import com.soomgil.preference.api.dto.PagedSavedPlace;
 import com.soomgil.preference.api.dto.SavedPlace;
 import com.soomgil.preference.application.command.dto.SavePlaceCommand;
 import com.soomgil.preference.application.command.dto.UnsavePlaceCommand;
-import com.soomgil.preference.application.query.dto.ListSavedPlacesQuery;
 import com.soomgil.preference.infrastructure.persistence.mapper.PreferenceSavedPlaceMapper;
 import com.soomgil.preference.infrastructure.persistence.row.SavedPlaceInsertRow;
 import com.soomgil.preference.infrastructure.persistence.row.SavedPlaceRow;
@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 현재 사용자의 저장 장소 생성, 해제, 목록 조회 공통 로직.
  */
 @Service
-public class PreferenceSavedPlaceService {
+public class SavedPlaceService {
 
 	private static final int DEFAULT_SIZE = 20;
 	private static final int MAX_SIZE = 100;
@@ -40,7 +40,7 @@ public class PreferenceSavedPlaceService {
 	private final PreferenceSavedPlaceMapper mapper;
 	private final TourismPlaceFeedClient tourismPlaceFeedClient;
 
-	public PreferenceSavedPlaceService(
+	public SavedPlaceService(
 		ObjectProvider<CurrentUserProvider> currentUserProvider,
 		PreferenceSavedPlaceMapper mapper,
 		TourismPlaceFeedClient tourismPlaceFeedClient
@@ -94,9 +94,10 @@ public class PreferenceSavedPlaceService {
 		}
 	}
 
+	@MyPageCached("saved")
 	@Transactional(readOnly = true)
-	public PagedSavedPlace list(ListSavedPlacesQuery query) {
-		return listForUser(currentUserId(), query.page(), query.size());
+	public PagedSavedPlace list(int page, int size) {
+		return listForUser(currentUserId(), page, size);
 	}
 
 	/**

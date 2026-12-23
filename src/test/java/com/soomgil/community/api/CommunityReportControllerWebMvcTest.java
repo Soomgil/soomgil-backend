@@ -17,8 +17,7 @@ import com.soomgil.community.api.dto.ReportStatus;
 import com.soomgil.community.api.dto.ReportTargetType;
 import com.soomgil.community.application.command.CreateContentReportCommand;
 import com.soomgil.community.application.handler.CreateContentReportCommandHandler;
-import com.soomgil.community.application.handler.ListReportReasonsQueryHandler;
-import com.soomgil.community.application.query.ListReportReasonsQuery;
+import com.soomgil.community.application.service.ReportQueryService;
 import com.soomgil.global.error.GlobalExceptionHandler;
 import com.soomgil.global.error.ProblemDetailsFactory;
 import com.soomgil.global.security.CurrentUser;
@@ -68,7 +67,7 @@ class CommunityReportControllerWebMvcTest {
 	private ObjectMapper objectMapper;
 
 	@MockBean
-	private ListReportReasonsQueryHandler listReportReasonsQueryHandler;
+	private ReportQueryService reportQueryService;
 	@MockBean
 	private CreateContentReportCommandHandler createContentReportCommandHandler;
 
@@ -83,7 +82,7 @@ class CommunityReportControllerWebMvcTest {
 	@Test
 	@DisplayName("GET /community/reports/reasons - 비로그인도 신고 사유 목록을 200으로 조회할 수 있다")
 	void listReasonsReturns200WithoutAuth() throws Exception {
-		when(listReportReasonsQueryHandler.handle(any(ListReportReasonsQuery.class)))
+		when(reportQueryService.listReasons())
 			.thenReturn(List.of(
 				new ReportReason(ReportReasonCode.SPAM, "스팸 · 광고", true)
 			));

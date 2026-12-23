@@ -6,8 +6,7 @@ import com.soomgil.community.api.dto.CreateContentReportRequest;
 import com.soomgil.community.api.dto.ReportReason;
 import com.soomgil.community.application.command.CreateContentReportCommand;
 import com.soomgil.community.application.handler.CreateContentReportCommandHandler;
-import com.soomgil.community.application.handler.ListReportReasonsQueryHandler;
-import com.soomgil.community.application.query.ListReportReasonsQuery;
+import com.soomgil.community.application.service.ReportQueryService;
 import com.soomgil.global.security.CurrentUser;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -34,20 +33,20 @@ import org.springframework.web.bind.annotation.RestController;
 @SecurityRequirement(name = "bearerAuth")
 public class CommunityReportController extends ApiControllerSupport {
 
-	private final ListReportReasonsQueryHandler listReportReasonsQueryHandler;
+	private final ReportQueryService reportQueryService;
 	private final CreateContentReportCommandHandler createContentReportCommandHandler;
 
 	public CommunityReportController(
-		ListReportReasonsQueryHandler listReportReasonsQueryHandler,
+		ReportQueryService reportQueryService,
 		CreateContentReportCommandHandler createContentReportCommandHandler
 	) {
-		this.listReportReasonsQueryHandler = listReportReasonsQueryHandler;
+		this.reportQueryService = reportQueryService;
 		this.createContentReportCommandHandler = createContentReportCommandHandler;
 	}
 
 	@GetMapping("/reasons")
 	public List<ReportReason> listReportReasons() {
-		return listReportReasonsQueryHandler.handle(new ListReportReasonsQuery());
+		return reportQueryService.listReasons();
 	}
 
 	@PostMapping

@@ -3,8 +3,8 @@ package com.soomgil.user.application.handler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.preference.api.dto.MyPreferenceSummary;
 import com.soomgil.preference.api.dto.SavedPlace;
-import com.soomgil.preference.application.command.handler.PreferenceSavedPlaceService;
-import com.soomgil.preference.application.query.handler.PreferenceUserPreferenceQueryService;
+import com.soomgil.preference.application.command.handler.SavedPlaceService;
+import com.soomgil.preference.application.query.handler.PreferenceQueryService;
 import com.soomgil.user.api.dto.UserPublicProfile;
 import com.soomgil.user.api.dto.UserProfileVisibility;
 import com.soomgil.user.application.TravelCompanionService;
@@ -37,14 +37,14 @@ public class GetUserPublicProfileQueryHandler {
 	private final TravelCompanionService companions;
 	private final UserPublicProfileMapper userPublicProfileMapper;
 	private final com.soomgil.social.infrastructure.persistence.UserFollowMapper userFollowMapper;
-	private final PreferenceSavedPlaceService savedPlaceService;
-	private final PreferenceUserPreferenceQueryService preferenceQueryService;
+	private final SavedPlaceService savedPlaceService;
+	private final PreferenceQueryService preferenceQueryService;
 
 	public GetUserPublicProfileQueryHandler(
 		UserPublicProfileMapper userPublicProfileMapper,
 		com.soomgil.social.infrastructure.persistence.UserFollowMapper userFollowMapper,
-		PreferenceSavedPlaceService savedPlaceService,
-		PreferenceUserPreferenceQueryService preferenceQueryService,
+		SavedPlaceService savedPlaceService,
+		PreferenceQueryService preferenceQueryService,
 		TravelCompanionService companions
 	) {
 		this.companions = companions;

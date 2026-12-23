@@ -3,7 +3,7 @@ package com.soomgil.preference.api;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.mock;
-import com.soomgil.preference.application.command.handler.PreferenceSavedPlaceService;
+import com.soomgil.preference.application.command.handler.SavedPlaceService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,11 +34,8 @@ import com.soomgil.preference.application.command.dto.UnsavePlaceCommand;
 import com.soomgil.preference.application.command.dto.UpsertSwipeReactionCommand;
 import com.soomgil.preference.application.command.handler.RemoveSwipeReactionCommandHandler;
 import com.soomgil.preference.application.command.handler.UpsertSwipeReactionCommandHandler;
-import com.soomgil.preference.application.query.dto.ListSavedPlacesQuery;
-import com.soomgil.preference.application.query.dto.ListMyPreferencesQuery;
 import com.soomgil.preference.application.query.dto.SwipeFeedQuery;
-import com.soomgil.preference.application.query.handler.ListSavedPlacesQueryHandler;
-import com.soomgil.preference.application.query.handler.ListMyPreferencesQueryHandler;
+import com.soomgil.preference.application.query.handler.PreferenceQueryService;
 import com.soomgil.preference.application.query.handler.SwipeFeedQueryHandler;
 import java.net.URI;
 import java.time.OffsetDateTime;
@@ -59,9 +56,8 @@ class SwipeControllerTest {
 	private RecordingSwipeFeedQueryHandler feedHandler;
 	private RecordingUpsertSwipeReactionCommandHandler reactionHandler;
 	private RecordingRemoveSwipeReactionCommandHandler removeReactionHandler;
-	private PreferenceSavedPlaceService savedPlaceService;
-	private RecordingListSavedPlacesQueryHandler listSavedPlacesHandler;
-	private RecordingListMyPreferencesQueryHandler listMyPreferencesHandler;
+	private SavedPlaceService savedPlaceService;
+	private PreferenceQueryService preferenceQueryService;
 	private ObjectMapper objectMapper;
 	private MockMvc mockMvc;
 	private SwipeTagPreparationService tagPreparationService;
@@ -71,10 +67,19 @@ class SwipeControllerTest {
 		feedHandler = new RecordingSwipeFeedQueryHandler();
 		reactionHandler = new RecordingUpsertSwipeReactionCommandHandler();
 		removeReactionHandler = new RecordingRemoveSwipeReactionCommandHandler();
-		savedPlaceService = mock(PreferenceSavedPlaceService.class);
+		savedPlaceService = mock(SavedPlaceService.class);
 		when(savedPlaceService.save(new SavePlaceCommand(PlaceProvider.KTO, "126508"))).thenReturn(savedPlace());
-		listSavedPlacesHandler = new RecordingListSavedPlacesQueryHandler();
-		listMyPreferencesHandler = new RecordingListMyPreferencesQueryHandler();
+		when(savedPlaceService.list(1, 5)).thenReturn(
+			new PagedSavedPlace(List.of(savedPlace()), new PageMeta(1, 5, 1L, 1, List.of())));
+		preferenceQueryService = mock(PreferenceQueryService.class);
+		when(preferenceQueryService.listMyPreferences()).thenReturn(new MyPreferenceSummary(
+				List.of(
+					new MyPreferenceCategory("자연/경관", "nature_scene", 78),
+					new MyPreferenceCategory("역사/문화", "history_culture", 65)
+				),
+				"자연/경관와 역사/문화을(를) 함께 즐기는 여행을 선호해요.",
+				List.of("자연", "산책", "역사", "전통건축")
+			));
 		objectMapper = Jackson2ObjectMapperBuilder.json()
 			.featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
 			.build();
@@ -84,8 +89,7 @@ class SwipeControllerTest {
 				reactionHandler,
 				removeReactionHandler,
 				savedPlaceService,
-				listSavedPlacesHandler,
-				listMyPreferencesHandler,
+				preferenceQueryService,
 				tagPreparationService
 			))
 			.setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))
@@ -159,8 +163,7 @@ class SwipeControllerTest {
 			.andExpect(jsonPath("$.items[0].place.externalPlaceId").value("126508"))
 			.andExpect(jsonPath("$.page.page").value(1));
 
-		assertThat(listSavedPlacesHandler.lastQuery.page()).isEqualTo(1);
-		assertThat(listSavedPlacesHandler.lastQuery.size()).isEqualTo(5);
+		verify(savedPlaceService).list(1, 5);
 	}
 
 	@Test
@@ -173,7 +176,7 @@ class SwipeControllerTest {
 			.andExpect(jsonPath("$.travelStyle").value("자연/경관와 역사/문화을(를) 함께 즐기는 여행을 선호해요."))
 			.andExpect(jsonPath("$.preferredTags[0]").value("자연"));
 
-		assertThat(listMyPreferencesHandler.invoked).isTrue();
+		verify(preferenceQueryService).listMyPreferences();
 	}
 
 	@Test
@@ -268,35 +271,6 @@ class SwipeControllerTest {
 		@Override
 		public void handle(RemoveSwipeReactionCommand command) {
 			lastCommand = command;
-		}
-	}
-
-	private static final class RecordingListSavedPlacesQueryHandler implements ListSavedPlacesQueryHandler {
-
-		private ListSavedPlacesQuery lastQuery;
-
-		@Override
-		public PagedSavedPlace handle(ListSavedPlacesQuery query) {
-			lastQuery = query;
-			return new PagedSavedPlace(List.of(savedPlace()), new PageMeta(query.page(), query.size(), 1L, 1, List.of()));
-		}
-	}
-
-	private static final class RecordingListMyPreferencesQueryHandler implements ListMyPreferencesQueryHandler {
-
-		private boolean invoked;
-
-		@Override
-		public MyPreferenceSummary handle(ListMyPreferencesQuery query) {
-			invoked = true;
-			return new MyPreferenceSummary(
-				List.of(
-					new MyPreferenceCategory("자연/경관", "nature_scene", 78),
-					new MyPreferenceCategory("역사/문화", "history_culture", 65)
-				),
-				"자연/경관와 역사/문화을(를) 함께 즐기는 여행을 선호해요.",
-				List.of("자연", "산책", "역사", "전통건축")
-			);
 		}
 	}
 }

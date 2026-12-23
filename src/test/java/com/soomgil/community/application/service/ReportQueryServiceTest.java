@@ -1,4 +1,4 @@
-package com.soomgil.community.application.handler;
+package com.soomgil.community.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -6,21 +6,19 @@ import static org.mockito.Mockito.mock;
 
 import com.soomgil.community.api.dto.ReportReason;
 import com.soomgil.community.api.dto.ReportReasonCode;
-import com.soomgil.community.application.query.ListReportReasonsQuery;
-import com.soomgil.community.application.service.CommunityReportAssembler;
 import com.soomgil.community.domain.model.ReportReasonRecord;
 import com.soomgil.community.infrastructure.persistence.mapper.ReportReasonMapper;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ListReportReasonsQueryHandlerTest {
+class ReportQueryServiceTest {
 
 	private final ReportReasonMapper reasonMapper = mock(ReportReasonMapper.class);
 	private final CommunityReportAssembler assembler = mock(CommunityReportAssembler.class);
 
-	private final ListReportReasonsQueryHandler handler =
-		new ListReportReasonsQueryHandler(reasonMapper, assembler);
+	private final ReportQueryService service =
+		new ReportQueryService(reasonMapper, assembler);
 
 	@Test
 	@DisplayName("활성 신고 사유를 sort_order 순으로 반환한다")
@@ -32,7 +30,7 @@ class ListReportReasonsQueryHandlerTest {
 		when(assembler.toReason(reasonMapper.findAllActive().get(0)))
 			.thenReturn(new ReportReason(ReportReasonCode.SPAM, "스팸 · 광고", true));
 
-		List<ReportReason> result = handler.handle(new ListReportReasonsQuery());
+		List<ReportReason> result = service.listReasons();
 
 		assertThat(result).hasSize(2);
 	}
@@ -42,7 +40,7 @@ class ListReportReasonsQueryHandlerTest {
 	void returnsEmptyListWhenNoActiveReasons() {
 		when(reasonMapper.findAllActive()).thenReturn(List.of());
 
-		List<ReportReason> result = handler.handle(new ListReportReasonsQuery());
+		List<ReportReason> result = service.listReasons();
 
 		assertThat(result).isEmpty();
 	}

@@ -35,7 +35,7 @@ class SwipeReactionPreferenceEvidenceIntegrationTest {
 	private static final UUID STATISTIC_RUN_ID = UUID.fromString("00000000-0000-0000-0000-000000001403");
 
 	@Autowired
-	private PreferenceUpsertSwipeReactionCommandHandler handler;
+	private UpsertSwipeReactionHandler handler;
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;

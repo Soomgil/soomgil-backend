@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 이미 반응이 없는 요청은 성공으로 처리한다.
  */
 @Service
-public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeReactionCommandHandler {
+public class RemoveSwipeReactionHandler implements RemoveSwipeReactionCommandHandler {
 
 	private final ObjectProvider<CurrentUserProvider> currentUserProvider;
 	private final PreferenceSwipeReactionMapper mapper;
@@ -34,7 +34,7 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 	private final PlaceTagEvidenceCalculator evidenceCalculator = new PlaceTagEvidenceCalculator();
 	private final UserPreferenceWeightCalculator preferenceWeightCalculator = new UserPreferenceWeightCalculator();
 
-	public PreferenceRemoveSwipeReactionCommandHandler(
+	public RemoveSwipeReactionHandler(
 		ObjectProvider<CurrentUserProvider> currentUserProvider,
 		PreferenceSwipeReactionMapper mapper,
 		PreferenceReactionRealtimePublisher realtimePublisher

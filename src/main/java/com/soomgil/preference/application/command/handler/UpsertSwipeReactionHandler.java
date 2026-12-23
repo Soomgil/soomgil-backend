@@ -35,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 현재 사용자의 장소 스와이프 최종 반응과 이벤트 로그를 저장한다.
  */
 @Service
-public class PreferenceUpsertSwipeReactionCommandHandler implements UpsertSwipeReactionCommandHandler {
+public class UpsertSwipeReactionHandler implements UpsertSwipeReactionCommandHandler {
 
 	private final ObjectProvider<CurrentUserProvider> currentUserProvider;
 	private final PreferenceSwipeReactionMapper mapper;
@@ -43,7 +43,7 @@ public class PreferenceUpsertSwipeReactionCommandHandler implements UpsertSwipeR
 	private final PlaceTagEvidenceCalculator evidenceCalculator;
 	private final UserPreferenceWeightCalculator preferenceWeightCalculator;
 
-	public PreferenceUpsertSwipeReactionCommandHandler(
+	public UpsertSwipeReactionHandler(
 		ObjectProvider<CurrentUserProvider> currentUserProvider,
 		PreferenceSwipeReactionMapper mapper,
 		PreferenceReactionRealtimePublisher realtimePublisher

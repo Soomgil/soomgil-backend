@@ -5,7 +5,6 @@ import com.soomgil.global.cache.MyPageCached;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.api.dto.UserSettings;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
-import com.soomgil.user.application.query.GetMySettingsQuery;
 import com.soomgil.user.domain.model.UserException;
 import com.soomgil.user.domain.model.UserSettingsRecord;
 import com.soomgil.user.domain.policy.UserSettingsPolicy;
@@ -31,9 +30,9 @@ public class UserSettingsService {
 	/** 설정이 없으면 기본 설정을 반환한다. */
 	@Transactional(readOnly = true)
 	@MyPageCached("profile")
-	public UserSettings getMySettings(GetMySettingsQuery query) {
-		UserSettingsRecord record = settingsMapper.findByUserId(query.userId())
-			.orElseGet(() -> defaultSettings(query.userId()));
+	public UserSettings getMySettings(UUID userId) {
+		UserSettingsRecord record = settingsMapper.findByUserId(userId)
+			.orElseGet(() -> defaultSettings(userId));
 
 		return new UserSettings(
 			record.displayLanguage(),

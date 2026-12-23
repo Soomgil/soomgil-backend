@@ -1,5 +1,6 @@
 package com.soomgil.preference.application.query.handler;
 
+import com.soomgil.global.cache.MyPageCached;
 import com.soomgil.global.security.CurrentUserProvider;
 import com.soomgil.preference.api.dto.MyPreferenceCategory;
 import com.soomgil.preference.api.dto.MyPreferenceSummary;
@@ -23,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>태그별 {@code preference_score}를 그룹 단위로 집계해 마이페이지 취향 패널 데이터를 만든다.
  */
 @Service
-public class PreferenceUserPreferenceQueryService {
+public class PreferenceQueryService {
 
 	private static final int MAX_CATEGORIES = 5;
 	private static final int MAX_TAGS = 8;
@@ -33,7 +34,7 @@ public class PreferenceUserPreferenceQueryService {
 	private final ObjectProvider<CurrentUserProvider> currentUserProvider;
 	private final PreferenceUserPreferenceMapper mapper;
 
-	public PreferenceUserPreferenceQueryService(
+	public PreferenceQueryService(
 		ObjectProvider<CurrentUserProvider> currentUserProvider,
 		PreferenceUserPreferenceMapper mapper
 	) {
@@ -41,6 +42,7 @@ public class PreferenceUserPreferenceQueryService {
 		this.mapper = mapper;
 	}
 
+	@MyPageCached("preferences")
 	@Transactional(readOnly = true)
 	public MyPreferenceSummary listMyPreferences() {
 		return listPreferences(currentUserId());
