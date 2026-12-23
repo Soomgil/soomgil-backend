@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityComment;
 import com.soomgil.community.application.command.CreateCommunityCommentCommand;
 import com.soomgil.community.application.service.CommunityPostAssembler;
@@ -25,8 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class CreateCommunityCommentCommandHandler
-	implements CommandHandler<CreateCommunityCommentCommand, CommunityComment> {
+public class CreateCommunityCommentCommandHandler {
 
 	private final CommunityPostMapper postMapper;
 	private final CommunityCommentMapper commentMapper;
@@ -42,7 +40,6 @@ public class CreateCommunityCommentCommandHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"stories"})
 	public CommunityComment handle(CreateCommunityCommentCommand command) {
 		CommunityPostRecord post = postMapper.findById(command.postId())

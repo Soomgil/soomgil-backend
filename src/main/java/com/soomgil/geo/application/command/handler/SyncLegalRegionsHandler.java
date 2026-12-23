@@ -1,6 +1,5 @@
 package com.soomgil.geo.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.geo.application.command.dto.SyncLegalRegionsCommand;
 import com.soomgil.geo.application.command.dto.SyncLegalRegionsResult;
@@ -17,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link SyncLegalRegionsCommand}를 처리해 법정동 CSV를 DB에 반영한다.
  */
 @Component
-public class SyncLegalRegionsHandler implements CommandHandler<SyncLegalRegionsCommand, SyncLegalRegionsResult> {
+public class SyncLegalRegionsHandler {
 
 	private final LegalRegionCommandRepository repository;
 	private final TimeProvider timeProvider;
@@ -27,7 +26,6 @@ public class SyncLegalRegionsHandler implements CommandHandler<SyncLegalRegionsC
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	public SyncLegalRegionsResult handle(SyncLegalRegionsCommand command) {
 		Instant startedAt = timeProvider.now();

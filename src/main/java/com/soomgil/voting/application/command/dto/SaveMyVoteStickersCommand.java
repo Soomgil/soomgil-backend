@@ -1,7 +1,5 @@
 package com.soomgil.voting.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.voting.api.dto.MyVoteStickerState;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,7 +19,7 @@ public record SaveMyVoteStickersCommand(
 	UUID sessionId,
 	UUID actorUserId,
 	List<VoteStickerPlacementCommand> placements
-) implements Command<MyVoteStickerState> {
+) {
 
 	public SaveMyVoteStickersCommand {
 		placements = placements == null ? List.of() : List.copyOf(placements);

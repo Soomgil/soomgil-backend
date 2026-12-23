@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.CommunityThreadReply;
 import java.util.UUID;
 
 /**
@@ -20,5 +18,5 @@ public record CreateCommunityThreadReplyCommand(
 	UUID actorUserId,
 	UUID parentReplyId,
 	String content
-) implements Command<CommunityThreadReply> {
+) {
 }

@@ -1,6 +1,5 @@
 package com.soomgil.voting.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -25,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 종료된 세션에 저장하려 하면 {@code VOTE_SESSION_CLOSED}, 참여자가 아니면 {@code VOTE_NOT_PARTICIPANT}다.
  */
 @Component
-public class SaveMyVoteStickersHandler implements CommandHandler<SaveMyVoteStickersCommand, MyVoteStickerState> {
+public class SaveMyVoteStickersHandler {
 
 	private final VoteSessionRepository repository;
 	private final TripAccessGuard tripAccessGuard;
@@ -47,7 +46,6 @@ public class SaveMyVoteStickersHandler implements CommandHandler<SaveMyVoteStick
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	public MyVoteStickerState handle(SaveMyVoteStickersCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

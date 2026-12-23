@@ -1,5 +1,7 @@
 package com.soomgil.user.api;
 
+import com.soomgil.user.application.UserSearchService;
+import com.soomgil.user.application.UserSettingsService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -32,12 +34,9 @@ import com.soomgil.user.api.dto.UserSummary;
 import com.soomgil.user.application.command.RequestAccountDeletionCommand;
 import com.soomgil.user.application.command.UpdateMeCommand;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
-import com.soomgil.user.application.handler.GetMySettingsQueryHandler;
 import com.soomgil.user.application.handler.GetUserPublicProfileQueryHandler;
 import com.soomgil.user.application.handler.RequestAccountDeletionCommandHandler;
-import com.soomgil.user.application.handler.SearchUsersQueryHandler;
 import com.soomgil.user.application.handler.UpdateMeCommandHandler;
-import com.soomgil.user.application.handler.UpdateMySettingsCommandHandler;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.application.query.SearchUsersQuery;
 import java.time.OffsetDateTime;
@@ -93,13 +92,47 @@ class UserControllerWebMvcTest {
 	@MockBean
 	private RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler;
 	@MockBean
-	private GetMySettingsQueryHandler getMySettingsQueryHandler;
+	private UserSettingsService userSettingsService;
 	@MockBean
-	private UpdateMySettingsCommandHandler updateMySettingsCommandHandler;
-	@MockBean
-	private SearchUsersQueryHandler searchUsersQueryHandler;
+	private UserSearchService userSearchService;
 	@MockBean
 	private GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler;
+	@MockBean
+	private com.soomgil.user.application.TravelCompanionService companions;
+
+	@Test
+	void readsAndWritesOwnTravelType() throws Exception {
+		when(companions.get(AUTHENTICATED_USER_ID)).thenReturn("TREK");
+		mockMvc.perform(get("/api/v1/me/travel-type").with(asCurrentUser()))
+			.andExpect(status().isOk()).andExpect(jsonPath("$.code").value("TREK"));
+		mockMvc.perform(patch("/api/v1/me/travel-type").with(asCurrentUser())
+			.contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"REST\"}"))
+			.andExpect(status().isNoContent());
+		org.mockito.Mockito.verify(companions).save(AUTHENTICATED_USER_ID, "REST");
+		mockMvc.perform(patch("/api/v1/me/travel-type").with(asCurrentUser())
+			.contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"FAKE\"}"))
+			.andExpect(status().isBadRequest());
+		mockMvc.perform(delete("/api/v1/me/profile-image").with(asCurrentUser()))
+			.andExpect(status().isNoContent());
+		org.mockito.Mockito.verify(companions).resetPhoto(AUTHENTICATED_USER_ID);
+	}
+
+	@Test
+	void recordsOnlySupportedRegionsForCurrentUser() throws Exception {
+		String url = "/api/v1/me/footprints";
+		when(companions.footprints(AUTHENTICATED_USER_ID)).thenReturn(java.util.List.of("jeju"));
+		mockMvc.perform(get(url).with(asCurrentUser()))
+			.andExpect(status().isOk()).andExpect(jsonPath("$[0]").value("jeju"));
+		for (boolean visited : new boolean[]{true, false}) {
+			mockMvc.perform(patch(url).with(asCurrentUser()).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"region\":\"seoul\",\"visited\":" + visited + "}"))
+				.andExpect(status().isNoContent());
+			org.mockito.Mockito.verify(companions).markVisited(AUTHENTICATED_USER_ID, "seoul", visited);
+		}
+		mockMvc.perform(patch(url).with(asCurrentUser()).contentType(MediaType.APPLICATION_JSON)
+			.content("{\"region\":\"unknown\",\"visited\":true}"))
+			.andExpect(status().isBadRequest());
+	}
 
 	static RequestPostProcessor asCurrentUser() {
 		org.springframework.security.authentication.UsernamePasswordAuthenticationToken authentication =
@@ -172,7 +205,7 @@ class UserControllerWebMvcTest {
 		UserSettings settings = new UserSettings(
 			"ko", "Asia/Seoul", false, null, null, true
 		);
-		when(getMySettingsQueryHandler.handle(any(com.soomgil.user.application.query.GetMySettingsQuery.class)))
+		when(userSettingsService.getMySettings(any(com.soomgil.user.application.query.GetMySettingsQuery.class)))
 			.thenReturn(settings);
 
 		mockMvc.perform(get("/api/v1/me/settings").with(asCurrentUser()))
@@ -184,7 +217,7 @@ class UserControllerWebMvcTest {
 	@Test
 	@DisplayName("PATCH /me/settings - timezone이 유효하지 않으면 422 INVALID_TIMEZONE을 반환한다")
 	void patchMySettingsRejectsInvalidTimezone() throws Exception {
-		when(updateMySettingsCommandHandler.handle(any(UpdateMySettingsCommand.class)))
+		when(userSettingsService.updateMySettings(any(UpdateMySettingsCommand.class)))
 			.thenThrow(new BusinessException(ErrorCode.INVALID_TIMEZONE));
 
 		UpdateUserSettingsRequest requestBody = new UpdateUserSettingsRequest(
@@ -206,7 +239,7 @@ class UserControllerWebMvcTest {
 			List.of(new UserSummary(UUID.randomUUID(), "민지", null)),
 			new PageMeta(0, 20, 1L, 1, List.of())
 		);
-		when(searchUsersQueryHandler.handle(any(SearchUsersQuery.class))).thenReturn(result);
+		when(userSearchService.search(any(SearchUsersQuery.class))).thenReturn(result);
 
 		mockMvc.perform(get("/api/v1/users")
 				.with(asCurrentUser())
@@ -235,7 +268,7 @@ class UserControllerWebMvcTest {
 	void getUserProfileReturnsPublicProfile() throws Exception {
 		UserPublicProfile profile = new UserPublicProfile(
 			UUID.randomUUID(), "민지", null, "안녕하세요", null, null, null, null,
-			UserProfileVisibility.PUBLIC, java.util.List.of(), null
+			UserProfileVisibility.PUBLIC, java.util.List.of(), null, "REST", java.util.List.of("busan")
 		);
 		when(getUserPublicProfileQueryHandler.handle(any(GetUserPublicProfileQuery.class))).thenReturn(profile);
 
@@ -244,6 +277,8 @@ class UserControllerWebMvcTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.displayName").value("민지"))
 			.andExpect(jsonPath("$.bio").value("안녕하세요"))
+			.andExpect(jsonPath("$.travelType").value("REST"))
+			.andExpect(jsonPath("$.footprints[0]").value("busan"))
 			.andExpect(jsonPath("$.profileVisibility").value("PUBLIC"));
 	}
 

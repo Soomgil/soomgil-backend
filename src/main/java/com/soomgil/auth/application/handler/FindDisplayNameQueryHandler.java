@@ -2,7 +2,6 @@ package com.soomgil.auth.application.handler;
 
 import com.soomgil.auth.application.query.FindDisplayNameQuery;
 import com.soomgil.auth.infrastructure.persistence.UserProfileMapper;
-import com.soomgil.common.cqrs.QueryHandler;
 import java.net.URI;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class FindDisplayNameQueryHandler implements QueryHandler<FindDisplayNameQuery, String> {
+public class FindDisplayNameQueryHandler {
 
 	private static final String DEFAULT_DISPLAY_NAME = "사용자";
 
@@ -27,7 +26,6 @@ public class FindDisplayNameQueryHandler implements QueryHandler<FindDisplayName
 		this.userProfileMapper = userProfileMapper;
 	}
 
-	@Override
 	public String handle(FindDisplayNameQuery query) {
 		return userProfileMapper.findDisplayName(query.userId())
 			.orElse(DEFAULT_DISPLAY_NAME);

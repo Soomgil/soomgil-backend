@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.ReportReason;
 import com.soomgil.community.application.query.ListReportReasonsQuery;
 import com.soomgil.community.application.service.CommunityReportAssembler;
@@ -16,8 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListReportReasonsQueryHandler
-	implements QueryHandler<ListReportReasonsQuery, List<ReportReason>> {
+public class ListReportReasonsQueryHandler {
 
 	private final ReportReasonMapper reasonMapper;
 	private final CommunityReportAssembler assembler;
@@ -30,7 +28,6 @@ public class ListReportReasonsQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public List<ReportReason> handle(ListReportReasonsQuery query) {
 		return reasonMapper.findAllActive().stream()
 			.map(assembler::toReason)

@@ -1,7 +1,5 @@
 package com.soomgil.auth.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.user.api.dto.User;
 import java.util.UUID;
 
 /**
@@ -9,5 +7,5 @@ import java.util.UUID;
  *
  * @param userId 현재 사용자 식별자
  */
-public record GetCurrentUserQuery(UUID userId) implements Query<User> {
+public record GetCurrentUserQuery(UUID userId) {
 }

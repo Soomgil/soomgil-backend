@@ -1,5 +1,6 @@
 package com.soomgil.community.api;
 
+import com.soomgil.community.application.service.CommunityThreadService;
 import com.soomgil.common.api.ApiControllerSupport;
 import com.soomgil.community.api.dto.CommunityThread;
 import com.soomgil.community.api.dto.CommunityThreadReactionSummary;
@@ -20,13 +21,8 @@ import com.soomgil.community.application.command.UpdateCommunityThreadCommand;
 import com.soomgil.community.application.command.UpdateCommunityThreadReplyCommand;
 import com.soomgil.community.application.handler.CreateCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.CreateCommunityThreadReplyCommandHandler;
-import com.soomgil.community.application.handler.DeleteCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.DeleteCommunityThreadReplyCommandHandler;
-import com.soomgil.community.application.handler.GetCommunityThreadQueryHandler;
-import com.soomgil.community.application.handler.LikeCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.ListCommunityThreadRepliesQueryHandler;
-import com.soomgil.community.application.handler.ListCommunityThreadsQueryHandler;
-import com.soomgil.community.application.handler.UnlikeCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.UpdateCommunityThreadReplyCommandHandler;
 import com.soomgil.community.application.handler.UpdateCommunityThreadCommandHandler;
 import com.soomgil.community.application.query.GetCommunityThreadQuery;
@@ -69,39 +65,27 @@ public class CommunityThreadController extends ApiControllerSupport {
 
 	private final CreateCommunityThreadCommandHandler createCommunityThreadCommandHandler;
 	private final UpdateCommunityThreadCommandHandler updateCommunityThreadCommandHandler;
-	private final DeleteCommunityThreadCommandHandler deleteCommunityThreadCommandHandler;
-	private final LikeCommunityThreadCommandHandler likeCommunityThreadCommandHandler;
-	private final UnlikeCommunityThreadCommandHandler unlikeCommunityThreadCommandHandler;
+	private final CommunityThreadService communityThreadService;
 	private final CreateCommunityThreadReplyCommandHandler createCommunityThreadReplyCommandHandler;
 	private final UpdateCommunityThreadReplyCommandHandler updateCommunityThreadReplyCommandHandler;
 	private final DeleteCommunityThreadReplyCommandHandler deleteCommunityThreadReplyCommandHandler;
-	private final ListCommunityThreadsQueryHandler listCommunityThreadsQueryHandler;
-	private final GetCommunityThreadQueryHandler getCommunityThreadQueryHandler;
 	private final ListCommunityThreadRepliesQueryHandler listCommunityThreadRepliesQueryHandler;
 
 	public CommunityThreadController(
 		CreateCommunityThreadCommandHandler createCommunityThreadCommandHandler,
 		UpdateCommunityThreadCommandHandler updateCommunityThreadCommandHandler,
-		DeleteCommunityThreadCommandHandler deleteCommunityThreadCommandHandler,
-		LikeCommunityThreadCommandHandler likeCommunityThreadCommandHandler,
-		UnlikeCommunityThreadCommandHandler unlikeCommunityThreadCommandHandler,
+		CommunityThreadService communityThreadService,
 		CreateCommunityThreadReplyCommandHandler createCommunityThreadReplyCommandHandler,
 		UpdateCommunityThreadReplyCommandHandler updateCommunityThreadReplyCommandHandler,
 		DeleteCommunityThreadReplyCommandHandler deleteCommunityThreadReplyCommandHandler,
-		ListCommunityThreadsQueryHandler listCommunityThreadsQueryHandler,
-		GetCommunityThreadQueryHandler getCommunityThreadQueryHandler,
 		ListCommunityThreadRepliesQueryHandler listCommunityThreadRepliesQueryHandler
 	) {
 		this.createCommunityThreadCommandHandler = createCommunityThreadCommandHandler;
 		this.updateCommunityThreadCommandHandler = updateCommunityThreadCommandHandler;
-		this.deleteCommunityThreadCommandHandler = deleteCommunityThreadCommandHandler;
-		this.likeCommunityThreadCommandHandler = likeCommunityThreadCommandHandler;
-		this.unlikeCommunityThreadCommandHandler = unlikeCommunityThreadCommandHandler;
+		this.communityThreadService = communityThreadService;
 		this.createCommunityThreadReplyCommandHandler = createCommunityThreadReplyCommandHandler;
 		this.updateCommunityThreadReplyCommandHandler = updateCommunityThreadReplyCommandHandler;
 		this.deleteCommunityThreadReplyCommandHandler = deleteCommunityThreadReplyCommandHandler;
-		this.listCommunityThreadsQueryHandler = listCommunityThreadsQueryHandler;
-		this.getCommunityThreadQueryHandler = getCommunityThreadQueryHandler;
 		this.listCommunityThreadRepliesQueryHandler = listCommunityThreadRepliesQueryHandler;
 	}
 
@@ -123,7 +107,7 @@ public class CommunityThreadController extends ApiControllerSupport {
 		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "20") int size
 	) {
-		return listCommunityThreadsQueryHandler.handle(new ListCommunityThreadsQuery(
+		return communityThreadService.listThreads(new ListCommunityThreadsQuery(
 			viewerUserId(currentUser), authorId, query, page, size
 		));
 	}
@@ -158,7 +142,7 @@ public class CommunityThreadController extends ApiControllerSupport {
 		@PathVariable UUID threadId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return getCommunityThreadQueryHandler.handle(
+		return communityThreadService.getThread(
 			new GetCommunityThreadQuery(threadId, viewerUserId(currentUser))
 		);
 	}
@@ -194,7 +178,7 @@ public class CommunityThreadController extends ApiControllerSupport {
 		@PathVariable UUID threadId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		deleteCommunityThreadCommandHandler.handle(
+		communityThreadService.deleteThread(
 			new DeleteCommunityThreadCommand(threadId, currentUser.userId())
 		);
 	}
@@ -211,7 +195,7 @@ public class CommunityThreadController extends ApiControllerSupport {
 		@PathVariable UUID threadId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return likeCommunityThreadCommandHandler.handle(
+		return communityThreadService.likeThread(
 			new LikeCommunityThreadCommand(threadId, currentUser.userId())
 		);
 	}
@@ -228,7 +212,7 @@ public class CommunityThreadController extends ApiControllerSupport {
 		@PathVariable UUID threadId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return unlikeCommunityThreadCommandHandler.handle(
+		return communityThreadService.unlikeThread(
 			new UnlikeCommunityThreadCommand(threadId, currentUser.userId())
 		);
 	}

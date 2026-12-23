@@ -1,5 +1,8 @@
 package com.soomgil.user.api;
 
+import com.soomgil.user.application.UserSearchService;
+import com.soomgil.user.application.TravelCompanionService;
+import com.soomgil.user.application.UserSettingsService;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
 import com.soomgil.auth.application.query.GetCurrentUserQuery;
 import com.soomgil.common.api.ApiControllerSupport;
@@ -13,16 +16,16 @@ import com.soomgil.user.api.dto.UserSettings;
 import com.soomgil.user.application.command.RequestAccountDeletionCommand;
 import com.soomgil.user.application.command.UpdateMeCommand;
 import com.soomgil.user.application.command.UpdateMySettingsCommand;
-import com.soomgil.user.application.handler.GetMySettingsQueryHandler;
 import com.soomgil.user.application.handler.GetUserPublicProfileQueryHandler;
 import com.soomgil.user.application.handler.RequestAccountDeletionCommandHandler;
-import com.soomgil.user.application.handler.SearchUsersQueryHandler;
 import com.soomgil.user.application.handler.UpdateMeCommandHandler;
-import com.soomgil.user.application.handler.UpdateMySettingsCommandHandler;
 import com.soomgil.user.application.query.GetUserPublicProfileQuery;
 import com.soomgil.user.application.query.SearchUsersQuery;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -49,31 +52,71 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 @RequestMapping("/api/v1")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController extends ApiControllerSupport {
+	private final TravelCompanionService companions;
 
 	private final GetCurrentUserQueryHandler getCurrentUserQueryHandler;
 	private final UpdateMeCommandHandler updateMeCommandHandler;
 	private final RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler;
-	private final GetMySettingsQueryHandler getMySettingsQueryHandler;
-	private final UpdateMySettingsCommandHandler updateMySettingsCommandHandler;
-	private final SearchUsersQueryHandler searchUsersQueryHandler;
+	private final UserSettingsService userSettingsService;
+	private final UserSearchService userSearchService;
 	private final GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler;
 
 	public UserController(
+		TravelCompanionService companions,
 		GetCurrentUserQueryHandler getCurrentUserQueryHandler,
 		UpdateMeCommandHandler updateMeCommandHandler,
 		RequestAccountDeletionCommandHandler requestAccountDeletionCommandHandler,
-		GetMySettingsQueryHandler getMySettingsQueryHandler,
-		UpdateMySettingsCommandHandler updateMySettingsCommandHandler,
-		SearchUsersQueryHandler searchUsersQueryHandler,
+		UserSettingsService userSettingsService,
+		UserSearchService userSearchService,
 		GetUserPublicProfileQueryHandler getUserPublicProfileQueryHandler
 	) {
+		this.companions = companions;
 		this.getCurrentUserQueryHandler = getCurrentUserQueryHandler;
 		this.updateMeCommandHandler = updateMeCommandHandler;
 		this.requestAccountDeletionCommandHandler = requestAccountDeletionCommandHandler;
-		this.getMySettingsQueryHandler = getMySettingsQueryHandler;
-		this.updateMySettingsCommandHandler = updateMySettingsCommandHandler;
-		this.searchUsersQueryHandler = searchUsersQueryHandler;
+		this.userSettingsService = userSettingsService;
+		this.userSearchService = userSearchService;
 		this.getUserPublicProfileQueryHandler = getUserPublicProfileQueryHandler;
+	}
+
+	/** @param code 마지막으로 완료한 여행 유형. 미검사 시 null이다. */
+	public record TravelResult(String code) {}
+
+	/** @param code 홈의 여행 검사에서 선택된 네 가지 유형 중 하나 */
+	public record TravelChoice(@NotNull @Pattern(regexp = "REST|SNAP|TREK|BITE") String code) {}
+
+	/** 국내 17개 시도 중 사용자가 방문 여부를 직접 변경한 지역과 변경 후 상태. */
+	public record Footprint(
+		@NotNull @Pattern(regexp = "busan|daegu|daejeon|gangwon|gwangju|gyeonggi|incheon|jeju|sejong|seoul|ulsan|(north|south)-(chungcheong|gyeongsang|jeolla)") String region,
+		@NotNull Boolean visited
+	) {}
+
+	@GetMapping("/me/footprints")
+	public List<String> footprints(@AuthenticationPrincipal CurrentUser user) {
+		return companions.footprints(user.userId());
+	}
+
+	@PatchMapping("/me/footprints")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void markVisited(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody Footprint body) {
+		companions.markVisited(user.userId(), body.region(), body.visited());
+	}
+
+	@GetMapping("/me/travel-type")
+	public TravelResult travelType(@AuthenticationPrincipal CurrentUser user) {
+		return new TravelResult(companions.get(user.userId()));
+	}
+
+	@PatchMapping("/me/travel-type")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void changeTravelType(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody TravelChoice choice) {
+		companions.save(user.userId(), choice.code());
+	}
+
+	@DeleteMapping("/me/profile-image")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void resetPhoto(@AuthenticationPrincipal CurrentUser user) {
+		companions.resetPhoto(user.userId());
 	}
 
 	@GetMapping("/me")
@@ -105,7 +148,7 @@ public class UserController extends ApiControllerSupport {
 
 	@GetMapping("/me/settings")
 	public UserSettings getMySettings(@AuthenticationPrincipal CurrentUser currentUser) {
-		return getMySettingsQueryHandler.handle(
+		return userSettingsService.getMySettings(
 			new com.soomgil.user.application.query.GetMySettingsQuery(currentUser.userId())
 		);
 	}
@@ -115,7 +158,7 @@ public class UserController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody UpdateUserSettingsRequest request
 	) {
-		return updateMySettingsCommandHandler.handle(new UpdateMySettingsCommand(
+		return userSettingsService.updateMySettings(new UpdateMySettingsCommand(
 			currentUser.userId(),
 			request.displayLanguage(),
 			request.timezone(),
@@ -131,7 +174,7 @@ public class UserController extends ApiControllerSupport {
 		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "20") int size
 	) {
-		return searchUsersQueryHandler.handle(new SearchUsersQuery(query, page, size));
+		return userSearchService.search(new SearchUsersQuery(query, page, size));
 	}
 
 	@GetMapping("/users/{userId}")

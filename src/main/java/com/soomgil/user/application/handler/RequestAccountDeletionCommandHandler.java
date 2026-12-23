@@ -1,7 +1,6 @@
 package com.soomgil.user.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.trip.application.port.TripCommandRepository;
 import com.soomgil.user.application.command.RequestAccountDeletionCommand;
@@ -25,8 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class RequestAccountDeletionCommandHandler
-	implements CommandHandler<RequestAccountDeletionCommand, NoResult> {
+public class RequestAccountDeletionCommandHandler {
 
 	private final UserAccountCommandMapper accountCommandMapper;
 	private final TripCommandRepository tripCommandRepository;
@@ -39,7 +37,6 @@ public class RequestAccountDeletionCommandHandler
 		this.tripCommandRepository = tripCommandRepository;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"profile","social","stories","trips","preferences","saved"})
 	public NoResult handle(RequestAccountDeletionCommand command) {
 		OffsetDateTime deletedAt = OffsetDateTime.now();

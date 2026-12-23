@@ -1,5 +1,7 @@
 package com.soomgil.auth.api;
 
+import com.soomgil.auth.application.service.AuthSessionService;
+import com.soomgil.auth.application.service.AuthPolicyService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.nullable;
@@ -36,9 +38,7 @@ import com.soomgil.auth.application.command.ResetPasswordCommand;
 import com.soomgil.auth.application.command.SendEmailVerificationCommand;
 import com.soomgil.auth.application.command.VerifyEmailCommand;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
-import com.soomgil.auth.application.handler.ListPoliciesQueryHandler;
 import com.soomgil.auth.application.handler.LoginCommandHandler;
-import com.soomgil.auth.application.handler.LogoutCommandHandler;
 import com.soomgil.auth.application.handler.OAuthLoginCommandHandler;
 import com.soomgil.auth.application.handler.RefreshCommandHandler;
 import com.soomgil.auth.application.handler.RegisterCommandHandler;
@@ -116,7 +116,7 @@ class AuthControllerWebMvcTest {
 	@MockBean
 	private RefreshCommandHandler refreshCommandHandler;
 	@MockBean
-	private LogoutCommandHandler logoutCommandHandler;
+	private AuthSessionService authSessionService;
 	@MockBean
 	private SendEmailVerificationCommandHandler sendEmailVerificationCommandHandler;
 	@MockBean
@@ -128,7 +128,7 @@ class AuthControllerWebMvcTest {
 	@MockBean
 	private OAuthLoginCommandHandler oauthLoginCommandHandler;
 	@MockBean
-	private ListPoliciesQueryHandler listPoliciesQueryHandler;
+	private AuthPolicyService authPolicyService;
 	@MockBean
 	private GetCurrentUserQueryHandler getCurrentUserQueryHandler;
 	@MockBean
@@ -320,7 +320,7 @@ class AuthControllerWebMvcTest {
 			URI.create("https://cdn.example.com/tos-ko.md"), "hash", true,
 			OffsetDateTime.now()
 		);
-		when(listPoliciesQueryHandler.handle(any(ListPoliciesQuery.class))).thenReturn(List.of(doc));
+		when(authPolicyService.listPolicies(any(ListPoliciesQuery.class))).thenReturn(List.of(doc));
 
 		mockMvc.perform(get("/api/v1/auth/policy-documents"))
 			.andExpect(status().isOk())

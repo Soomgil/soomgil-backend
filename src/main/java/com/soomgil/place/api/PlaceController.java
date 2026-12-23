@@ -1,5 +1,6 @@
 package com.soomgil.place.api;
 
+import com.soomgil.place.application.service.PlaceQueryService;
 import com.soomgil.place.api.dto.PagedPlaceSummary;
 import com.soomgil.place.api.dto.PlaceDetail;
 import com.soomgil.place.api.dto.PlaceProvider;
@@ -7,10 +8,6 @@ import com.soomgil.place.api.dto.RegionViewportResponse;
 import com.soomgil.place.application.query.dto.PlaceDetailQuery;
 import com.soomgil.place.application.query.dto.PlaceSearchQuery;
 import com.soomgil.place.application.query.dto.PopularPlacesQuery;
-import com.soomgil.place.application.query.handler.PlaceDetailQueryHandler;
-import com.soomgil.place.application.query.handler.PlaceSearchQueryHandler;
-import com.soomgil.place.application.query.handler.PopularPlacesQueryHandler;
-import com.soomgil.place.application.query.handler.RegionViewportQueryHandler;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,21 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/places")
 public class PlaceController {
 
-	private final PlaceSearchQueryHandler placeSearchQueryHandler;
-	private final PlaceDetailQueryHandler placeDetailQueryHandler;
-	private final PopularPlacesQueryHandler popularPlacesQueryHandler;
-	private final RegionViewportQueryHandler regionViewportQueryHandler;
+	private final PlaceQueryService placeQueryService;
 
 	public PlaceController(
-		PlaceSearchQueryHandler placeSearchQueryHandler,
-		PlaceDetailQueryHandler placeDetailQueryHandler,
-		PopularPlacesQueryHandler popularPlacesQueryHandler,
-		RegionViewportQueryHandler regionViewportQueryHandler
+		PlaceQueryService placeQueryService
 	) {
-		this.placeSearchQueryHandler = placeSearchQueryHandler;
-		this.placeDetailQueryHandler = placeDetailQueryHandler;
-		this.popularPlacesQueryHandler = popularPlacesQueryHandler;
-		this.regionViewportQueryHandler = regionViewportQueryHandler;
+		this.placeQueryService = placeQueryService;
 	}
 
 	@GetMapping("/search")
@@ -49,14 +37,14 @@ public class PlaceController {
 		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "20") int size
 	) {
-		return placeSearchQueryHandler.handle(new PlaceSearchQuery(q, bbox, legalRegionCode, category, page, size));
+		return placeQueryService.search(new PlaceSearchQuery(q, bbox, legalRegionCode, category, page, size));
 	}
 
 	@GetMapping("/popular")
 	public PagedPlaceSummary getPopularPlaces(
 		@RequestParam(defaultValue = "3") int limit
 	) {
-		return popularPlacesQueryHandler.handle(new PopularPlacesQuery(limit));
+		return placeQueryService.listPopular(new PopularPlacesQuery(limit));
 	}
 
 	/**
@@ -67,7 +55,7 @@ public class PlaceController {
 	public org.springframework.http.ResponseEntity<RegionViewportResponse> getRegionViewport(
 		@RequestParam String legalRegionCode
 	) {
-		return regionViewportQueryHandler.handle(legalRegionCode)
+		return placeQueryService.findRegionViewport(legalRegionCode)
 			.map(org.springframework.http.ResponseEntity::ok)
 			.orElseGet(() -> org.springframework.http.ResponseEntity.noContent().build());
 	}
@@ -78,6 +66,6 @@ public class PlaceController {
 		@PathVariable String externalPlaceId,
         @RequestParam(defaultValue = "true") boolean includeInfo
 	) {
-		return placeDetailQueryHandler.handle(new PlaceDetailQuery(provider, externalPlaceId, includeInfo));
+		return placeQueryService.findDetail(new PlaceDetailQuery(provider, externalPlaceId, includeInfo));
 	}
 }

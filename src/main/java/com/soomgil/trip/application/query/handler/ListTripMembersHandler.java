@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.trip.application.port.TripQueryRepository;
 import com.soomgil.trip.application.query.dto.ListTripMembersQuery;
 import com.soomgil.trip.application.query.dto.TripMemberView;
@@ -15,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>여행방 멤버 목록은 active member에게만 노출한다.
  */
 @Component
-public class ListTripMembersHandler implements QueryHandler<ListTripMembersQuery, List<TripMemberView>> {
+public class ListTripMembersHandler {
 
 	private final TripAccessGuard accessGuard;
 	private final TripQueryRepository repository;
@@ -25,7 +24,6 @@ public class ListTripMembersHandler implements QueryHandler<ListTripMembersQuery
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public List<TripMemberView> handle(ListTripMembersQuery query) {
 		accessGuard.requireActiveMember(query.tripId(), query.userId());

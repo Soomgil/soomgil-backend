@@ -2,7 +2,6 @@ package com.soomgil.itinerary.application.command.handler;
 
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
 import com.soomgil.collaboration.application.port.MapObjectLeaseStore;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -23,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link DeleteMapDrawingCommand}를 처리해 map drawing을 soft delete한다.
  */
 @Component
-public class DeleteMapDrawingHandler implements CommandHandler<DeleteMapDrawingCommand, ItineraryMutationResult> {
+public class DeleteMapDrawingHandler {
 
 	private final ItineraryCommandRepository repository;
 	private final CollaborationCommandEventRepository eventRepository;
@@ -59,7 +58,6 @@ public class DeleteMapDrawingHandler implements CommandHandler<DeleteMapDrawingC
 		this.leaseStore = null;
 	}
 
-	@Override
 	@Transactional
 	public ItineraryMutationResult handle(DeleteMapDrawingCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

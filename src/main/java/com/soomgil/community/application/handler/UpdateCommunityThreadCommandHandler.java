@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityThread;
 import com.soomgil.community.application.command.UpdateCommunityThreadCommand;
 import com.soomgil.community.application.service.CommunityThreadAssembler;
@@ -24,8 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class UpdateCommunityThreadCommandHandler
-	implements CommandHandler<UpdateCommunityThreadCommand, CommunityThread> {
+public class UpdateCommunityThreadCommandHandler {
 
 	private final CommunityThreadMapper threadMapper;
 	private final CommunityThreadAssembler assembler;
@@ -42,7 +40,6 @@ public class UpdateCommunityThreadCommandHandler
 		this.mediaLinker = new CommunityThreadMediaLinker(threadMediaMapper, mediaFileQueryService);
 	}
 
-	@Override
 	public CommunityThread handle(UpdateCommunityThreadCommand command) {
 		CommunityThreadRecord thread = threadMapper.findById(command.threadId())
 			.filter(record -> !record.isDeleted())

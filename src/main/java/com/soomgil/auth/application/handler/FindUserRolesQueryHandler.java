@@ -2,7 +2,6 @@ package com.soomgil.auth.application.handler;
 
 import com.soomgil.auth.application.query.FindUserRolesQuery;
 import com.soomgil.auth.infrastructure.persistence.UserMapper;
-import com.soomgil.common.cqrs.QueryHandler;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class FindUserRolesQueryHandler implements QueryHandler<FindUserRolesQuery, List<String>> {
+public class FindUserRolesQueryHandler {
 
 	private final UserMapper userMapper;
 
@@ -24,7 +23,6 @@ public class FindUserRolesQueryHandler implements QueryHandler<FindUserRolesQuer
 		this.userMapper = userMapper;
 	}
 
-	@Override
 	public List<String> handle(FindUserRolesQuery query) {
 		return userMapper.findRolesByUserId(query.userId());
 	}

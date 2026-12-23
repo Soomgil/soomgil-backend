@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -14,5 +13,5 @@ public record CreateTripInviteCommand(
 	UUID actorUserId,
 	UUID inviteeUserId,
 	Instant expiresAt
-) implements Command<CreateTripInviteResult> {
+) {
 }

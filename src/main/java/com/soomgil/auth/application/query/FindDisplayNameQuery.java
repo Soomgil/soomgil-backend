@@ -1,6 +1,5 @@
 package com.soomgil.auth.application.query;
 
-import com.soomgil.common.cqrs.Query;
 import java.util.UUID;
 
 /**
@@ -11,5 +10,5 @@ import java.util.UUID;
  *
  * @param userId 사용자 식별자
  */
-public record FindDisplayNameQuery(UUID userId) implements Query<String> {
+public record FindDisplayNameQuery(UUID userId) {
 }

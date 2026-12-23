@@ -1,7 +1,6 @@
 package com.soomgil.trip.application.command.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.trip.application.command.dto.DeleteTripCommand;
@@ -17,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link DeleteTripCommand}를 처리해 여행방을 soft delete 상태로 전환한다.
  */
 @Component
-public class DeleteTripHandler implements CommandHandler<DeleteTripCommand, NoResult> {
+public class DeleteTripHandler {
 
 	private final TripCommandRepository commandRepository;
 	private final TripAccessGuard accessGuard;
@@ -33,7 +32,6 @@ public class DeleteTripHandler implements CommandHandler<DeleteTripCommand, NoRe
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	@InvalidatesMyPageCache({"trips","stories"})
 	public NoResult handle(DeleteTripCommand command) {

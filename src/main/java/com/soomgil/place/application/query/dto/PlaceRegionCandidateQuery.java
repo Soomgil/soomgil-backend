@@ -1,6 +1,5 @@
 package com.soomgil.place.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import java.util.List;
 
 /**
@@ -21,7 +20,7 @@ public record PlaceRegionCandidateQuery(
 	String keyword,
 	String category,
 	int limit
-) implements Query<List<PlaceViewportCandidate>> {
+) {
 
 	public PlaceRegionCandidateQuery {
 		legalRegionCodes = legalRegionCodes == null ? List.of() : List.copyOf(legalRegionCodes);

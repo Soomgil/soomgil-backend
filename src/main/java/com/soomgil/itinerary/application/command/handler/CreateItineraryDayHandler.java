@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
@@ -27,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>active trip member 권한과 trip 단위 {@code baseVersion} 충돌을 같은 transaction에서 검증한다.
  */
 @Component
-public class CreateItineraryDayHandler implements CommandHandler<CreateItineraryDayCommand, ItineraryMutationResult> {
+public class CreateItineraryDayHandler {
 
 	private final ItineraryCommandRepository repository;
 	private final CollaborationCommandEventRepository eventRepository;
@@ -46,7 +45,6 @@ public class CreateItineraryDayHandler implements CommandHandler<CreateItinerary
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	public ItineraryMutationResult handle(CreateItineraryDayCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

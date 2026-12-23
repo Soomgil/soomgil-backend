@@ -5,7 +5,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
 import com.soomgil.collaboration.application.port.MapObjectLeaseStore;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -30,7 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * {@link UpdateMapDrawingCommand}를 처리해 저장 지도 도형을 수정한다.
  */
 @Component
-public class UpdateMapDrawingHandler implements CommandHandler<UpdateMapDrawingCommand, ItineraryMutationResult> {
+public class UpdateMapDrawingHandler {
 
 	private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
 	};
@@ -78,7 +77,6 @@ public class UpdateMapDrawingHandler implements CommandHandler<UpdateMapDrawingC
 		this.leaseStore = null;
 	}
 
-	@Override
 	@Transactional
 	public ItineraryMutationResult handle(UpdateMapDrawingCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -34,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 계산 실패 시 기존 경로와 일정 버전을 유지한다.
  */
 @Component
-public class UpdateRouteSegmentHandler implements CommandHandler<UpdateRouteSegmentCommand, ItineraryMutationResult> {
+public class UpdateRouteSegmentHandler {
 
 	private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
 	};
@@ -62,7 +61,6 @@ public class UpdateRouteSegmentHandler implements CommandHandler<UpdateRouteSegm
 		this.routingClient = Objects.requireNonNull(routingClient, "routingClient must not be null");
 	}
 
-	@Override
 	@Transactional
 	public ItineraryMutationResult handle(UpdateRouteSegmentCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

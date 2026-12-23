@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.Map;
 import java.util.UUID;
 
@@ -31,7 +30,7 @@ public record UpdateMapDrawingCommand(
 	Integer sortOrder,
 	Long drawingVersion,
 	String websocketSessionId
-) implements Command<ItineraryMutationResult> {
+) {
 	public UpdateMapDrawingCommand(
 		UUID tripId,
 		UUID actorUserId,

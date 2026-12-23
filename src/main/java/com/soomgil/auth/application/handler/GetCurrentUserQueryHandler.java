@@ -8,7 +8,6 @@ import com.soomgil.auth.domain.model.EmailAddress;
 import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
 import com.soomgil.auth.infrastructure.persistence.UserMapper;
 import com.soomgil.auth.infrastructure.persistence.UserProfileMapper;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.api.dto.User;
 import com.soomgil.user.api.dto.UserProfile;
@@ -30,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class GetCurrentUserQueryHandler implements QueryHandler<GetCurrentUserQuery, User> {
+public class GetCurrentUserQueryHandler {
 
 	private final UserMapper userMapper;
 	private final EmailAddressMapper emailAddressMapper;
@@ -49,7 +48,6 @@ public class GetCurrentUserQueryHandler implements QueryHandler<GetCurrentUserQu
 		this.userSettingsMapper = userSettingsMapper;
 	}
 
-	@Override
 	@MyPageCached("profile")
 	public User handle(GetCurrentUserQuery query) {
 		AuthUser user = userMapper.findById(query.userId())

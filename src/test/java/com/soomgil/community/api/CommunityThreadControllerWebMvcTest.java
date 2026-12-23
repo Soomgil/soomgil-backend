@@ -1,5 +1,6 @@
 package com.soomgil.community.api;
 
+import com.soomgil.community.application.service.CommunityThreadService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -27,13 +28,8 @@ import com.soomgil.community.application.command.DeleteCommunityThreadCommand;
 import com.soomgil.community.application.command.UpdateCommunityThreadCommand;
 import com.soomgil.community.application.handler.CreateCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.CreateCommunityThreadReplyCommandHandler;
-import com.soomgil.community.application.handler.DeleteCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.DeleteCommunityThreadReplyCommandHandler;
-import com.soomgil.community.application.handler.GetCommunityThreadQueryHandler;
-import com.soomgil.community.application.handler.LikeCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.ListCommunityThreadRepliesQueryHandler;
-import com.soomgil.community.application.handler.ListCommunityThreadsQueryHandler;
-import com.soomgil.community.application.handler.UnlikeCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.UpdateCommunityThreadCommandHandler;
 import com.soomgil.community.application.handler.UpdateCommunityThreadReplyCommandHandler;
 import com.soomgil.community.domain.model.CommunityException;
@@ -92,11 +88,7 @@ class CommunityThreadControllerWebMvcTest {
 	@MockBean
 	private UpdateCommunityThreadCommandHandler updateCommunityThreadCommandHandler;
 	@MockBean
-	private DeleteCommunityThreadCommandHandler deleteCommunityThreadCommandHandler;
-	@MockBean
-	private LikeCommunityThreadCommandHandler likeCommunityThreadCommandHandler;
-	@MockBean
-	private UnlikeCommunityThreadCommandHandler unlikeCommunityThreadCommandHandler;
+	private CommunityThreadService communityThreadService;
 	@MockBean
 	private CreateCommunityThreadReplyCommandHandler createCommunityThreadReplyCommandHandler;
 	@MockBean
@@ -104,16 +96,12 @@ class CommunityThreadControllerWebMvcTest {
 	@MockBean
 	private DeleteCommunityThreadReplyCommandHandler deleteCommunityThreadReplyCommandHandler;
 	@MockBean
-	private ListCommunityThreadsQueryHandler listCommunityThreadsQueryHandler;
-	@MockBean
-	private GetCommunityThreadQueryHandler getCommunityThreadQueryHandler;
-	@MockBean
 	private ListCommunityThreadRepliesQueryHandler listCommunityThreadRepliesQueryHandler;
 
 	@Test
 	@DisplayName("공개 피드 조회는 인증 없이 200으로 응답한다")
 	void publicFeedIsAccessibleWithoutAuthentication() throws Exception {
-		when(listCommunityThreadsQueryHandler.handle(any())).thenReturn(new PagedCommunityThread(
+		when(communityThreadService.listThreads(any())).thenReturn(new PagedCommunityThread(
 			List.of(sampleThread()),
 			new PageMeta(0, 20, 1L, 1, List.of("createdAt,desc", "id,desc"))
 		));
@@ -128,7 +116,7 @@ class CommunityThreadControllerWebMvcTest {
 	@DisplayName("쓰레드 상세와 답글 목록도 공개 조회가 가능하다")
 	void publicDetailAndRepliesAreAccessible() throws Exception {
 		UUID threadId = UUID.randomUUID();
-		when(getCommunityThreadQueryHandler.handle(any())).thenReturn(sampleThread());
+		when(communityThreadService.getThread(any())).thenReturn(sampleThread());
 		when(listCommunityThreadRepliesQueryHandler.handle(any())).thenReturn(new PagedCommunityThreadReply(
 			List.of(sampleReply(threadId)),
 			new PageMeta(0, 20, 1L, 1, List.of("createdAt,asc", "id,asc"))
@@ -196,7 +184,7 @@ class CommunityThreadControllerWebMvcTest {
 	@Test
 	@DisplayName("없는 쓰레드 조회는 404 ProblemDetails로 응답한다")
 	void missingThreadReturnsNotFoundProblemDetails() throws Exception {
-		when(getCommunityThreadQueryHandler.handle(any()))
+		when(communityThreadService.getThread(any()))
 			.thenThrow(new CommunityException(ErrorCode.THREAD_NOT_FOUND));
 
 		mockMvc.perform(get("/api/v1/community/threads/{threadId}", UUID.randomUUID()))
@@ -211,16 +199,16 @@ class CommunityThreadControllerWebMvcTest {
 				.with(asCurrentUser()))
 			.andExpect(status().isNoContent());
 
-		verify(deleteCommunityThreadCommandHandler).handle(any(DeleteCommunityThreadCommand.class));
+		verify(communityThreadService).deleteThread(any(DeleteCommunityThreadCommand.class));
 	}
 
 	@Test
 	@DisplayName("좋아요는 PUT, 취소는 DELETE로 처리하고 요약을 반환한다")
 	void likeAndUnlikeUseIdempotentVerbs() throws Exception {
 		UUID threadId = UUID.randomUUID();
-		when(likeCommunityThreadCommandHandler.handle(any()))
+		when(communityThreadService.likeThread(any()))
 			.thenReturn(new CommunityThreadReactionSummary(threadId, true, 4));
-		when(unlikeCommunityThreadCommandHandler.handle(any()))
+		when(communityThreadService.unlikeThread(any()))
 			.thenReturn(new CommunityThreadReactionSummary(threadId, false, 3));
 
 		mockMvc.perform(put("/api/v1/community/threads/{threadId}/like", threadId).with(asCurrentUser()))

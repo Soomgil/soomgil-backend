@@ -1,5 +1,7 @@
 package com.soomgil.planning.api;
 
+import com.soomgil.planning.application.service.PlanningChecklistService;
+import com.soomgil.planning.application.service.PlanningNoteService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -29,17 +31,6 @@ import com.soomgil.planning.api.dto.UpdateChecklistItemRequest;
 import com.soomgil.planning.api.dto.UpdateChecklistMemberStatusRequest;
 import com.soomgil.planning.api.dto.UpsertChecklistRequest;
 import com.soomgil.planning.api.dto.UpsertNoteRequest;
-import com.soomgil.planning.application.handler.CreateChecklistItemCommandHandler;
-import com.soomgil.planning.application.handler.DeleteChecklistCommandHandler;
-import com.soomgil.planning.application.handler.DeleteChecklistItemCommandHandler;
-import com.soomgil.planning.application.handler.DeleteNoteCommandHandler;
-import com.soomgil.planning.application.handler.GetNoteQueryHandler;
-import com.soomgil.planning.application.handler.ListChecklistsQueryHandler;
-import com.soomgil.planning.application.handler.ReorderChecklistItemsCommandHandler;
-import com.soomgil.planning.application.handler.UpdateChecklistItemCommandHandler;
-import com.soomgil.planning.application.handler.UpdateChecklistMemberStatusCommandHandler;
-import com.soomgil.planning.application.handler.UpsertChecklistCommandHandler;
-import com.soomgil.planning.application.handler.UpsertNoteCommandHandler;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -81,27 +72,9 @@ class PlanningControllerWebMvcTest {
 	private ObjectMapper objectMapper;
 
 	@MockBean
-	private UpsertNoteCommandHandler upsertNoteCommandHandler;
+	private PlanningNoteService planningNoteService;
 	@MockBean
-	private DeleteNoteCommandHandler deleteNoteCommandHandler;
-	@MockBean
-	private UpsertChecklistCommandHandler upsertChecklistCommandHandler;
-	@MockBean
-	private DeleteChecklistCommandHandler deleteChecklistCommandHandler;
-	@MockBean
-	private CreateChecklistItemCommandHandler createChecklistItemCommandHandler;
-	@MockBean
-	private UpdateChecklistItemCommandHandler updateChecklistItemCommandHandler;
-	@MockBean
-	private DeleteChecklistItemCommandHandler deleteChecklistItemCommandHandler;
-	@MockBean
-	private ReorderChecklistItemsCommandHandler reorderChecklistItemsCommandHandler;
-	@MockBean
-	private UpdateChecklistMemberStatusCommandHandler updateChecklistMemberStatusCommandHandler;
-	@MockBean
-	private GetNoteQueryHandler getNoteQueryHandler;
-	@MockBean
-	private ListChecklistsQueryHandler listChecklistsQueryHandler;
+	private PlanningChecklistService planningChecklistService;
 
 	static RequestPostProcessor asUser() {
 		var authentication = new org.springframework.security.authentication
@@ -115,7 +88,7 @@ class PlanningControllerWebMvcTest {
 		UUID tripId = UUID.randomUUID();
 		UUID noteId = UUID.randomUUID();
 		Note stub = new Note(noteId, tripId, PlanningScopeType.TRIP, null, "본문", 1, null);
-		when(getNoteQueryHandler.findOptional(any())).thenReturn(java.util.Optional.of(stub));
+		when(planningNoteService.findNote(any())).thenReturn(java.util.Optional.of(stub));
 
 		mockMvc.perform(get("/api/v1/trips/{tripId}/planning/notes", tripId)
 				.param("scopeType", "TRIP")
@@ -129,7 +102,7 @@ class PlanningControllerWebMvcTest {
 	@DisplayName("GET /planning/notes - 메모가 없으면 204")
 	void getNoteReturns204WhenMissing() throws Exception {
 		UUID tripId = UUID.randomUUID();
-		when(getNoteQueryHandler.findOptional(any())).thenReturn(java.util.Optional.empty());
+		when(planningNoteService.findNote(any())).thenReturn(java.util.Optional.empty());
 
 		mockMvc.perform(get("/api/v1/trips/{tripId}/planning/notes", tripId)
 				.param("scopeType", "TRIP")
@@ -151,7 +124,7 @@ class PlanningControllerWebMvcTest {
 		UUID tripId = UUID.randomUUID();
 		UUID noteId = UUID.randomUUID();
 		Note stub = new Note(noteId, tripId, PlanningScopeType.TRIP, null, "본문", 1, null);
-		when(upsertNoteCommandHandler.handle(any())).thenReturn(new PlanningMutationResponse(
+		when(planningNoteService.upsertNote(any())).thenReturn(new PlanningMutationResponse(
 			tripId, null, null, false, false, stub, null, null, null));
 
 		UpsertNoteRequest body = new UpsertNoteRequest(0L, PlanningScopeType.TRIP, null, "본문");
@@ -205,7 +178,7 @@ class PlanningControllerWebMvcTest {
 		UUID checklistId = UUID.randomUUID();
 		Checklist stub = new Checklist(checklistId, tripId, PlanningScopeType.TRIP, null,
 			"제목", List.of());
-		when(listChecklistsQueryHandler.handle(any())).thenReturn(List.of(stub));
+		when(planningChecklistService.listChecklists(any())).thenReturn(List.of(stub));
 
 		mockMvc.perform(get("/api/v1/trips/{tripId}/planning/checklists", tripId)
 				.with(asUser()))
@@ -220,7 +193,7 @@ class PlanningControllerWebMvcTest {
 		UUID checklistId = UUID.randomUUID();
 		Checklist stub = new Checklist(checklistId, tripId, PlanningScopeType.TRIP, null,
 			"제목", List.of());
-		when(upsertChecklistCommandHandler.handle(any())).thenReturn(new PlanningMutationResponse(
+		when(planningChecklistService.upsertChecklist(any())).thenReturn(new PlanningMutationResponse(
 			tripId, null, null, false, false, null, stub, null, null));
 
 		UpsertChecklistRequest body = new UpsertChecklistRequest(PlanningScopeType.TRIP, null, "제목");
@@ -240,7 +213,7 @@ class PlanningControllerWebMvcTest {
 		UUID checklistId = UUID.randomUUID();
 		Checklist stub = new Checklist(checklistId, tripId, PlanningScopeType.TRIP, null,
 			"제목", List.of());
-		when(deleteChecklistCommandHandler.handle(any())).thenReturn(new PlanningMutationResponse(
+		when(planningChecklistService.deleteChecklist(any())).thenReturn(new PlanningMutationResponse(
 			tripId, null, null, false, false, null, stub, null, null));
 
 		mockMvc.perform(delete("/api/v1/trips/{tripId}/planning/checklists/{checklistId}", tripId, checklistId)
@@ -257,7 +230,7 @@ class PlanningControllerWebMvcTest {
 		UUID itemId = UUID.randomUUID();
 		ChecklistItem stub = new ChecklistItem(itemId, checklistId, 0, "본문",
 			List.of(), null);
-		when(createChecklistItemCommandHandler.handle(any())).thenReturn(new PlanningMutationResponse(
+		when(planningChecklistService.createItem(any())).thenReturn(new PlanningMutationResponse(
 			tripId, null, null, false, false, null, null, stub, null));
 
 		CreateChecklistItemRequest body = new CreateChecklistItemRequest("본문", null);
@@ -278,7 +251,7 @@ class PlanningControllerWebMvcTest {
 		UUID itemId = UUID.randomUUID();
 		ChecklistItem stub = new ChecklistItem(itemId, checklistId, 5, "new",
 			List.of(), null);
-		when(updateChecklistItemCommandHandler.handle(any())).thenReturn(new PlanningMutationResponse(
+		when(planningChecklistService.updateItem(any())).thenReturn(new PlanningMutationResponse(
 			tripId, null, null, false, false, null, null, stub, null));
 
 		UpdateChecklistItemRequest body = new UpdateChecklistItemRequest("new", 5);
@@ -312,7 +285,7 @@ class PlanningControllerWebMvcTest {
 		UUID checklistId = UUID.randomUUID();
 		UUID itemId = UUID.randomUUID();
 		ChecklistMemberStatus stub = new ChecklistMemberStatus(null, true, null, null);
-		when(updateChecklistMemberStatusCommandHandler.handle(any()))
+		when(planningChecklistService.updateMemberStatus(any()))
 			.thenReturn(new PlanningMutationResponse(
 				tripId, null, null, false, false, null, null, null, stub));
 

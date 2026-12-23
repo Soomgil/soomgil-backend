@@ -1,7 +1,5 @@
 package com.soomgil.preference.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.preference.api.dto.PagedPlaceRecommendation;
 import com.soomgil.preference.api.dto.RecommendationTab;
 import java.util.UUID;
 
@@ -27,5 +25,5 @@ public record ListPlaceRecommendationsQuery(
 	RecommendationTab tab,
 	int page,
 	int size
-) implements Query<PagedPlaceRecommendation> {
+) {
 }

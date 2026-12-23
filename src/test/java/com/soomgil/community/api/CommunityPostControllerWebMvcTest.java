@@ -1,5 +1,6 @@
 package com.soomgil.community.api;
 
+import com.soomgil.community.application.service.CommunityPostService;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -33,16 +34,9 @@ import com.soomgil.community.application.command.RotatePostShareTokenCommand;
 import com.soomgil.community.application.command.UnlikePostCommand;
 import com.soomgil.community.application.command.UpdateCommunityPostCommand;
 import com.soomgil.community.application.handler.CreateCommunityCommentCommandHandler;
-import com.soomgil.community.application.handler.CreateCommunityPostCommandHandler;
 import com.soomgil.community.application.handler.DeleteCommunityCommentCommandHandler;
-import com.soomgil.community.application.handler.DeleteCommunityPostCommandHandler;
-import com.soomgil.community.application.handler.GetCommunityPostQueryHandler;
-import com.soomgil.community.application.handler.LikePostCommandHandler;
 import com.soomgil.community.application.handler.ListCommentsQueryHandler;
-import com.soomgil.community.application.handler.ListCommunityPostsQueryHandler;
 import com.soomgil.community.application.handler.RotatePostShareTokenCommandHandler;
-import com.soomgil.community.application.handler.UnlikePostCommandHandler;
-import com.soomgil.community.application.handler.UpdateCommunityPostCommandHandler;
 import com.soomgil.community.application.service.RetripCommunityPostService;
 import com.soomgil.community.application.query.GetCommunityPostQuery;
 import com.soomgil.community.application.query.ListCommentsQuery;
@@ -97,21 +91,9 @@ class CommunityPostControllerWebMvcTest {
 	private ObjectMapper objectMapper;
 
 	@MockBean
-	private CreateCommunityPostCommandHandler createCommunityPostCommandHandler;
-	@MockBean
-	private UpdateCommunityPostCommandHandler updateCommunityPostCommandHandler;
-	@MockBean
-	private DeleteCommunityPostCommandHandler deleteCommunityPostCommandHandler;
+	private CommunityPostService communityPostService;
 	@MockBean
 	private RotatePostShareTokenCommandHandler rotatePostShareTokenCommandHandler;
-	@MockBean
-	private GetCommunityPostQueryHandler getCommunityPostQueryHandler;
-	@MockBean
-	private ListCommunityPostsQueryHandler listCommunityPostsQueryHandler;
-	@MockBean
-	private LikePostCommandHandler likePostCommandHandler;
-	@MockBean
-	private UnlikePostCommandHandler unlikePostCommandHandler;
 	@MockBean
 	private CreateCommunityCommentCommandHandler createCommunityCommentCommandHandler;
 	@MockBean
@@ -134,7 +116,7 @@ class CommunityPostControllerWebMvcTest {
 	@Test
 	@DisplayName("GET /community/posts - 비로그인도 공개 feed를 200으로 조회할 수 있다")
 	void listPostsReturns200WithoutAuth() throws Exception {
-		when(listCommunityPostsQueryHandler.handle(any(ListCommunityPostsQuery.class)))
+		when(communityPostService.listPosts(any(ListCommunityPostsQuery.class)))
 			.thenReturn(new PagedCommunityPostSummary(List.of(),
 				new PageMeta(0, 20, 0L, 0, List.of())));
 
@@ -148,7 +130,7 @@ class CommunityPostControllerWebMvcTest {
 	@DisplayName("GET /community/posts/{postId} - 비로그인도 공개 게시글을 200으로 조회할 수 있다")
 	void getPostReturns200WithoutAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
-		when(getCommunityPostQueryHandler.handle(any(GetCommunityPostQuery.class)))
+		when(communityPostService.getPost(any(GetCommunityPostQuery.class)))
 			.thenReturn(sampleDetail(postId));
 
 		mockMvc.perform(get("/api/v1/community/posts/" + postId))
@@ -160,7 +142,7 @@ class CommunityPostControllerWebMvcTest {
 	@DisplayName("POST /community/posts - 인증된 사용자는 게시글을 발행할 수 있다 (201)")
 	void createPostReturns201WithAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
-		when(createCommunityPostCommandHandler.handle(any(CreateCommunityPostCommand.class)))
+		when(communityPostService.createPost(any(CreateCommunityPostCommand.class)))
 			.thenReturn(sampleDetail(postId));
 
 		CreateCommunityPostRequest body = new CreateCommunityPostRequest(
@@ -192,7 +174,7 @@ class CommunityPostControllerWebMvcTest {
 	@DisplayName("PATCH /community/posts/{postId} - 인증된 사용자는 게시글을 수정할 수 있다")
 	void updatePostReturns200WithAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
-		when(updateCommunityPostCommandHandler.handle(any(UpdateCommunityPostCommand.class)))
+		when(communityPostService.updatePost(any(UpdateCommunityPostCommand.class)))
 			.thenReturn(sampleDetail(postId));
 
 		UpdateCommunityPostRequest body = new UpdateCommunityPostRequest(
@@ -210,7 +192,7 @@ class CommunityPostControllerWebMvcTest {
 	@DisplayName("DELETE /community/posts/{postId} - 인증된 발행자는 204로 삭제할 수 있다")
 	void deletePostReturns204WithAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
-		when(deleteCommunityPostCommandHandler.handle(any(DeleteCommunityPostCommand.class)))
+		when(communityPostService.deletePost(any(DeleteCommunityPostCommand.class)))
 			.thenReturn(NoResult.INSTANCE);
 
 		mockMvc.perform(delete("/api/v1/community/posts/" + postId)
@@ -240,7 +222,7 @@ class CommunityPostControllerWebMvcTest {
 	@DisplayName("POST /community/posts/{postId}/likes - 인증된 사용자는 좋아요할 수 있다 (200)")
 	void likePostReturns200WithAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
-		when(likePostCommandHandler.handle(any(LikePostCommand.class)))
+		when(communityPostService.likePost(any(LikePostCommand.class)))
 			.thenReturn(new CommunityPostReactionSummary(postId, true, 1));
 
 		mockMvc.perform(post("/api/v1/community/posts/" + postId + "/likes")
@@ -254,7 +236,7 @@ class CommunityPostControllerWebMvcTest {
 	@DisplayName("DELETE /community/posts/{postId}/likes - 인증된 사용자는 좋아요를 취소할 수 있다 (200)")
 	void unlikePostReturns200WithAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
-		when(unlikePostCommandHandler.handle(any(UnlikePostCommand.class)))
+		when(communityPostService.unlikePost(any(UnlikePostCommand.class)))
 			.thenReturn(new CommunityPostReactionSummary(postId, false, 0));
 
 		mockMvc.perform(delete("/api/v1/community/posts/" + postId + "/likes")

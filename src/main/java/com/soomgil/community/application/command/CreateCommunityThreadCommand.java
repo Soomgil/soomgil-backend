@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.CommunityThread;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,5 +17,5 @@ public record CreateCommunityThreadCommand(
 	UUID actorUserId,
 	String content,
 	List<UUID> mediaFileIds
-) implements Command<CommunityThread> {
+) {
 }

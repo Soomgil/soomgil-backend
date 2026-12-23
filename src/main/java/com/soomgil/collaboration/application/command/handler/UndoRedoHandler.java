@@ -10,7 +10,6 @@ import com.soomgil.collaboration.application.port.CollaborationCommandEvent;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventReadModel;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
 import com.soomgil.collaboration.application.port.CollaborationCompensationExecutor;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
@@ -27,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 협업 command event stack을 기준으로 undo/redo 이벤트를 기록한다.
  */
 @Component
-public class UndoRedoHandler implements CommandHandler<UndoRedoCommand, UndoRedoResult> {
+public class UndoRedoHandler {
 
 	private final CollaborationCommandEventRepository eventRepository;
 	private final ItineraryCommandRepository itineraryRepository;
@@ -52,7 +51,6 @@ public class UndoRedoHandler implements CommandHandler<UndoRedoCommand, UndoRedo
 		this.compensationExecutors = List.copyOf(compensationExecutors);
 	}
 
-	@Override
 	@Transactional
 	public UndoRedoResult handle(UndoRedoCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

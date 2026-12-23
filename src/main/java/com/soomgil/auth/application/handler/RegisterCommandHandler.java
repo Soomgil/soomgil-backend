@@ -12,7 +12,6 @@ import com.soomgil.auth.infrastructure.persistence.PasswordCredentialMapper;
 import com.soomgil.auth.infrastructure.persistence.UserMapper;
 import com.soomgil.auth.infrastructure.persistence.UserProfileMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSettingsMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -32,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class RegisterCommandHandler implements CommandHandler<RegisterCommand, RegisterResult> {
+public class RegisterCommandHandler {
 
 	private final UserMapper userMapper;
 	private final EmailAddressMapper emailAddressMapper;
@@ -63,7 +62,6 @@ public class RegisterCommandHandler implements CommandHandler<RegisterCommand, R
 		this.emailVerificationService = emailVerificationService;
 	}
 
-	@Override
 	public RegisterResult handle(RegisterCommand command) {
 		String normalizedEmail = EmailAddress.normalize(command.email());
 

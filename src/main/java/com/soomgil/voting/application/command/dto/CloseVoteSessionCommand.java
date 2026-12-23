@@ -1,7 +1,5 @@
 package com.soomgil.voting.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.voting.api.dto.TripVoteSessionResult;
 import java.util.UUID;
 
 /**
@@ -20,5 +18,5 @@ public record CloseVoteSessionCommand(
 	UUID sessionId,
 	UUID actorUserId,
 	boolean acknowledgeUnvotedParticipants
-) implements Command<TripVoteSessionResult> {
+) {
 }

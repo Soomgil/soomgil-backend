@@ -1,5 +1,7 @@
 package com.soomgil.auth.api;
 
+import com.soomgil.auth.application.service.AuthSessionService;
+import com.soomgil.auth.application.service.AuthPolicyService;
 import com.soomgil.auth.api.dto.AuthTokenResponse;
 import com.soomgil.auth.api.dto.EmailVerificationRequest;
 import com.soomgil.auth.api.dto.LoginRequest;
@@ -29,9 +31,7 @@ import com.soomgil.auth.application.command.SendEmailVerificationCommand;
 import com.soomgil.auth.application.command.VerifyEmailCommand;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
 import com.soomgil.auth.application.handler.OnboardCommandHandler;
-import com.soomgil.auth.application.handler.ListPoliciesQueryHandler;
 import com.soomgil.auth.application.handler.LoginCommandHandler;
-import com.soomgil.auth.application.handler.LogoutCommandHandler;
 import com.soomgil.auth.application.handler.OAuthLoginCommandHandler;
 import com.soomgil.auth.application.handler.RefreshCommandHandler;
 import com.soomgil.auth.application.handler.RegisterCommandHandler;
@@ -81,14 +81,14 @@ public class AuthController extends ApiControllerSupport {
 	private final RegisterCommandHandler registerCommandHandler;
 	private final LoginCommandHandler loginCommandHandler;
 	private final RefreshCommandHandler refreshCommandHandler;
-	private final LogoutCommandHandler logoutCommandHandler;
+	private final AuthSessionService authSessionService;
 	private final SendEmailVerificationCommandHandler sendEmailVerificationCommandHandler;
 	private final VerifyEmailCommandHandler verifyEmailCommandHandler;
 	private final RequestPasswordResetCommandHandler requestPasswordResetCommandHandler;
 	private final ResetPasswordCommandHandler resetPasswordCommandHandler;
 	private final OAuthLoginCommandHandler oauthLoginCommandHandler;
 	private final OnboardCommandHandler onboardCommandHandler;
-	private final ListPoliciesQueryHandler listPoliciesQueryHandler;
+	private final AuthPolicyService authPolicyService;
 	private final GetCurrentUserQueryHandler getCurrentUserQueryHandler;
 	private final OAuthClient oauthClient;
 	private final JwtProperties jwtProperties;
@@ -97,14 +97,14 @@ public class AuthController extends ApiControllerSupport {
 		RegisterCommandHandler registerCommandHandler,
 		LoginCommandHandler loginCommandHandler,
 		RefreshCommandHandler refreshCommandHandler,
-		LogoutCommandHandler logoutCommandHandler,
+		AuthSessionService authSessionService,
 		SendEmailVerificationCommandHandler sendEmailVerificationCommandHandler,
 		VerifyEmailCommandHandler verifyEmailCommandHandler,
 		RequestPasswordResetCommandHandler requestPasswordResetCommandHandler,
 		ResetPasswordCommandHandler resetPasswordCommandHandler,
 		OAuthLoginCommandHandler oauthLoginCommandHandler,
 		OnboardCommandHandler onboardCommandHandler,
-		ListPoliciesQueryHandler listPoliciesQueryHandler,
+		AuthPolicyService authPolicyService,
 		GetCurrentUserQueryHandler getCurrentUserQueryHandler,
 		OAuthClient oauthClient,
 		JwtProperties jwtProperties
@@ -112,14 +112,14 @@ public class AuthController extends ApiControllerSupport {
 		this.registerCommandHandler = registerCommandHandler;
 		this.loginCommandHandler = loginCommandHandler;
 		this.refreshCommandHandler = refreshCommandHandler;
-		this.logoutCommandHandler = logoutCommandHandler;
+		this.authSessionService = authSessionService;
 		this.sendEmailVerificationCommandHandler = sendEmailVerificationCommandHandler;
 		this.verifyEmailCommandHandler = verifyEmailCommandHandler;
 		this.requestPasswordResetCommandHandler = requestPasswordResetCommandHandler;
 		this.resetPasswordCommandHandler = resetPasswordCommandHandler;
 		this.oauthLoginCommandHandler = oauthLoginCommandHandler;
 		this.onboardCommandHandler = onboardCommandHandler;
-		this.listPoliciesQueryHandler = listPoliciesQueryHandler;
+		this.authPolicyService = authPolicyService;
 		this.getCurrentUserQueryHandler = getCurrentUserQueryHandler;
 		this.oauthClient = oauthClient;
 		this.jwtProperties = jwtProperties;
@@ -159,7 +159,7 @@ public class AuthController extends ApiControllerSupport {
 	) {
 		boolean allDevices = request.allDevices() != null && request.allDevices();
 		LogoutCommand command = new LogoutCommand(currentUser.userId(), request.refreshToken(), allDevices);
-		logoutCommandHandler.handle(command);
+		authSessionService.logout(command);
 	}
 
 	@PostMapping("/email-verification-requests")
@@ -237,7 +237,7 @@ public class AuthController extends ApiControllerSupport {
 			languageCode,
 			requiredOnly != null && requiredOnly
 		);
-		return listPoliciesQueryHandler.handle(query);
+		return authPolicyService.listPolicies(query);
 	}
 
 	private AuthTokenResponse toAuthTokenResponse(AuthTokenResult result) {

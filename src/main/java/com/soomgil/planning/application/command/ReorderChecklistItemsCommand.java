@@ -1,8 +1,6 @@
 package com.soomgil.planning.application.command;
 
-import com.soomgil.common.cqrs.Command;
 import com.soomgil.planning.api.dto.ChecklistItemOrder;
-import com.soomgil.planning.api.dto.PlanningMutationResponse;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,5 +21,5 @@ public record ReorderChecklistItemsCommand(
 	UUID checklistId,
 	UUID actorUserId,
 	List<ChecklistItemOrder> itemOrders
-) implements Command<PlanningMutationResponse> {
+) {
 }

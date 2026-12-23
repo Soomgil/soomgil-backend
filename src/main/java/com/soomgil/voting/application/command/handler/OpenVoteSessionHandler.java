@@ -1,6 +1,5 @@
 package com.soomgil.voting.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.id.Ids;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -54,7 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 검증하며, 시작 이후에는 변경할 수 없다.
  */
 @Component
-public class OpenVoteSessionHandler implements CommandHandler<OpenVoteSessionCommand, TripVoteSessionDetail> {
+public class OpenVoteSessionHandler {
 
 	private final VoteSessionRepository repository;
 	private final TripAccessGuard tripAccessGuard;
@@ -94,7 +93,6 @@ public class OpenVoteSessionHandler implements CommandHandler<OpenVoteSessionCom
 		this.realtimePublisher = Objects.requireNonNull(realtimePublisher, "realtimePublisher must not be null");
 	}
 
-	@Override
 	@Transactional
 	public TripVoteSessionDetail handle(OpenVoteSessionCommand command) {
 		tripAccessGuard.requireOwner(command.tripId(), command.actorUserId());

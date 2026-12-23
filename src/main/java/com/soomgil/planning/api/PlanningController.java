@@ -1,5 +1,7 @@
 package com.soomgil.planning.api;
 
+import com.soomgil.planning.application.service.PlanningChecklistService;
+import com.soomgil.planning.application.service.PlanningNoteService;
 import com.soomgil.common.api.ApiControllerSupport;
 import com.soomgil.global.security.CurrentUser;
 import com.soomgil.planning.api.dto.Checklist;
@@ -22,17 +24,6 @@ import com.soomgil.planning.application.command.UpdateChecklistItemCommand;
 import com.soomgil.planning.application.command.UpdateChecklistMemberStatusCommand;
 import com.soomgil.planning.application.command.UpsertChecklistCommand;
 import com.soomgil.planning.application.command.UpsertNoteCommand;
-import com.soomgil.planning.application.handler.CreateChecklistItemCommandHandler;
-import com.soomgil.planning.application.handler.DeleteChecklistCommandHandler;
-import com.soomgil.planning.application.handler.DeleteChecklistItemCommandHandler;
-import com.soomgil.planning.application.handler.DeleteNoteCommandHandler;
-import com.soomgil.planning.application.handler.GetNoteQueryHandler;
-import com.soomgil.planning.application.handler.ListChecklistsQueryHandler;
-import com.soomgil.planning.application.handler.ReorderChecklistItemsCommandHandler;
-import com.soomgil.planning.application.handler.UpdateChecklistItemCommandHandler;
-import com.soomgil.planning.application.handler.UpdateChecklistMemberStatusCommandHandler;
-import com.soomgil.planning.application.handler.UpsertChecklistCommandHandler;
-import com.soomgil.planning.application.handler.UpsertNoteCommandHandler;
 import com.soomgil.planning.application.query.GetNoteQuery;
 import com.soomgil.planning.application.query.ListChecklistsQuery;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -69,42 +60,15 @@ import org.springframework.web.bind.annotation.RestController;
 @SecurityRequirement(name = "bearerAuth")
 public class PlanningController extends ApiControllerSupport {
 
-	private final UpsertNoteCommandHandler upsertNoteCommandHandler;
-	private final DeleteNoteCommandHandler deleteNoteCommandHandler;
-	private final UpsertChecklistCommandHandler upsertChecklistCommandHandler;
-	private final DeleteChecklistCommandHandler deleteChecklistCommandHandler;
-	private final CreateChecklistItemCommandHandler createChecklistItemCommandHandler;
-	private final UpdateChecklistItemCommandHandler updateChecklistItemCommandHandler;
-	private final DeleteChecklistItemCommandHandler deleteChecklistItemCommandHandler;
-	private final ReorderChecklistItemsCommandHandler reorderChecklistItemsCommandHandler;
-	private final UpdateChecklistMemberStatusCommandHandler updateChecklistMemberStatusCommandHandler;
-	private final GetNoteQueryHandler getNoteQueryHandler;
-	private final ListChecklistsQueryHandler listChecklistsQueryHandler;
+	private final PlanningNoteService planningNoteService;
+	private final PlanningChecklistService planningChecklistService;
 
 	public PlanningController(
-		UpsertNoteCommandHandler upsertNoteCommandHandler,
-		DeleteNoteCommandHandler deleteNoteCommandHandler,
-		UpsertChecklistCommandHandler upsertChecklistCommandHandler,
-		DeleteChecklistCommandHandler deleteChecklistCommandHandler,
-		CreateChecklistItemCommandHandler createChecklistItemCommandHandler,
-		UpdateChecklistItemCommandHandler updateChecklistItemCommandHandler,
-		DeleteChecklistItemCommandHandler deleteChecklistItemCommandHandler,
-		ReorderChecklistItemsCommandHandler reorderChecklistItemsCommandHandler,
-		UpdateChecklistMemberStatusCommandHandler updateChecklistMemberStatusCommandHandler,
-		GetNoteQueryHandler getNoteQueryHandler,
-		ListChecklistsQueryHandler listChecklistsQueryHandler
+		PlanningNoteService planningNoteService,
+		PlanningChecklistService planningChecklistService
 	) {
-		this.upsertNoteCommandHandler = upsertNoteCommandHandler;
-		this.deleteNoteCommandHandler = deleteNoteCommandHandler;
-		this.upsertChecklistCommandHandler = upsertChecklistCommandHandler;
-		this.deleteChecklistCommandHandler = deleteChecklistCommandHandler;
-		this.createChecklistItemCommandHandler = createChecklistItemCommandHandler;
-		this.updateChecklistItemCommandHandler = updateChecklistItemCommandHandler;
-		this.deleteChecklistItemCommandHandler = deleteChecklistItemCommandHandler;
-		this.reorderChecklistItemsCommandHandler = reorderChecklistItemsCommandHandler;
-		this.updateChecklistMemberStatusCommandHandler = updateChecklistMemberStatusCommandHandler;
-		this.getNoteQueryHandler = getNoteQueryHandler;
-		this.listChecklistsQueryHandler = listChecklistsQueryHandler;
+		this.planningNoteService = planningNoteService;
+		this.planningChecklistService = planningChecklistService;
 	}
 
 	@GetMapping("/notes")
@@ -114,7 +78,7 @@ public class PlanningController extends ApiControllerSupport {
 		@RequestParam PlanningScopeType scopeType,
 		@RequestParam(required = false) UUID itineraryDayId
 	) {
-		return getNoteQueryHandler.findOptional(new GetNoteQuery(
+		return planningNoteService.findNote(new GetNoteQuery(
 			tripId, scopeType, itineraryDayId, currentUser.userId()
 		)).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
 	}
@@ -125,7 +89,7 @@ public class PlanningController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody UpsertNoteRequest request
 	) {
-		return upsertNoteCommandHandler.handle(new UpsertNoteCommand(
+		return planningNoteService.upsertNote(new UpsertNoteCommand(
 			tripId,
 			currentUser.userId(),
 			request.scopeType(),
@@ -143,7 +107,7 @@ public class PlanningController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody DeleteNoteRequest request
 	) {
-		deleteNoteCommandHandler.handle(new DeleteNoteCommand(
+		planningNoteService.deleteNote(new DeleteNoteCommand(
 			tripId, noteId, currentUser.userId(), request.baseVersion()
 		));
 	}
@@ -155,7 +119,7 @@ public class PlanningController extends ApiControllerSupport {
 		@RequestParam(required = false) PlanningScopeType scopeType,
 		@RequestParam(required = false) UUID itineraryDayId
 	) {
-		return listChecklistsQueryHandler.handle(new ListChecklistsQuery(
+		return planningChecklistService.listChecklists(new ListChecklistsQuery(
 			tripId, scopeType, itineraryDayId, currentUser.userId()
 		));
 	}
@@ -166,7 +130,7 @@ public class PlanningController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody UpsertChecklistRequest request
 	) {
-		return upsertChecklistCommandHandler.handle(new UpsertChecklistCommand(
+		return planningChecklistService.upsertChecklist(new UpsertChecklistCommand(
 			tripId,
 			currentUser.userId(),
 			request.scopeType(),
@@ -181,7 +145,7 @@ public class PlanningController extends ApiControllerSupport {
 		@PathVariable UUID checklistId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		return deleteChecklistCommandHandler.handle(new DeleteChecklistCommand(
+		return planningChecklistService.deleteChecklist(new DeleteChecklistCommand(
 			tripId, checklistId, currentUser.userId()
 		));
 	}
@@ -194,7 +158,7 @@ public class PlanningController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody CreateChecklistItemRequest request
 	) {
-		return createChecklistItemCommandHandler.handle(new CreateChecklistItemCommand(
+		return planningChecklistService.createItem(new CreateChecklistItemCommand(
 			tripId, checklistId, currentUser.userId(),
 			request.content(), request.sortOrder()
 		));
@@ -208,7 +172,7 @@ public class PlanningController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody UpdateChecklistItemRequest request
 	) {
-		return updateChecklistItemCommandHandler.handle(new UpdateChecklistItemCommand(
+		return planningChecklistService.updateItem(new UpdateChecklistItemCommand(
 			tripId, checklistId, itemId, currentUser.userId(),
 			request.content(), request.sortOrder()
 		));
@@ -222,7 +186,7 @@ public class PlanningController extends ApiControllerSupport {
 		@PathVariable UUID itemId,
 		@AuthenticationPrincipal CurrentUser currentUser
 	) {
-		deleteChecklistItemCommandHandler.handle(new DeleteChecklistItemCommand(
+		planningChecklistService.deleteItem(new DeleteChecklistItemCommand(
 			tripId, checklistId, itemId, currentUser.userId()
 		));
 	}
@@ -234,7 +198,7 @@ public class PlanningController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody ReorderChecklistItemsRequest request
 	) {
-		return reorderChecklistItemsCommandHandler.handle(new ReorderChecklistItemsCommand(
+		return planningChecklistService.reorderItems(new ReorderChecklistItemsCommand(
 			tripId, checklistId, currentUser.userId(),
 			request.itemOrders()
 		));
@@ -248,7 +212,7 @@ public class PlanningController extends ApiControllerSupport {
 		@AuthenticationPrincipal CurrentUser currentUser,
 		@Valid @RequestBody UpdateChecklistMemberStatusRequest request
 	) {
-		return updateChecklistMemberStatusCommandHandler.handle(new UpdateChecklistMemberStatusCommand(
+		return planningChecklistService.updateMemberStatus(new UpdateChecklistMemberStatusCommand(
 			tripId, checklistId, itemId, currentUser.userId(),
 			request.isCompleted()
 		));

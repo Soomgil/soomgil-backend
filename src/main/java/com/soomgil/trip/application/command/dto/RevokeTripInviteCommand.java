@@ -1,7 +1,5 @@
 package com.soomgil.trip.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.common.cqrs.NoResult;
 import java.util.UUID;
 
 /**
@@ -13,5 +11,5 @@ public record RevokeTripInviteCommand(
 	UUID tripId,
 	UUID inviteId,
 	UUID actorUserId
-) implements Command<NoResult> {
+) {
 }

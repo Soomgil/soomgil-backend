@@ -1,7 +1,5 @@
 package com.soomgil.auth.application.command;
 
-import com.soomgil.common.cqrs.Command;
-
 /**
  * 이메일/비밀번호 로그인 요청.
  *
@@ -11,5 +9,5 @@ import com.soomgil.common.cqrs.Command;
 public record LoginCommand(
 	String email,
 	String password
-) implements Command<AuthTokenResult> {
+) {
 }

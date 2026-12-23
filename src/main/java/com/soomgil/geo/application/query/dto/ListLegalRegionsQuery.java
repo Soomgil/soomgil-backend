@@ -1,6 +1,5 @@
 package com.soomgil.geo.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import com.soomgil.geo.domain.model.LegalRegionLevel;
 import java.util.List;
 
@@ -15,7 +14,7 @@ public record ListLegalRegionsQuery(
 	int page,
 	int size,
 	List<String> sort
-) implements Query<PagedLegalRegionView> {
+) {
 
 	public ListLegalRegionsQuery {
 		query = normalizeText(query);

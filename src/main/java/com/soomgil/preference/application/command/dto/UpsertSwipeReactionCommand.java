@@ -1,9 +1,7 @@
 package com.soomgil.preference.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import com.soomgil.place.api.dto.PlaceProvider;
 import com.soomgil.preference.api.dto.SwipeReaction;
-import com.soomgil.preference.api.dto.SwipeReactionResponse;
 import com.soomgil.preference.domain.policy.PreferenceSource;
 import java.time.OffsetDateTime;
 
@@ -24,7 +22,7 @@ public record UpsertSwipeReactionCommand(
 	OffsetDateTime sourceModifiedAt,
 	PreferenceSource source,
 	String sourceResourceId
-) implements Command<SwipeReactionResponse> {
+) {
 
 	public UpsertSwipeReactionCommand(
 		PlaceProvider provider,

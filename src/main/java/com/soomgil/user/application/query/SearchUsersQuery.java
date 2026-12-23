@@ -1,8 +1,5 @@
 package com.soomgil.user.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.user.api.dto.PagedUserSummary;
-
 /**
  * 사용자 검색 요청.
  *
@@ -17,5 +14,5 @@ public record SearchUsersQuery(
 	String query,
 	int page,
 	int size
-) implements Query<PagedUserSummary> {
+) {
 }

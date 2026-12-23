@@ -6,7 +6,6 @@ import com.soomgil.auth.application.service.TokenGenerator;
 import com.soomgil.auth.domain.model.EmailAddress;
 import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
 import com.soomgil.auth.infrastructure.persistence.PasswordResetTokenMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import java.time.Instant;
 import org.springframework.stereotype.Component;
@@ -21,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class RequestPasswordResetCommandHandler implements CommandHandler<RequestPasswordResetCommand, NoResult> {
+public class RequestPasswordResetCommandHandler {
 
 	private static final long RESET_TOKEN_TTL_SECONDS = 3_600; // 1시간
 
@@ -42,7 +41,6 @@ public class RequestPasswordResetCommandHandler implements CommandHandler<Reques
 		this.mailService = mailService;
 	}
 
-	@Override
 	public NoResult handle(RequestPasswordResetCommand command) {
 		String normalizedEmail = EmailAddress.normalize(command.email());
 

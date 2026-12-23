@@ -1,8 +1,6 @@
 package com.soomgil.trip.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import com.soomgil.trip.domain.model.InviteStatus;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -14,5 +12,5 @@ public record ListTripInvitesQuery(
 	UUID tripId,
 	UUID actorUserId,
 	InviteStatus status
-) implements Query<List<TripInviteView>> {
+) {
 }

@@ -1,8 +1,5 @@
 package com.soomgil.preference.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.preference.api.dto.SwipeFeedResponse;
-
 /**
  * 전역 스와이프 feed를 조회하는 query.
  *
@@ -18,5 +15,5 @@ public record SwipeFeedQuery(
 	int limit,
 	boolean excludeRecent,
 	String seed
-) implements Query<SwipeFeedResponse> {
+) {
 }

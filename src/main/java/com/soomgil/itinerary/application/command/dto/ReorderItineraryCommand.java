@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,7 +13,7 @@ public record ReorderItineraryCommand(
 	UUID actorUserId,
 	long baseVersion,
 	List<ItineraryDayOrderCommand> days
-) implements Command<ItineraryMutationResult> {
+) {
 
 	public ReorderItineraryCommand {
 		days = days == null ? List.of() : List.copyOf(days);

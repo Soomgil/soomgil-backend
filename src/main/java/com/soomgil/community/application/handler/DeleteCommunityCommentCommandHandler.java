@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.community.application.command.DeleteCommunityCommentCommand;
 import com.soomgil.community.domain.model.CommunityCommentRecord;
@@ -20,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class DeleteCommunityCommentCommandHandler
-	implements CommandHandler<DeleteCommunityCommentCommand, NoResult> {
+public class DeleteCommunityCommentCommandHandler {
 
 	private final CommunityCommentMapper commentMapper;
 
@@ -29,7 +27,6 @@ public class DeleteCommunityCommentCommandHandler
 		this.commentMapper = commentMapper;
 	}
 
-	@Override
 	@InvalidatesMyPageCache({"stories"})
 	public NoResult handle(DeleteCommunityCommentCommand command) {
 		CommunityCommentRecord comment = commentMapper.findById(command.commentId())

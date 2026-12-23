@@ -12,7 +12,6 @@ import com.soomgil.auth.infrastructure.persistence.UserMapper;
 import com.soomgil.auth.infrastructure.persistence.UserProfileMapper;
 import com.soomgil.auth.infrastructure.persistence.UserPolicyAcceptanceMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
@@ -24,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class OnboardCommandHandler implements CommandHandler<OnboardCommand, AuthTokenResult> {
+public class OnboardCommandHandler {
 
 	private final UserMapper userMapper;
 	private final EmailAddressMapper emailAddressMapper;
@@ -49,7 +48,6 @@ public class OnboardCommandHandler implements CommandHandler<OnboardCommand, Aut
 		this.authTokenService = authTokenService;
 	}
 
-	@Override
 	public AuthTokenResult handle(OnboardCommand command) {
 		AuthUser user = userMapper.findById(command.userId())
 			.orElseThrow(() -> new AuthException(ErrorCode.USER_NOT_FOUND));

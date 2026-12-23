@@ -1,6 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.UUID;
 
 /**
@@ -17,5 +16,5 @@ public record DeleteCommunityThreadReplyCommand(
 	UUID threadId,
 	UUID replyId,
 	UUID actorUserId
-) implements Command<Void> {
+) {
 }

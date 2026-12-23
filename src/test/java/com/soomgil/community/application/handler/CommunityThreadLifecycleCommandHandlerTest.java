@@ -1,5 +1,7 @@
 package com.soomgil.community.application.handler;
 
+import com.soomgil.community.infrastructure.persistence.mapper.ThreadLikeMapper;
+import com.soomgil.community.application.service.CommunityThreadService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,8 +41,8 @@ class CommunityThreadLifecycleCommandHandlerTest {
 	private final UpdateCommunityThreadCommandHandler updateHandler = new UpdateCommunityThreadCommandHandler(
 		threadMapper, threadMediaMapper, mediaFileQueryService, assembler
 	);
-	private final DeleteCommunityThreadCommandHandler deleteHandler =
-		new DeleteCommunityThreadCommandHandler(threadMapper);
+	private final CommunityThreadService threadService =
+		new CommunityThreadService(threadMapper, assembler, mock(ThreadLikeMapper.class));
 
 	@Test
 	@DisplayName("작성자는 본문을 수정할 수 있다")
@@ -164,7 +166,7 @@ class CommunityThreadLifecycleCommandHandlerTest {
 		UUID authorId = UUID.randomUUID();
 		when(threadMapper.findById(threadId)).thenReturn(Optional.of(visibleThread(threadId, authorId)));
 
-		deleteHandler.handle(new DeleteCommunityThreadCommand(threadId, authorId));
+		threadService.deleteThread(new DeleteCommunityThreadCommand(threadId, authorId));
 
 		verify(threadMapper).softDelete(eq(threadId), eq(authorId), any(Instant.class));
 	}
@@ -176,7 +178,7 @@ class CommunityThreadLifecycleCommandHandlerTest {
 		UUID authorId = UUID.randomUUID();
 		when(threadMapper.findById(threadId)).thenReturn(Optional.of(visibleThread(threadId, authorId)));
 
-		assertThatThrownBy(() -> deleteHandler.handle(
+		assertThatThrownBy(() -> threadService.deleteThread(
 			new DeleteCommunityThreadCommand(threadId, UUID.randomUUID())
 		))
 			.isInstanceOf(CommunityException.class)

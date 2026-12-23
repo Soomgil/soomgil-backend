@@ -1,6 +1,5 @@
 package com.soomgil.planning.application.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.planning.api.dto.Note;
 import com.soomgil.planning.application.query.GetNoteQuery;
@@ -23,7 +22,7 @@ import java.util.Optional;
  */
 @Component
 @Transactional(readOnly = true)
-public class GetNoteQueryHandler implements QueryHandler<GetNoteQuery, Note> {
+public class GetNoteQueryHandler {
 
 	private final NoteMapper noteMapper;
 	private final PlanningAssembler assembler;
@@ -39,7 +38,6 @@ public class GetNoteQueryHandler implements QueryHandler<GetNoteQuery, Note> {
 		this.accessChecker = accessChecker;
 	}
 
-	@Override
 	public Note handle(GetNoteQuery query) {
 		return findOptional(query)
 			.orElseThrow(() -> new PlanningException(ErrorCode.PLANNING_NOTE_NOT_FOUND));

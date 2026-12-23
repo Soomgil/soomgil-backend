@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import com.soomgil.preference.domain.policy.TagStatisticSource;
 import java.math.BigDecimal;
 
@@ -17,7 +16,7 @@ public record RecalculateTagStatisticsCommand(
 	TagStatisticSource source,
 	String generatorVersion,
 	boolean offlineEvaluationApproved
-) implements Command<RecalculateTagStatisticsResult> {
+) {
 
 	public RecalculateTagStatisticsCommand(BigDecimal priorReactionCount) {
 		this(priorReactionCount, TagStatisticSource.REAL_USER, null, false);

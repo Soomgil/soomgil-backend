@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.preference.application.command.dto.ApplyTripVotePreferenceCommand;
 import com.soomgil.preference.application.command.dto.ApplyTripVotePreferenceResult;
 
@@ -9,6 +8,7 @@ import com.soomgil.preference.application.command.dto.ApplyTripVotePreferenceRes
  *
  * <p>투표 모듈은 이 interface만 의존하고 preference의 mapper, row, DB에는 접근하지 않는다.
  */
-public interface ApplyTripVotePreferenceCommandHandler
-	extends CommandHandler<ApplyTripVotePreferenceCommand, ApplyTripVotePreferenceResult> {
+public interface ApplyTripVotePreferenceCommandHandler {
+
+	ApplyTripVotePreferenceResult handle(ApplyTripVotePreferenceCommand command);
 }

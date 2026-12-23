@@ -1,8 +1,5 @@
 package com.soomgil.place.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
-import java.util.List;
-
 /**
  * 지도 viewport 안의 장소 후보를 조회하는 query.
  *
@@ -14,5 +11,5 @@ public record PlaceViewportCandidateQuery(
 	String bbox,
 	String category,
 	int limit
-) implements Query<List<PlaceViewportCandidate>> {
+) {
 }

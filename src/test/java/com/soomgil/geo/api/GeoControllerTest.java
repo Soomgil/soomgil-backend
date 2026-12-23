@@ -14,7 +14,7 @@ import com.soomgil.geo.application.port.LegalRegionPage;
 import com.soomgil.geo.application.port.LegalRegionQueryRepository;
 import com.soomgil.geo.application.port.LegalRegionReadModel;
 import com.soomgil.geo.application.query.handler.GeoCoordinateHandler;
-import com.soomgil.geo.application.query.handler.ListLegalRegionsHandler;
+import com.soomgil.geo.application.service.LegalRegionQueryService;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ class GeoControllerTest {
 			null,
 			true
 		)), 1);
-		GeoController controller = new GeoController(new ListLegalRegionsHandler(repository), new GeoCoordinateHandler());
+		GeoController controller = new GeoController(new LegalRegionQueryService(repository), new GeoCoordinateHandler());
 
 		PagedLegalRegion result = controller.listLegalRegions(
 			"서울",
@@ -105,7 +105,7 @@ class GeoControllerTest {
 
 	private GeoController controller() {
 		return new GeoController(
-			new ListLegalRegionsHandler(new StubLegalRegionQueryRepository()),
+			new LegalRegionQueryService(new StubLegalRegionQueryRepository()),
 			new GeoCoordinateHandler()
 		);
 	}

@@ -1,7 +1,5 @@
 package com.soomgil.community.application.query;
 
-import com.soomgil.common.cqrs.Query;
-import com.soomgil.community.api.dto.PagedCommunityPostSummary;
 import com.soomgil.community.api.dto.PostVisibility;
 import java.util.UUID;
 
@@ -22,5 +20,5 @@ public record ListCommunityPostsQuery(
 	int page,
 	int size,
 	UUID viewerUserId
-) implements Query<PagedCommunityPostSummary> {
+) {
 }

@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,7 +25,7 @@ public record AddPlacesToUnscheduledCommand(
 	UUID actorUserId,
 	List<UnscheduledPlaceToAdd> places,
 	String sourceReference
-) implements Command<AddPlacesToUnscheduledResult> {
+) {
 
 	public AddPlacesToUnscheduledCommand {
 		places = places == null ? List.of() : List.copyOf(places);

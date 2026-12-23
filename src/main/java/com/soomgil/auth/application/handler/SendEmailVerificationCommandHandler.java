@@ -4,7 +4,6 @@ import com.soomgil.auth.application.command.SendEmailVerificationCommand;
 import com.soomgil.auth.application.service.EmailVerificationService;
 import com.soomgil.auth.domain.model.EmailAddress;
 import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.cqrs.NoResult;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class SendEmailVerificationCommandHandler implements CommandHandler<SendEmailVerificationCommand, NoResult> {
+public class SendEmailVerificationCommandHandler {
 
 	private final EmailAddressMapper emailAddressMapper;
 	private final EmailVerificationService emailVerificationService;
@@ -31,7 +30,6 @@ public class SendEmailVerificationCommandHandler implements CommandHandler<SendE
 		this.emailVerificationService = emailVerificationService;
 	}
 
-	@Override
 	public NoResult handle(SendEmailVerificationCommand command) {
 		String normalizedEmail = EmailAddress.normalize(command.email());
 

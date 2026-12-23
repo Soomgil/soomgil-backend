@@ -1,6 +1,5 @@
 package com.soomgil.planning.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.planning.api.dto.Checklist;
 import com.soomgil.planning.api.dto.PlanningMutationResponse;
 import com.soomgil.planning.application.command.UpsertChecklistCommand;
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class UpsertChecklistCommandHandler implements CommandHandler<UpsertChecklistCommand, PlanningMutationResponse> {
+public class UpsertChecklistCommandHandler {
 
 	private final ChecklistMapper checklistMapper;
 	private final PlanningAssembler assembler;
@@ -47,7 +46,6 @@ public class UpsertChecklistCommandHandler implements CommandHandler<UpsertCheck
 		this.broadcaster = broadcaster;
 	}
 
-	@Override
 	public PlanningMutationResponse handle(UpsertChecklistCommand command) {
 		accessChecker.requireMember(command.tripId(), command.actorUserId());
 		PlanningPolicy.validateScopeDay(command.scopeType(), command.itineraryDayId());

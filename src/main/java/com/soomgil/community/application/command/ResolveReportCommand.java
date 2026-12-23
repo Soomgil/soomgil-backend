@@ -1,7 +1,5 @@
 package com.soomgil.community.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.community.api.dto.ContentReport;
 import com.soomgil.community.api.dto.ModerationActionType;
 import com.soomgil.community.api.dto.ReportStatus;
 import java.util.UUID;
@@ -27,5 +25,5 @@ public record ResolveReportCommand(
 	String resolutionNote,
 	ModerationActionType actionType,
 	String actionReason
-) implements Command<ContentReport> {
+) {
 }

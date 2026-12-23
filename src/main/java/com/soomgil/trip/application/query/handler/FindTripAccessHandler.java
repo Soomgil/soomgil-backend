@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.trip.application.port.TripAccessSnapshot;
 import com.soomgil.trip.application.port.TripQueryRepository;
 import com.soomgil.trip.application.query.dto.FindTripAccessQuery;
@@ -17,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 예외 대신 접근 불가 view를 반환해 호출 모듈이 자신의 실패 정책으로 변환할 수 있게 한다.
  */
 @Component
-public class FindTripAccessHandler implements QueryHandler<FindTripAccessQuery, TripAccessView> {
+public class FindTripAccessHandler {
 
 	private final TripQueryRepository repository;
 
@@ -25,7 +24,6 @@ public class FindTripAccessHandler implements QueryHandler<FindTripAccessQuery, 
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public TripAccessView handle(FindTripAccessQuery query) {
 		Objects.requireNonNull(query.tripId(), "tripId must not be null");

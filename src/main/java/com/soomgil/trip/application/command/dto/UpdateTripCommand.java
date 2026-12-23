@@ -1,7 +1,5 @@
 package com.soomgil.trip.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.trip.domain.model.TripStatus;
 import java.util.List;
 import java.util.UUID;
@@ -18,7 +16,7 @@ public record UpdateTripCommand(
 	String displayDestination,
 	List<String> legalRegionCodes,
 	TripStatus status
-) implements Command<NoResult> {
+) {
 
 	public UpdateTripCommand {
 		legalRegionCodes = legalRegionCodes == null ? null : List.copyOf(legalRegionCodes);

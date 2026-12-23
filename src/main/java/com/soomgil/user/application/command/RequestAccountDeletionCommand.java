@@ -1,8 +1,5 @@
 package com.soomgil.user.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.common.cqrs.NoResult;
-
 /**
  * 즉시 계정 탈퇴 명령.
  *
@@ -14,5 +11,5 @@ import com.soomgil.common.cqrs.NoResult;
  */
 public record RequestAccountDeletionCommand(
 	java.util.UUID userId
-) implements Command<NoResult> {
+) {
 }

@@ -1,5 +1,6 @@
 package com.soomgil.preference.api;
 
+import com.soomgil.preference.application.command.handler.PreferenceSavedPlaceService;
 import com.soomgil.place.api.dto.PlaceProvider;
 import com.soomgil.preference.api.dto.MyPreferenceSummary;
 import com.soomgil.preference.api.dto.PagedSavedPlace;
@@ -12,9 +13,7 @@ import com.soomgil.preference.application.command.dto.SavePlaceCommand;
 import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand;
 import com.soomgil.preference.application.command.dto.UnsavePlaceCommand;
 import com.soomgil.preference.application.command.dto.UpsertSwipeReactionCommand;
-import com.soomgil.preference.application.command.handler.SavePlaceCommandHandler;
 import com.soomgil.preference.application.command.handler.RemoveSwipeReactionCommandHandler;
-import com.soomgil.preference.application.command.handler.UnsavePlaceCommandHandler;
 import com.soomgil.preference.application.command.handler.UpsertSwipeReactionCommandHandler;
 import com.soomgil.preference.application.query.dto.ListSavedPlacesQuery;
 import com.soomgil.preference.application.query.dto.ListMyPreferencesQuery;
@@ -45,8 +44,7 @@ public class SwipeController {
 	private final SwipeFeedQueryHandler swipeFeedQueryHandler;
 	private final UpsertSwipeReactionCommandHandler upsertSwipeReactionCommandHandler;
 	private final RemoveSwipeReactionCommandHandler removeSwipeReactionCommandHandler;
-	private final SavePlaceCommandHandler savePlaceCommandHandler;
-	private final UnsavePlaceCommandHandler unsavePlaceCommandHandler;
+	private final PreferenceSavedPlaceService savedPlaceService;
 	private final ListSavedPlacesQueryHandler listSavedPlacesQueryHandler;
 	private final ListMyPreferencesQueryHandler listMyPreferencesQueryHandler;
 	private final SwipeTagPreparationService swipeTagPreparationService;
@@ -55,8 +53,7 @@ public class SwipeController {
 		SwipeFeedQueryHandler swipeFeedQueryHandler,
 		UpsertSwipeReactionCommandHandler upsertSwipeReactionCommandHandler,
 		RemoveSwipeReactionCommandHandler removeSwipeReactionCommandHandler,
-		SavePlaceCommandHandler savePlaceCommandHandler,
-		UnsavePlaceCommandHandler unsavePlaceCommandHandler,
+		PreferenceSavedPlaceService savedPlaceService,
 		ListSavedPlacesQueryHandler listSavedPlacesQueryHandler,
 		ListMyPreferencesQueryHandler listMyPreferencesQueryHandler,
 		SwipeTagPreparationService swipeTagPreparationService
@@ -64,8 +61,7 @@ public class SwipeController {
 		this.swipeFeedQueryHandler = swipeFeedQueryHandler;
 		this.upsertSwipeReactionCommandHandler = upsertSwipeReactionCommandHandler;
 		this.removeSwipeReactionCommandHandler = removeSwipeReactionCommandHandler;
-		this.savePlaceCommandHandler = savePlaceCommandHandler;
-		this.unsavePlaceCommandHandler = unsavePlaceCommandHandler;
+		this.savedPlaceService = savedPlaceService;
 		this.listSavedPlacesQueryHandler = listSavedPlacesQueryHandler;
 		this.listMyPreferencesQueryHandler = listMyPreferencesQueryHandler;
 		this.swipeTagPreparationService = swipeTagPreparationService;
@@ -140,7 +136,7 @@ public class SwipeController {
 		@PathVariable PlaceProvider provider,
 		@PathVariable String externalPlaceId
 	) {
-		return savePlaceCommandHandler.handle(new SavePlaceCommand(provider, externalPlaceId));
+		return savedPlaceService.save(new SavePlaceCommand(provider, externalPlaceId));
 	}
 
 	@DeleteMapping("/places/{provider}/{externalPlaceId}/save")
@@ -149,6 +145,6 @@ public class SwipeController {
 		@PathVariable PlaceProvider provider,
 		@PathVariable String externalPlaceId
 	) {
-		unsavePlaceCommandHandler.handle(new UnsavePlaceCommand(provider, externalPlaceId));
+		savedPlaceService.unsave(new UnsavePlaceCommand(provider, externalPlaceId));
 	}
 }

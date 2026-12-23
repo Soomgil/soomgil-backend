@@ -14,7 +14,6 @@ import com.soomgil.auth.infrastructure.persistence.UserMapper;
 import com.soomgil.auth.infrastructure.persistence.UserProfileMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSettingsMapper;
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
@@ -32,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class OAuthLoginCommandHandler implements CommandHandler<OAuthLoginCommand, AuthTokenResult> {
+public class OAuthLoginCommandHandler {
 
 	private static final short KAKAO_PROVIDER_ID = 2;
 	private static final short GOOGLE_PROVIDER_ID = 3;
@@ -66,7 +65,6 @@ public class OAuthLoginCommandHandler implements CommandHandler<OAuthLoginComman
 		this.authTokenService = authTokenService;
 	}
 
-	@Override
 	public AuthTokenResult handle(OAuthLoginCommand command) {
 		OAuthClient.ProviderUserInfo providerUser = oauthClient.getUserInfo(
 			command.provider(), command.code(), command.redirectUri()

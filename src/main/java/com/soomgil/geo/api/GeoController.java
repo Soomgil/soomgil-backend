@@ -1,5 +1,6 @@
 package com.soomgil.geo.api;
 
+import com.soomgil.geo.application.service.LegalRegionQueryService;
 import com.soomgil.common.api.ApiControllerSupport;
 import com.soomgil.common.api.dto.PageMeta;
 import com.soomgil.geo.api.dto.LegalRegionLevel;
@@ -11,7 +12,6 @@ import com.soomgil.geo.application.query.dto.LegalRegionView;
 import com.soomgil.geo.application.query.dto.ListLegalRegionsQuery;
 import com.soomgil.geo.application.query.dto.PagedLegalRegionView;
 import com.soomgil.geo.application.query.handler.GeoCoordinateHandler;
-import com.soomgil.geo.application.query.handler.ListLegalRegionsHandler;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Objects;
@@ -28,14 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 public class GeoController extends ApiControllerSupport {
 
-	private final ListLegalRegionsHandler listLegalRegionsHandler;
+	private final LegalRegionQueryService legalRegionQueryService;
 	private final GeoCoordinateHandler geoCoordinateHandler;
 
-	public GeoController(ListLegalRegionsHandler listLegalRegionsHandler, GeoCoordinateHandler geoCoordinateHandler) {
-		this.listLegalRegionsHandler = Objects.requireNonNull(
-			listLegalRegionsHandler,
-			"listLegalRegionsHandler must not be null"
-		);
+	public GeoController(LegalRegionQueryService legalRegionQueryService, GeoCoordinateHandler geoCoordinateHandler) {
+		this.legalRegionQueryService = Objects.requireNonNull(legalRegionQueryService, "legalRegionQueryService must not be null");
 		this.geoCoordinateHandler = Objects.requireNonNull(geoCoordinateHandler, "geoCoordinateHandler must not be null");
 	}
 
@@ -49,7 +46,7 @@ public class GeoController extends ApiControllerSupport {
 		@RequestParam(defaultValue = "20") int size,
 		@RequestParam(required = false) List<String> sort
 	) {
-		PagedLegalRegionView result = listLegalRegionsHandler.handle(new ListLegalRegionsQuery(
+		PagedLegalRegionView result = legalRegionQueryService.listLegalRegions(new ListLegalRegionsQuery(
 			query,
 			toDomainLevel(level),
 			parentCode,

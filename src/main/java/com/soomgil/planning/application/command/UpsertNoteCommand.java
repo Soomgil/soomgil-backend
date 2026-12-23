@@ -1,7 +1,5 @@
 package com.soomgil.planning.application.command;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.planning.api.dto.PlanningMutationResponse;
 import com.soomgil.planning.api.dto.PlanningScopeType;
 import java.util.UUID;
 
@@ -26,5 +24,5 @@ public record UpsertNoteCommand(
 	UUID itineraryDayId,
 	String content,
 	long baseVersion
-) implements Command<PlanningMutationResponse> {
+) {
 }

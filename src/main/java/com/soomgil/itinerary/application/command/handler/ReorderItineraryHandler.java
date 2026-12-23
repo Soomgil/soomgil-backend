@@ -1,6 +1,5 @@
 package com.soomgil.itinerary.application.command.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventRepository;
 import com.soomgil.global.error.BusinessException;
@@ -33,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>요청 snapshot의 모든 day/item은 같은 trip에 속해야 하며, 성공 시 trip itinerary version을 1 증가시킨다.
  */
 @Component
-public class ReorderItineraryHandler implements CommandHandler<ReorderItineraryCommand, ItineraryMutationResult> {
+public class ReorderItineraryHandler {
 
 	private final ItineraryCommandRepository repository;
 	private final CollaborationCommandEventRepository eventRepository;
@@ -52,7 +51,6 @@ public class ReorderItineraryHandler implements CommandHandler<ReorderItineraryC
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 	}
 
-	@Override
 	@Transactional
 	public ItineraryMutationResult handle(ReorderItineraryCommand command) {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());

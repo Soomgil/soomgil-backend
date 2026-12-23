@@ -1,6 +1,5 @@
 package com.soomgil.geo.application.query.dto;
 
-import com.soomgil.common.cqrs.Query;
 import java.util.List;
 
 /**
@@ -11,7 +10,7 @@ import java.util.List;
  *
  * @param codes 10자리 법정동 코드 목록. 비어 있으면 저장소를 조회하지 않는다
  */
-public record FindLegalRegionsByCodesQuery(List<String> codes) implements Query<List<LegalRegionView>> {
+public record FindLegalRegionsByCodesQuery(List<String> codes) {
 	public FindLegalRegionsByCodesQuery {
 		codes = codes == null ? List.of() : List.copyOf(codes);
 	}

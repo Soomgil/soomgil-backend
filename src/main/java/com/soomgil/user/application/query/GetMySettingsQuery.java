@@ -1,6 +1,5 @@
 package com.soomgil.user.application.query;
 
-import com.soomgil.common.cqrs.Query;
 import java.util.UUID;
 
 /**
@@ -13,5 +12,5 @@ import java.util.UUID;
  */
 public record GetMySettingsQuery(
 	UUID userId
-) implements Query<com.soomgil.user.api.dto.UserSettings> {
+) {
 }

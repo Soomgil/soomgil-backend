@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.community.api.dto.PagedCommunityThreadReply;
 import com.soomgil.community.application.query.ListCommunityThreadRepliesQuery;
 import com.soomgil.community.application.service.CommunityThreadAssembler;
@@ -22,8 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional(readOnly = true)
-public class ListCommunityThreadRepliesQueryHandler
-	implements QueryHandler<ListCommunityThreadRepliesQuery, PagedCommunityThreadReply> {
+public class ListCommunityThreadRepliesQueryHandler {
 
 	private static final int DEFAULT_SIZE = 20;
 	private static final int MAX_SIZE = 100;
@@ -43,7 +41,6 @@ public class ListCommunityThreadRepliesQueryHandler
 		this.assembler = assembler;
 	}
 
-	@Override
 	public PagedCommunityThreadReply handle(ListCommunityThreadRepliesQuery query) {
 		threadMapper.findById(query.threadId())
 			.filter(CommunityThreadRecord::isPubliclyReadable)

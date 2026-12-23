@@ -1,7 +1,5 @@
 package com.soomgil.media.application.command.dto;
 
-import com.soomgil.common.cqrs.Command;
-import com.soomgil.media.application.command.dto.UploadUrlView;
 import com.soomgil.media.domain.model.MediaPurpose;
 import java.util.UUID;
 
@@ -12,5 +10,5 @@ public record CreateUploadUrlCommand(
 	String mimeType,
 	long byteSize,
 	MediaPurpose purpose
-) implements Command<UploadUrlView> {
+) {
 }

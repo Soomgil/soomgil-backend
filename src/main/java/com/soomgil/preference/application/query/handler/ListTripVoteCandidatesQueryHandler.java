@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.preference.application.query.dto.ListTripVoteCandidatesQuery;
 import com.soomgil.preference.application.query.dto.TripVoteCandidateView;
 import java.util.List;
@@ -10,6 +9,7 @@ import java.util.List;
  *
  * <p>투표 모듈은 이 interface만 의존하고 preference DB나 mapper를 직접 읽지 않는다.
  */
-public interface ListTripVoteCandidatesQueryHandler
-	extends QueryHandler<ListTripVoteCandidatesQuery, List<TripVoteCandidateView>> {
+public interface ListTripVoteCandidatesQueryHandler {
+
+	List<TripVoteCandidateView> handle(ListTripVoteCandidatesQuery query);
 }

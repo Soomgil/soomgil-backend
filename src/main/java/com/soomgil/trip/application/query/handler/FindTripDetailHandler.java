@@ -1,6 +1,5 @@
 package com.soomgil.trip.application.query.handler;
 
-import com.soomgil.common.cqrs.QueryHandler;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.geo.application.query.dto.FindLegalRegionsByCodesQuery;
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>요청 사용자가 active member인지 먼저 확인하고, 권한이 없으면 상세 정보를 읽지 않는다.
  */
 @Component
-public class FindTripDetailHandler implements QueryHandler<FindTripDetailQuery, TripDetailView> {
+public class FindTripDetailHandler {
 
 	private final TripAccessGuard accessGuard;
 	private final TripQueryRepository repository;
@@ -44,7 +43,6 @@ public class FindTripDetailHandler implements QueryHandler<FindTripDetailQuery, 
 		this.legalRegionsHandler = Objects.requireNonNull(legalRegionsHandler, "legalRegionsHandler must not be null");
 	}
 
-	@Override
 	@Transactional(readOnly = true)
 	public TripDetailView handle(FindTripDetailQuery query) {
 		TripAccessView access = accessGuard.requireActiveMember(query.tripId(), query.userId());

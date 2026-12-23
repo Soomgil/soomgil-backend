@@ -1,6 +1,5 @@
 package com.soomgil.community.application.handler;
 
-import com.soomgil.common.cqrs.CommandHandler;
 import com.soomgil.community.api.dto.CommunityPostShareTokenResponse;
 import com.soomgil.community.application.command.RotatePostShareTokenCommand;
 import com.soomgil.community.application.service.ShareTokenService;
@@ -23,8 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Transactional
-public class RotatePostShareTokenCommandHandler
-	implements CommandHandler<RotatePostShareTokenCommand, CommunityPostShareTokenResponse> {
+public class RotatePostShareTokenCommandHandler {
 
 	private final CommunityPostMapper postMapper;
 	private final ShareTokenService shareTokenService;
@@ -37,7 +35,6 @@ public class RotatePostShareTokenCommandHandler
 		this.shareTokenService = shareTokenService;
 	}
 
-	@Override
 	public CommunityPostShareTokenResponse handle(RotatePostShareTokenCommand command) {
 		CommunityPostRecord post = postMapper.findById(command.postId())
 			.filter(p -> !p.isDeleted())
