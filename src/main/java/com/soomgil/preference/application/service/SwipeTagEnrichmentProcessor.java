@@ -3,7 +3,7 @@ package com.soomgil.preference.application.service;
 import com.soomgil.place.application.port.TourismPlaceFeedItem;
 import com.soomgil.preference.application.command.dto.SavePlaceTagEnrichmentCommand;
 import com.soomgil.preference.application.command.handler.SavePlaceTagEnrichmentCommandHandler;
-import com.soomgil.preference.application.command.handler.PreferenceUpsertSwipeReactionCommandHandler;
+import com.soomgil.preference.application.command.handler.UpsertSwipeReactionHandler;
 import com.soomgil.preference.infrastructure.persistence.mapper.PreferencePlaceTagEnrichmentMapper;
 import org.springframework.stereotype.Service;
 
@@ -15,13 +15,13 @@ public class SwipeTagEnrichmentProcessor {
 	private final PlaceTagExtractor extractor;
 	private final PreferencePlaceTagEnrichmentMapper mapper;
 	private final SavePlaceTagEnrichmentCommandHandler saveHandler;
-	private final PreferenceUpsertSwipeReactionCommandHandler reactionHandler;
+	private final UpsertSwipeReactionHandler reactionHandler;
 
 	public SwipeTagEnrichmentProcessor(
 		PlaceTagExtractor extractor,
 		PreferencePlaceTagEnrichmentMapper mapper,
 		SavePlaceTagEnrichmentCommandHandler saveHandler,
-		PreferenceUpsertSwipeReactionCommandHandler reactionHandler
+		UpsertSwipeReactionHandler reactionHandler
 	) {
 		this.extractor = extractor;
 		this.mapper = mapper;

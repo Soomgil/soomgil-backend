@@ -1,7 +1,6 @@
 package com.soomgil.community.application.handler;
 
 import com.soomgil.global.cache.InvalidatesMyPageCache;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.community.application.command.DeleteCommunityCommentCommand;
 import com.soomgil.community.domain.model.CommunityCommentRecord;
 import com.soomgil.community.domain.model.CommunityException;
@@ -28,12 +27,12 @@ public class DeleteCommunityCommentCommandHandler {
 	}
 
 	@InvalidatesMyPageCache({"stories"})
-	public NoResult handle(DeleteCommunityCommentCommand command) {
+	public void handle(DeleteCommunityCommentCommand command) {
 		CommunityCommentRecord comment = commentMapper.findById(command.commentId())
 			.orElseThrow(() -> new CommunityException(ErrorCode.RESOURCE_NOT_FOUND));
 
 		if (comment.isDeleted()) {
-			return NoResult.INSTANCE;
+			return;
 		}
 
 		if (!comment.postId().equals(command.postId())) {
@@ -45,6 +44,5 @@ public class DeleteCommunityCommentCommandHandler {
 		}
 
 		commentMapper.softDelete(command.commentId(), null, Instant.now());
-		return NoResult.INSTANCE;
 	}
 }

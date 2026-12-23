@@ -2,17 +2,18 @@ package com.soomgil.community.api;
 
 import com.soomgil.community.application.service.CommunityPostService;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.soomgil.common.api.dto.PageMeta;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.community.api.dto.CommunityComment;
 import com.soomgil.community.api.dto.CommunityPostDetail;
 import com.soomgil.community.api.dto.CommunityPostReactionSummary;
@@ -192,12 +193,11 @@ class CommunityPostControllerWebMvcTest {
 	@DisplayName("DELETE /community/posts/{postId} - 인증된 발행자는 204로 삭제할 수 있다")
 	void deletePostReturns204WithAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
-		when(communityPostService.deletePost(any(DeleteCommunityPostCommand.class)))
-			.thenReturn(NoResult.INSTANCE);
-
 		mockMvc.perform(delete("/api/v1/community/posts/" + postId)
 				.with(asCurrentUser()))
-			.andExpect(status().isNoContent());
+			.andExpect(status().isNoContent())
+			.andExpect(content().string(""));
+		verify(communityPostService).deletePost(new DeleteCommunityPostCommand(postId, AUTHENTICATED_USER_ID, null));
 	}
 
 	@Test
@@ -292,12 +292,12 @@ class CommunityPostControllerWebMvcTest {
 	void deleteCommentReturns204WithAuth() throws Exception {
 		UUID postId = UUID.randomUUID();
 		UUID commentId = UUID.randomUUID();
-		when(deleteCommunityCommentCommandHandler.handle(any(DeleteCommunityCommentCommand.class)))
-			.thenReturn(NoResult.INSTANCE);
-
 		mockMvc.perform(delete("/api/v1/community/posts/" + postId + "/comments/" + commentId)
 				.with(asCurrentUser()))
-			.andExpect(status().isNoContent());
+			.andExpect(status().isNoContent())
+			.andExpect(content().string(""));
+		verify(deleteCommunityCommentCommandHandler)
+			.handle(new DeleteCommunityCommentCommand(postId, commentId, AUTHENTICATED_USER_ID));
 	}
 
 	// ---- Fixtures ----

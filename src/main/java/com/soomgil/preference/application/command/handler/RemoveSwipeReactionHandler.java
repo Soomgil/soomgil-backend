@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.command.handler;
 
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.global.cache.InvalidatesMyPageCache;
 import com.soomgil.global.security.CurrentUserProvider;
 import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand;
@@ -27,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 이미 반응이 없는 요청은 성공으로 처리한다.
  */
 @Service
-public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeReactionCommandHandler {
+public class RemoveSwipeReactionHandler implements RemoveSwipeReactionCommandHandler {
 
 	private final ObjectProvider<CurrentUserProvider> currentUserProvider;
 	private final PreferenceSwipeReactionMapper mapper;
@@ -35,7 +34,7 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 	private final PlaceTagEvidenceCalculator evidenceCalculator = new PlaceTagEvidenceCalculator();
 	private final UserPreferenceWeightCalculator preferenceWeightCalculator = new UserPreferenceWeightCalculator();
 
-	public PreferenceRemoveSwipeReactionCommandHandler(
+	public RemoveSwipeReactionHandler(
 		ObjectProvider<CurrentUserProvider> currentUserProvider,
 		PreferenceSwipeReactionMapper mapper,
 		PreferenceReactionRealtimePublisher realtimePublisher
@@ -48,7 +47,7 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 	@Override
 	@Transactional
 	@InvalidatesMyPageCache({"preferences", "saved"})
-	public NoResult handle(RemoveSwipeReactionCommand command) {
+	public void handle(RemoveSwipeReactionCommand command) {
 		CurrentUserProvider provider = currentUserProvider.getIfAvailable();
 		if (provider == null) {
 			throw new IllegalStateException("CurrentUserProvider is required to remove swipe reactions.");
@@ -62,7 +61,7 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 			command.externalPlaceId()
 		);
 		if (previous == null) {
-			return NoResult.INSTANCE;
+			return;
 		}
 
 		List<PlaceTagEvidence> previousEvidence = previous.placeTagEnrichmentId() == null
@@ -112,6 +111,5 @@ public class PreferenceRemoveSwipeReactionCommandHandler implements RemoveSwipeR
 		}
 
 		realtimePublisher.publish(userId);
-		return NoResult.INSTANCE;
 	}
 }

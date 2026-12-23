@@ -1,6 +1,5 @@
 package com.soomgil.preference.application.command.handler;
 
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand;
 
 /**
@@ -8,5 +7,5 @@ import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand
  */
 public interface RemoveSwipeReactionCommandHandler {
 
-	NoResult handle(RemoveSwipeReactionCommand command);
+	void handle(RemoveSwipeReactionCommand command);
 }

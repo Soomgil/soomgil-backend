@@ -1,6 +1,5 @@
 package com.soomgil.user.application.handler;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -8,7 +7,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.trip.application.port.TripCommandRepository;
 import com.soomgil.user.application.command.RequestAccountDeletionCommand;
 import com.soomgil.user.infrastructure.persistence.UserAccountCommandMapper;
@@ -32,9 +30,8 @@ class RequestAccountDeletionCommandHandlerTest {
 		UUID userId = UUID.randomUUID();
 		when(mapper.markDeleted(eq(userId), any(OffsetDateTime.class))).thenReturn(1);
 
-		NoResult result = handler.handle(new RequestAccountDeletionCommand(userId));
+		handler.handle(new RequestAccountDeletionCommand(userId));
 
-		assertThat(result).isEqualTo(NoResult.INSTANCE);
 		verify(mapper).markDeleted(eq(userId), any(OffsetDateTime.class));
 		verify(tripCommandRepository).departUserForAccountDeletion(eq(userId), any(Instant.class));
 		verify(mapper).revokeSessions(eq(userId), any(OffsetDateTime.class));
@@ -54,9 +51,8 @@ class RequestAccountDeletionCommandHandlerTest {
 		UUID userId = UUID.randomUUID();
 		when(mapper.markDeleted(eq(userId), any(OffsetDateTime.class))).thenReturn(0);
 
-		NoResult result = handler.handle(new RequestAccountDeletionCommand(userId));
+		handler.handle(new RequestAccountDeletionCommand(userId));
 
-		assertThat(result).isEqualTo(NoResult.INSTANCE);
 		verify(mapper).markDeleted(eq(userId), any(OffsetDateTime.class));
 		verify(tripCommandRepository, never()).departUserForAccountDeletion(any(UUID.class), any(Instant.class));
 		verify(mapper, never()).revokeSessions(any(UUID.class), any(OffsetDateTime.class));

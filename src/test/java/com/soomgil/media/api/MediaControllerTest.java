@@ -138,6 +138,24 @@ class MediaControllerTest {
 	}
 
 	@Test
+	void rejectsInvalidMimeBeforeReadingStorage() {
+		var repository = mock(MediaFileRepository.class);
+		var storage = mock(ObjectStorageGateway.class);
+		var authorizer = mock(LinkedMediaResourceAuthorizer.class);
+		var key = new StorageObjectKey("media/" + USER_ID + "/trip-record/old.png");
+		when(repository.findById(MEDIA_ID)).thenReturn(new MediaFileMetadata(
+			MEDIA_ID, USER_ID, "S3_COMPATIBLE", "bucket", key, null, "invalid", 3L,
+			10, 10, null, null, "ACTIVE", OffsetDateTime.parse("2026-06-20T12:00:00Z"), null, null
+		));
+		when(authorizer.canLink(null, "PUBLISHED_MEDIA", MEDIA_ID)).thenReturn(true);
+		var controller = contentController(repository, storage, authorizer);
+
+		assertThatThrownBy(() -> controller.getContent(MEDIA_ID, null))
+			.isInstanceOf(org.springframework.http.InvalidMediaTypeException.class);
+		verifyNoInteractions(storage);
+	}
+
+	@Test
 	void servesLegacyRecordPhotoOnlyWhilePubliclyPublished() {
 		MediaFileRepository repository = mock(MediaFileRepository.class);
 		ObjectStorageGateway storage = mock(ObjectStorageGateway.class);

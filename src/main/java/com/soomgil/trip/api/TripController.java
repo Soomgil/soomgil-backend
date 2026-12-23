@@ -153,7 +153,7 @@ public class TripController extends ApiControllerSupport {
 	@GetMapping("/{tripId}")
 	public TripDetail getTrip(@PathVariable UUID tripId, Principal principal) {
 		UUID currentUserId = currentUserId(principal);
-		return toTripDetail(findTripDetailHandler.handle(new FindTripDetailQuery(tripId, currentUserId)));
+		return loadTripDetail(tripId, currentUserId);
 	}
 
 	@PatchMapping("/{tripId}")
@@ -171,7 +171,7 @@ public class TripController extends ApiControllerSupport {
 			request.legalRegionCodes(),
 			toDomainStatus(request.status())
 		));
-		return toTripDetail(findTripDetailHandler.handle(new FindTripDetailQuery(tripId, currentUserId)));
+		return loadTripDetail(tripId, currentUserId);
 	}
 
 	@DeleteMapping("/{tripId}")
@@ -302,6 +302,10 @@ public class TripController extends ApiControllerSupport {
 			view.coverImageUrl(),
 			OffsetDateTime.ofInstant(view.createdAt(), ZoneOffset.UTC)
 		);
+	}
+
+	private TripDetail loadTripDetail(UUID tripId, UUID currentUserId) {
+		return toTripDetail(findTripDetailHandler.handle(new FindTripDetailQuery(tripId, currentUserId)));
 	}
 
 	private TripDetail toTripDetail(TripDetailView view) {

@@ -148,9 +148,7 @@ public class UserController extends ApiControllerSupport {
 
 	@GetMapping("/me/settings")
 	public UserSettings getMySettings(@AuthenticationPrincipal CurrentUser currentUser) {
-		return userSettingsService.getMySettings(
-			new com.soomgil.user.application.query.GetMySettingsQuery(currentUser.userId())
-		);
+		return userSettingsService.getMySettings(currentUser.userId());
 	}
 
 	@PatchMapping("/me/settings")

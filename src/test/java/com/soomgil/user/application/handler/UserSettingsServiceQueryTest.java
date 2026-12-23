@@ -6,7 +6,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.soomgil.user.api.dto.UserSettings;
-import com.soomgil.user.application.query.GetMySettingsQuery;
 import com.soomgil.user.domain.model.UserSettingsRecord;
 import com.soomgil.user.infrastructure.persistence.UserMeSettingsMapper;
 import java.time.OffsetDateTime;
@@ -36,7 +35,7 @@ class UserSettingsServiceQueryTest {
 		);
 		when(mapper.findByUserId(userId)).thenReturn(Optional.of(record));
 
-		UserSettings settings = handler.getMySettings(new GetMySettingsQuery(userId));
+		UserSettings settings = handler.getMySettings(userId);
 
 		assertThat(settings.displayLanguage()).isEqualTo("en");
 		assertThat(settings.timezone()).isEqualTo("Europe/London");
@@ -52,7 +51,7 @@ class UserSettingsServiceQueryTest {
 		UUID userId = UUID.randomUUID();
 		when(mapper.findByUserId(userId)).thenReturn(Optional.empty());
 
-		UserSettings settings = handler.getMySettings(new GetMySettingsQuery(userId));
+		UserSettings settings = handler.getMySettings(userId);
 
 		assertThat(settings.displayLanguage()).isEqualTo("ko");
 		assertThat(settings.timezone()).isEqualTo("Asia/Seoul");

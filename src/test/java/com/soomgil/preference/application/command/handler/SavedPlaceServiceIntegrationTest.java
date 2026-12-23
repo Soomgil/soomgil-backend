@@ -13,8 +13,6 @@ import com.soomgil.preference.api.dto.PagedSavedPlace;
 import com.soomgil.preference.api.dto.SavedPlace;
 import com.soomgil.preference.application.command.dto.SavePlaceCommand;
 import com.soomgil.preference.application.command.dto.UnsavePlaceCommand;
-import com.soomgil.preference.application.query.dto.ListSavedPlacesQuery;
-import com.soomgil.preference.application.query.handler.ListSavedPlacesQueryHandler;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,10 +33,7 @@ class SavedPlaceServiceIntegrationTest {
 	private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000801");
 
 	@Autowired
-	private PreferenceSavedPlaceService savedPlaceService;
-
-	@Autowired
-	private ListSavedPlacesQueryHandler listHandler;
+	private SavedPlaceService savedPlaceService;
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
@@ -98,14 +93,14 @@ class SavedPlaceServiceIntegrationTest {
 		assertThat(savedPlace.place().name()).isEqualTo("Haeundae Beach");
 		assertThat(savedPlace.place().thumbnailUrl()).hasToString("https://cdn.soomgil.example.com/places/126508.jpg");
 
-		PagedSavedPlace savedPlaces = listHandler.handle(new ListSavedPlacesQuery(0, 20));
+		PagedSavedPlace savedPlaces = savedPlaceService.list(0, 20);
 		assertThat(savedPlaces.items()).hasSize(1);
 		assertThat(savedPlaces.items().getFirst().id()).isEqualTo(savedPlace.id());
 		assertThat(savedPlaces.page().totalElements()).isEqualTo(1L);
 
 		savedPlaceService.unsave(new UnsavePlaceCommand(PlaceProvider.KTO, "126508"));
 
-		PagedSavedPlace afterUnsave = listHandler.handle(new ListSavedPlacesQuery(0, 20));
+		PagedSavedPlace afterUnsave = savedPlaceService.list(0, 20);
 		assertThat(afterUnsave.items()).isEmpty();
 		assertThat(afterUnsave.page().totalElements()).isZero();
 	}

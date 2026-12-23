@@ -6,7 +6,6 @@ import com.soomgil.auth.application.service.TokenGenerator;
 import com.soomgil.auth.domain.model.EmailAddress;
 import com.soomgil.auth.infrastructure.persistence.EmailAddressMapper;
 import com.soomgil.auth.infrastructure.persistence.PasswordResetTokenMapper;
-import com.soomgil.common.cqrs.NoResult;
 import java.time.Instant;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +40,7 @@ public class RequestPasswordResetCommandHandler {
 		this.mailService = mailService;
 	}
 
-	public NoResult handle(RequestPasswordResetCommand command) {
+	public void handle(RequestPasswordResetCommand command) {
 		String normalizedEmail = EmailAddress.normalize(command.email());
 
 		EmailAddress emailAddress = emailAddressMapper.findActiveByNormalizedEmail(normalizedEmail)
@@ -49,7 +48,7 @@ public class RequestPasswordResetCommandHandler {
 
 		// 계정이 없으면 조용히 무시
 		if (emailAddress == null) {
-			return NoResult.INSTANCE;
+			return;
 		}
 
 		TokenGenerator.GeneratedToken token = tokenGenerator.generate();
@@ -57,7 +56,5 @@ public class RequestPasswordResetCommandHandler {
 
 		passwordResetTokenMapper.insert(emailAddress.userId(), token.hash(), expiresAt);
 		mailService.sendPasswordResetEmail(emailAddress.email(), token.raw());
-
-		return NoResult.INSTANCE;
 	}
 }

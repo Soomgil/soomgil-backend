@@ -8,7 +8,6 @@ import com.soomgil.global.security.CurrentUser;
 import com.soomgil.global.security.CurrentUserProvider;
 import com.soomgil.place.application.port.TourismPlaceFeedClient;
 import com.soomgil.place.application.port.TourismPlaceFeedItem;
-import com.soomgil.preference.application.query.dto.ListSavedPlacesQuery;
 import com.soomgil.preference.infrastructure.persistence.mapper.PreferenceSavedPlaceMapper;
 import com.soomgil.preference.infrastructure.persistence.row.SavedPlaceRow;
 import java.time.OffsetDateTime;
@@ -18,7 +17,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 
-class PreferenceSavedPlaceServiceTest {
+class SavedPlaceServiceTest {
 
 	@Test
 	void hydratesKtoSavedPlaceMissingFromLocalTourismTables() {
@@ -39,8 +38,8 @@ class PreferenceSavedPlaceServiceTest {
 			List.of("https://img.example/jeju.jpg")
 		)));
 
-		var service = new PreferenceSavedPlaceService(provider, mapper, tourismClient);
-		var result = service.list(new ListSavedPlacesQuery(0, 20));
+		var service = new SavedPlaceService(provider, mapper, tourismClient);
+		var result = service.list(0, 20);
 
 		assertThat(result.items()).singleElement().satisfies(saved -> {
 			assertThat(saved.place().name()).isEqualTo("호텔컬리넌 제주");

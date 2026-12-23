@@ -1,6 +1,5 @@
 package com.soomgil.auth.application.handler;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -18,7 +17,6 @@ import com.soomgil.auth.domain.model.PasswordResetToken;
 import com.soomgil.auth.infrastructure.persistence.PasswordCredentialMapper;
 import com.soomgil.auth.infrastructure.persistence.PasswordResetTokenMapper;
 import com.soomgil.auth.infrastructure.persistence.UserSessionMapper;
-import com.soomgil.common.cqrs.NoResult;
 import com.soomgil.global.error.ErrorCode;
 import java.time.Instant;
 import java.util.Optional;
@@ -50,9 +48,8 @@ class ResetPasswordCommandHandlerTest {
 		when(passwordResetTokenMapper.findByTokenHash("hash")).thenReturn(Optional.of(token));
 		when(passwordHasher.hash("newPassword")).thenReturn("new-hash");
 
-		NoResult result = handler.handle(new ResetPasswordCommand("raw-token", "newPassword"));
+		handler.handle(new ResetPasswordCommand("raw-token", "newPassword"));
 
-		assertThat(result).isNotNull();
 		verify(passwordResetTokenMapper).markUsed(eq(token.id()), any(Instant.class));
 		verify(passwordCredentialMapper).upsertPasswordHash(userId, "new-hash");
 		verify(userSessionMapper).revokeAllForUser(eq(userId), any(Instant.class), eq("PASSWORD_RESET"));
