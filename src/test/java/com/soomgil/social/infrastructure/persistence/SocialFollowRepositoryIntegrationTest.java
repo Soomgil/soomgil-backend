@@ -35,16 +35,6 @@ class SocialFollowRepositoryIntegrationTest {
 
 	@BeforeEach
 	void setUp() {
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS auth");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS auth.user_profiles (
-				user_id uuid PRIMARY KEY,
-				display_name varchar(80) NOT NULL,
-				profile_image_url text,
-				profile_visibility varchar(20) NOT NULL DEFAULT 'PUBLIC'
-			)
-			""");
-		jdbcTemplate.execute("ALTER TABLE auth.user_profiles ADD COLUMN IF NOT EXISTS profile_visibility varchar(20) NOT NULL DEFAULT 'PUBLIC'");
 		jdbcTemplate.update("DELETE FROM social.user_follows");
 		jdbcTemplate.update("DELETE FROM auth.user_profiles");
 		insertProfile(CURRENT, "Current", "PRIVATE");
@@ -83,7 +73,7 @@ class SocialFollowRepositoryIntegrationTest {
 	}
 
 	private void insertProfile(UUID userId, String name, String visibility) {
-		jdbcTemplate.update("INSERT INTO auth.users (id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId);
+		jdbcTemplate.update("INSERT INTO auth.users (id) VALUES (?) ON DUPLICATE KEY UPDATE id = id", userId);
 		jdbcTemplate.update(
 			"INSERT INTO auth.user_profiles (user_id, display_name, profile_visibility) VALUES (?, ?, ?)",
 			userId, name, visibility

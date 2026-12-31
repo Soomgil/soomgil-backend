@@ -31,7 +31,7 @@ public interface UserSearchMapper {
 		FROM auth.user_profiles
 		WHERE profile_visibility = 'PUBLIC'
 		<if test="query != null and query != ''">
-		  AND display_name ILIKE CONCAT('%', #{query}, '%')
+		  AND display_name COLLATE utf8mb4_0900_as_ci LIKE CONCAT('%', #{query}, '%')
 		</if>
 		ORDER BY display_name ASC
 		LIMIT #{limit} OFFSET #{offset}
@@ -53,7 +53,7 @@ public interface UserSearchMapper {
 		FROM auth.user_profiles
 		WHERE profile_visibility = 'PUBLIC'
 		<if test="query != null and query != ''">
-		  AND display_name ILIKE CONCAT('%', #{query}, '%')
+		  AND display_name COLLATE utf8mb4_0900_as_ci LIKE CONCAT('%', #{query}, '%')
 		</if>
 		</script>
 		""")

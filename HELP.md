@@ -7,7 +7,7 @@ For further reference, please consider the following sections:
 * [Spring Boot Gradle Plugin Reference Guide](https://docs.spring.io/spring-boot/3.5.15/gradle-plugin)
 * [Create an OCI image](https://docs.spring.io/spring-boot/3.5.15/gradle-plugin/packaging-oci-image.html)
 * [Spring Boot Testcontainers support](https://docs.spring.io/spring-boot/3.5.15/reference/testing/testcontainers.html#testing.testcontainers)
-* [Testcontainers Postgres Module Reference Guide](https://java.testcontainers.org/modules/databases/postgres/)
+* [Testcontainers MySQL Module Reference Guide](https://java.testcontainers.org/modules/databases/mysql/)
 * [Spring Web](https://docs.spring.io/spring-boot/3.5.15/reference/web/servlet.html)
 * [Validation](https://docs.spring.io/spring-boot/3.5.15/reference/io/validation.html)
 * [Spring Data JPA](https://docs.spring.io/spring-boot/3.5.15/reference/data/sql.html#data.sql.jpa-and-spring-data)
@@ -50,7 +50,7 @@ These additional references should also help you:
 This project contains a Docker Compose file named `compose.yaml`.
 In this file, the following services have been defined:
 
-* postgres: [`postgres:latest`](https://hub.docker.com/_/postgres)
+* mysql: [`mysql:8.4`](https://hub.docker.com/_/mysql)
 * redis: [`redis:latest`](https://hub.docker.com/_/redis)
 
 Please review the tags of the used images and set them to the same as you're running in production.
@@ -61,7 +61,7 @@ This project uses [Testcontainers at development time](https://docs.spring.io/sp
 
 Testcontainers has been configured to use the following Docker images:
 
-* [`postgres:latest`](https://hub.docker.com/_/postgres)
+* [`mysql:8.4`](https://hub.docker.com/_/mysql)
 * [`redis:latest`](https://hub.docker.com/_/redis)
 
 Please review the tags of the used images and set them to the same as you're running in production.

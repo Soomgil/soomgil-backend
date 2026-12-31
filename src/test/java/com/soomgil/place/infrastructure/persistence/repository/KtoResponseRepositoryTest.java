@@ -4,32 +4,29 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.soomgil.place.infrastructure.external.KtoTourismPlaceException;
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.testcontainers.containers.PostgreSQLContainer;
+import com.soomgil.support.SoomgilMySqlContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.assertj.core.api.Assertions.*;
 
 @Testcontainers
 class KtoResponseRepositoryTest {
-    @Container static PostgreSQLContainer<?> postgres=new PostgreSQLContainer<>("postgres:16-alpine");
+    @Container static SoomgilMySqlContainer mysql=new SoomgilMySqlContainer();
     JdbcTemplate jdbc;
     KtoResponseRepository store;
     ObjectMapper json=new ObjectMapper().findAndRegisterModules();
     @BeforeEach void prepare() throws Exception {
-        var ds=new DriverManagerDataSource(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());
+        var ds=new DriverManagerDataSource(mysql.getJdbcUrl(),mysql.getUsername(),mysql.getPassword());
+        Flyway.configure().dataSource(ds).target("2").load().migrate();
         jdbc=new JdbcTemplate(ds);
-        jdbc.execute("DROP SCHEMA IF EXISTS tourism_source CASCADE");
-        jdbc.execute(Files.readString(Path.of("src/main/resources/db/migration/V24__create_tourism_source_place_tables.sql")));
-        jdbc.execute(Files.readString(Path.of("src/main/resources/db/migration/V52__persist_kto_responses.sql")));
-        jdbc.execute(Files.readString(Path.of("src/main/resources/db/migration/V53__track_kto_manual_refresh.sql")));
+        for(String table:new String[]{"attraction_images","attractions","contenttypes","kto_responses"}) jdbc.update("DELETE FROM tourism_source."+table);
         store=new KtoResponseRepository(jdbc,json,new DataSourceTransactionManager(ds),new KtoSourceWriter(jdbc));
     }
     JsonNode response(String items) throws Exception {
@@ -62,7 +59,7 @@ class KtoResponseRepositoryTest {
         assertThatThrownBy(()->store.load(uri,()->{calls.incrementAndGet();throw new KtoTourismPlaceException("quota");})).isInstanceOf(KtoTourismPlaceException.class);
         assertThatThrownBy(()->store.load(uri,()->{calls.incrementAndGet();return null;})).isInstanceOf(KtoTourismPlaceException.class);
         assertThat(calls.get()).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT payload IS NULL AND retry_after>now() FROM tourism_source.kto_responses",Boolean.class)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT payload IS NULL AND retry_after>NOW(6) FROM tourism_source.kto_responses",Boolean.class)).isTrue();
     }
     @Test void failedManualRefreshPreservesGoodDataAndQuotaStopsOtherMisses() throws Exception {
         URI uri=URI.create("https://example.org/B551011/KorService2/detailCommon2?contentId=100");
@@ -74,7 +71,7 @@ class KtoResponseRepositoryTest {
         URI other=URI.create("https://example.org/B551011/KorService2/detailCommon2?contentId=200");
         assertThatThrownBy(()->store.load(other,()->{calls.incrementAndGet();return payload;})).isInstanceOf(KtoTourismPlaceException.class);
         assertThat(calls.get()).isZero();
-        assertThat(jdbc.queryForObject("SELECT payload::text FROM tourism_source.kto_responses WHERE request_key=?",String.class,KtoResponseRepository.key(uri))).isNotNull();
+        assertThat(jdbc.queryForObject("SELECT payload FROM tourism_source.kto_responses WHERE request_key=?",String.class,KtoResponseRepository.key(uri))).isNotNull();
     }
     @Test void databaseCandidatesAreFilteredBeforeCollectionAndOlderDataCannotReplaceNewerData() throws Exception {
         var first=URI.create("https://example.org/B551011/KorService2/areaBasedList2?pageNo=1");

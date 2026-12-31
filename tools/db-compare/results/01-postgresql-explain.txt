@@ -1,0 +1,45 @@
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=14530.95..14545.48 rows=50 width=95) (actual time=49.562..49.591 rows=50 loops=1)
+   Buffers: shared hit=6194
+   ->  Incremental Sort  (cost=0.68..28237.94 rows=97167 width=95) (actual time=0.210..48.182 rows=50050 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Presorted Key: created_at
+         Full-sort Groups: 1565  Sort Method: quicksort  Average Memory: 29kB  Peak Memory: 29kB
+         Buffers: shared hit=6194
+         ->  Index Scan Backward using idx_chat_trip_chat_messages_created_at on trip_chat_messages m  (cost=0.42..23865.42 rows=97167 width=95) (actual time=0.050..39.616 rows=50051 loops=1)
+               Filter: (trip_id = '00000000-0000-4000-8000-000000000001'::uuid)
+               Rows Removed by Filter: 200200
+               Buffers: shared hit=6185
+ Planning:
+   Buffers: shared hit=162
+ Planning Time: 1.665 ms
+ Execution Time: 49.653 ms
+(15 rows)
+
+                                                                                                            QUERY PLAN                                                                                                            
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=3115.09..3115.10 rows=1 width=8) (actual time=68.149..68.150 rows=1 loops=1)
+   Buffers: shared hit=1842
+   ->  Seq Scan on attractions a  (cost=0.00..3115.05 rows=15 width=0) (actual time=0.364..68.102 rows=309 loops=1)
+         Filter: ((lower((title)::text) ~~ '%해수욕장%'::text) OR (lower((COALESCE(addr1, ''::character varying))::text) ~~ '%해수욕장%'::text) OR (lower((COALESCE(addr2, ''::character varying))::text) ~~ '%해수욕장%'::text))
+         Rows Removed by Filter: 50613
+         Buffers: shared hit=1842
+ Planning:
+   Buffers: shared hit=110
+ Planning Time: 1.273 ms
+ Execution Time: 68.254 ms
+(10 rows)
+
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Seq Scan on attractions a  (cost=0.00..3115.05 rows=1 width=4) (actual time=0.009..10.140 rows=1380 loops=1)
+   Filter: (((area_code)::text = '39'::text) AND ((si_gun_gu_code)::text = '4'::text))
+   Rows Removed by Filter: 49542
+   Buffers: shared hit=1842
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.240 ms
+ Execution Time: 10.195 ms
+(8 rows)
+

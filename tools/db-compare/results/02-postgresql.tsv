@@ -1,0 +1,7 @@
+scenario	rows	runs	p50_ms	p95_ms	p99_ms	qps
+place_search_keyword	20	233	68.79	79.82	82.51	58
+place_search_count	1	230	69.11	83.39	88.55	58
+place_region_cast	20	1179	13.39	15.37	17.72	295
+place_bbox_seoul	100	1754	8.73	11.71	12.50	439
+chat_first_page	50	14974	1.05	1.32	1.56	3744
+chat_deep_offset_50000	50	299	53.47	63.85	68.98	75

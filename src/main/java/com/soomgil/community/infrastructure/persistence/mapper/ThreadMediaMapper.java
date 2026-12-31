@@ -29,7 +29,8 @@ public interface ThreadMediaMapper {
 	@Insert("""
 		INSERT INTO community.thread_media (thread_id, media_file_id, sort_order, created_at)
 		VALUES (#{threadId}, #{mediaFileId}, #{sortOrder}, #{now})
-		ON CONFLICT (thread_id, media_file_id) DO UPDATE SET sort_order = EXCLUDED.sort_order
+		AS new
+		ON DUPLICATE KEY UPDATE sort_order = new.sort_order
 		""")
 	void insert(
 		@Param("threadId") UUID threadId,

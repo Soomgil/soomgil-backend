@@ -20,7 +20,7 @@
 - Java 21
 - Spring Boot 3
 - Gradle
-- PostgreSQL
+- MySQL 8.4
 - Redis
 - Flyway
 - MyBatis
@@ -44,6 +44,8 @@ docker compose up -d
 .\gradlew.bat bootRun
 ```
 
+처음 실행할 때는 MySQL 초기화와 표 생성에 몇 분이 걸릴 수 있습니다. `docker compose up -d --wait`로 준비가 끝날 때까지 기다린 뒤 서버를 실행하세요.
+
 기본 API 서버 주소는 http://localhost:8080 입니다.
 
 ## 주요 명령
@@ -53,7 +55,7 @@ docker compose up -d
 | `./gradlew bootRun` | 로컬 서버 실행 |
 | `./gradlew test` | 테스트 실행 |
 | `./gradlew build` | 빌드 |
-| `docker compose up -d` | PostgreSQL, Redis, Mailpit, MinIO 실행 |
+| `docker compose up -d` | MySQL, Redis, Mailpit, MinIO 실행 |
 | `docker compose down` | 로컬 인프라 종료 |
 
 ## 주요 엔드포인트

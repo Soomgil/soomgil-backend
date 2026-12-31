@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Select;
  * 게시글 좋아요 mapper.
  *
  * <p>{@code (post_id, user_id)} 복합 PK로 중복 좋아요를 방지한다.
- * {@code insertOrIgnore}는 ON CONFLICT DO NOTHING으로 idempotent하게 처리한다.
+ * {@code insertOrIgnore}는 ON DUPLICATE KEY UPDATE로 idempotent하게 처리한다.
  */
 @Mapper
 public interface PostLikeMapper {
@@ -27,7 +27,7 @@ public interface PostLikeMapper {
 	@Insert("""
 		INSERT INTO community.post_likes (post_id, user_id, created_at)
 		VALUES (#{postId}, #{userId}, #{now})
-		ON CONFLICT (post_id, user_id) DO NOTHING
+		ON DUPLICATE KEY UPDATE post_id = post_id
 		""")
 	void insertOrIgnore(@Param("postId") UUID postId, @Param("userId") UUID userId, @Param("now") Instant now);
 

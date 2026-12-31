@@ -49,7 +49,6 @@ class SwipeFeedQueryHandlerIntegrationTest {
 
 	@BeforeEach
 	void setUp() {
-		createExternalContractFixtures();
 		jdbcTemplate.update("DELETE FROM preference.user_saved_places");
 		jdbcTemplate.update("DELETE FROM preference.user_swipe_events");
 		jdbcTemplate.update("DELETE FROM preference.user_place_reactions");
@@ -67,7 +66,7 @@ class SwipeFeedQueryHandlerIntegrationTest {
 				external_place_id,
 				reaction
 			)
-			VALUES ('00000000-0000-0000-0000-000000000904', ?, 'KTO', '126508', 'LIKE')
+			VALUES (UUID_TO_BIN('00000000-0000-0000-0000-000000000904'), ?, 'KTO', '126508', 'LIKE')
 			""",
 			USER_ID
 		);
@@ -78,27 +77,6 @@ class SwipeFeedQueryHandlerIntegrationTest {
 		return new TourismPlaceFeedItem(
 			id, name, "Korea", 37.0, 127.0, image, "관광지", "description", List.of(image)
 		);
-	}
-
-	private void createExternalContractFixtures() {
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS auth");
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS social");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS auth.user_profiles (
-				user_id uuid PRIMARY KEY,
-				display_name varchar(80) NOT NULL,
-				profile_image_url text
-			)
-			""");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS social.user_follows (
-				follower_user_id uuid NOT NULL,
-				following_user_id uuid NOT NULL,
-				status varchar(20) NOT NULL,
-				deleted_at timestamp with time zone,
-				PRIMARY KEY (follower_user_id, following_user_id)
-			)
-			""");
 	}
 
 	@Test

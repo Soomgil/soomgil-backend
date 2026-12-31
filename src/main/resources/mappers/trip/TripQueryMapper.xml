@@ -202,27 +202,27 @@
   <select id="findNearestTrip" resultType="com.soomgil.trip.infrastructure.persistence.row.NearestTripRow">
     WITH candidates AS (
       SELECT
-        CAST(t.id AS text) AS id,
+        BIN_TO_UUID(t.id) AS id,
         t.title,
         t.display_destination AS displayDestination,
         COALESCE(
           (SELECT MIN(d.date) FROM itinerary.itinerary_days d
-            WHERE d.trip_id = t.id AND d.date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')::date),
+            WHERE d.trip_id = t.id AND d.date >= DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+09:00'))),
           (SELECT MAX(d.date) FROM itinerary.itinerary_days d
-            WHERE d.trip_id = t.id AND d.date &lt; (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')::date)
+            WHERE d.trip_id = t.id AND d.date &lt; DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+09:00')))
         ) AS startDate,
         (SELECT count(*) FROM trip.trip_members m2 WHERE m2.trip_id = t.id AND m2.status = 'ACTIVE') AS memberCount,
         <include refid="tripCoverImageSelect" />,
         t.created_at AS created_at
       FROM trip.trips t
-      JOIN trip.trip_members m ON m.trip_id = t.id AND m.user_id = CAST(#{userId} AS uuid) AND m.status = 'ACTIVE'
+      JOIN trip.trip_members m ON m.trip_id = t.id AND m.user_id = #{userId} AND m.status = 'ACTIVE'
       WHERE t.status = 'ACTIVE'
     )
     SELECT id, title, displayDestination, startDate, memberCount, cover_image_url AS coverImageUrl
     FROM candidates
     ORDER BY
-      (startDate IS NOT NULL AND startDate >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')::date) DESC,
-      startDate ASC NULLS LAST,
+      (startDate IS NOT NULL AND startDate >= DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+09:00'))) DESC,
+      startDate IS NULL, startDate ASC,
       created_at DESC
     LIMIT 1
   </select>
@@ -230,7 +230,7 @@
   <select id="findTripRegionCodes" resultType="java.lang.String">
     SELECT legal_region_code
     FROM trip.trip_regions
-    WHERE trip_id = CAST(#{tripId} AS uuid)
+    WHERE trip_id = #{tripId}
     ORDER BY sort_order, legal_region_code
   </select>
 </mapper>

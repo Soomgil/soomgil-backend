@@ -27,7 +27,7 @@ public interface PostHashtagMapper {
 	@Insert("""
 		INSERT INTO community.post_hashtags (post_id, hashtag_id, created_at)
 		VALUES (#{postId}, #{hashtagId}, #{now})
-		ON CONFLICT (post_id, hashtag_id) DO NOTHING
+		ON DUPLICATE KEY UPDATE post_id = post_id
 		""")
 	void insert(@Param("postId") UUID postId, @Param("hashtagId") UUID hashtagId, @Param("now") Instant now);
 

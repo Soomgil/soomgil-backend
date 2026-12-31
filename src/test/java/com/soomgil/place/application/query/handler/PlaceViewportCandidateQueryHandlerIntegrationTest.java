@@ -49,8 +49,8 @@ class PlaceViewportCandidateQueryHandlerIntegrationTest {
 				imported_at
 			)
 			VALUES
-				(1, 126508, 'Haeundae Beach', 12, 26, 0, 35.1587, 129.1604, 'Busan Haeundae-gu', '2026-06-01T00:00:00Z', '2026-06-02T00:00:00Z'),
-				(2, 999999, 'Seoul Forest', 12, 11, 0, 37.5444, 127.0374, 'Seoul Seongdong-gu', '2026-05-01T00:00:00Z', '2026-05-02T00:00:00Z')
+				(1, 126508, 'Haeundae Beach', 12, 26, 0, 35.1587, 129.1604, 'Busan Haeundae-gu', '2026-06-01 00:00:00', '2026-06-02 00:00:00'),
+				(2, 999999, 'Seoul Forest', 12, 11, 0, 37.5444, 127.0374, 'Seoul Seongdong-gu', '2026-05-01 00:00:00', '2026-05-02 00:00:00')
 			""");
 		jdbcTemplate.update("""
 			INSERT INTO tourism_source.attraction_images (
@@ -61,7 +61,7 @@ class PlaceViewportCandidateQueryHandlerIntegrationTest {
 				display_order
 			)
 			VALUES (
-				'00000000-0000-0000-0000-000000000011',
+				UUID_TO_BIN('00000000-0000-0000-0000-000000000011'),
 				1,
 				'THUMBNAIL',
 				'https://cdn.soomgil.example.com/places/126508.jpg',

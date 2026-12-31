@@ -21,7 +21,7 @@
 
 	<sql id="SavedPlaceSelectColumns">
 		SELECT
-			CAST(sp.id AS text) AS id,
+			BIN_TO_UUID(sp.id) AS id,
 			sp.provider,
 			sp.external_place_id,
 			a.title AS name,
@@ -34,7 +34,7 @@
 		FROM preference.user_saved_places sp
 		LEFT JOIN tourism_source.attractions a
 			ON sp.provider = 'KTO'
-			AND CAST(a.content_id AS text) = sp.external_place_id
+			AND CAST(a.content_id AS CHAR) = sp.external_place_id
 		LEFT JOIN tourism_source.contenttypes ct
 			ON ct.content_type_id = a.content_type_id
 		LEFT JOIN LATERAL (
@@ -50,15 +50,15 @@
 	<select id="findReaction" resultType="string">
 		SELECT reaction
 		FROM preference.user_place_reactions
-		WHERE user_id = CAST(#{userId} AS uuid)
+		WHERE user_id = UUID_TO_BIN(#{userId})
 			AND provider = #{provider}
 			AND external_place_id = #{externalPlaceId}
 	</select>
 
 	<select id="findSavedPlaceId" resultType="string">
-		SELECT CAST(id AS text)
+		SELECT BIN_TO_UUID(id)
 		FROM preference.user_saved_places
-		WHERE user_id = CAST(#{userId} AS uuid)
+		WHERE user_id = UUID_TO_BIN(#{userId})
 			AND provider = #{provider}
 			AND external_place_id = #{externalPlaceId}
 	</select>
@@ -71,8 +71,8 @@
 			external_place_id
 		)
 		VALUES (
-			CAST(#{id} AS uuid),
-			CAST(#{userId} AS uuid),
+			UUID_TO_BIN(#{id}),
+			UUID_TO_BIN(#{userId}),
 			#{provider},
 			#{externalPlaceId}
 		)
@@ -81,14 +81,14 @@
 	<update id="reactivateSavedPlace">
 		UPDATE preference.user_saved_places
 		SET deleted_at = NULL,
-			created_at = now()
-		WHERE id = CAST(#{savedPlaceId} AS uuid)
+			created_at = NOW(6)
+		WHERE id = UUID_TO_BIN(#{savedPlaceId})
 	</update>
 
 	<update id="softDeleteSavedPlace">
 		UPDATE preference.user_saved_places
-		SET deleted_at = now()
-		WHERE user_id = CAST(#{userId} AS uuid)
+		SET deleted_at = NOW(6)
+		WHERE user_id = UUID_TO_BIN(#{userId})
 			AND provider = #{provider}
 			AND external_place_id = #{externalPlaceId}
 			AND deleted_at IS NULL
@@ -96,19 +96,19 @@
 
 	<select id="findSavedPlaceById" resultMap="SavedPlaceRowMap">
 		<include refid="SavedPlaceSelectColumns"/>
-		WHERE sp.id = CAST(#{savedPlaceId} AS uuid)
+		WHERE sp.id = UUID_TO_BIN(#{savedPlaceId})
 	</select>
 
 	<select id="countSavedPlaces" resultType="long">
 		SELECT count(*)
 		FROM preference.user_saved_places
-		WHERE user_id = CAST(#{userId} AS uuid)
+		WHERE user_id = UUID_TO_BIN(#{userId})
 			AND deleted_at IS NULL
 	</select>
 
 	<select id="listSavedPlaces" resultMap="SavedPlaceRowMap">
 		<include refid="SavedPlaceSelectColumns"/>
-		WHERE sp.user_id = CAST(#{userId} AS uuid)
+		WHERE sp.user_id = UUID_TO_BIN(#{userId})
 			AND sp.deleted_at IS NULL
 		ORDER BY sp.created_at DESC, sp.id DESC
 		LIMIT #{limit}
@@ -129,7 +129,7 @@
 		FROM preference.user_saved_places sp
 		LEFT JOIN tourism_source.attractions a
 			ON sp.provider = 'KTO'
-			AND CAST(a.content_id AS text) = sp.external_place_id
+			AND CAST(a.content_id AS CHAR) = sp.external_place_id
 		LEFT JOIN tourism_source.contenttypes ct
 			ON ct.content_type_id = a.content_type_id
 		LEFT JOIN LATERAL (
@@ -151,7 +151,7 @@
 			a.longitude,
 			img.public_url,
 			ct.content_type_name
-		ORDER BY savedCount DESC
+		ORDER BY savedCount DESC, sp.provider, sp.external_place_id
 		LIMIT #{limit}
 	</select>
 </mapper>

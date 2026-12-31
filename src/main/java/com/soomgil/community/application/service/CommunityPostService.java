@@ -164,7 +164,7 @@ public class CommunityPostService {
 	/**
 	 * 게시글에 좋아요를 표시한다.
 	 *
-	 * <p>이미 좋아요한 경우 idempotent하게 처리된다(ON CONFLICT DO NOTHING).
+	 * <p>이미 좋아요한 경우 idempotent하게 처리된다.
 	 */
 	@Transactional
 	@InvalidatesMyPageCache({"stories"})

@@ -30,7 +30,7 @@
 		VALUES
 		<foreach collection="rows" item="row" separator=",">
 			(
-				CAST(#{row.id} AS uuid),
+				UUID_TO_BIN(#{row.id}),
 				#{row.personaKey},
 				#{row.displayName},
 				#{row.description},
@@ -40,21 +40,21 @@
 				true
 			)
 		</foreach>
-		ON CONFLICT (generator_version, persona_key)
-		DO UPDATE SET
-			display_name = excluded.display_name,
-			description = excluded.description,
-			seed = excluded.seed,
-			noise_rate = excluded.noise_rate,
+		AS new
+		ON DUPLICATE KEY UPDATE
+			display_name = new.display_name,
+			description = new.description,
+			seed = new.seed,
+			noise_rate = new.noise_rate,
 			is_active = true,
-			updated_at = now()
+			updated_at = NOW(6)
 	</insert>
 
 	<delete id="deleteTagPreferences">
-		DELETE FROM preference.synthetic_persona_tag_preferences preference
-		USING preference.synthetic_personas persona
-		WHERE preference.persona_id = persona.id
-			AND persona.generator_version = #{generatorVersion}
+		DELETE tag_preference
+		FROM preference.synthetic_persona_tag_preferences tag_preference
+		JOIN preference.synthetic_personas persona ON persona.id = tag_preference.persona_id
+		WHERE persona.generator_version = #{generatorVersion}
 	</delete>
 
 	<insert id="insertTagPreferences">
@@ -65,14 +65,14 @@
 			preference_strength
 		)
 		SELECT
-			CAST(source.persona_id AS uuid),
+			UUID_TO_BIN(source.persona_id),
 			tag.id,
 			source.preference_type,
-			CAST(source.preference_strength AS numeric)
+			source.preference_strength
 		FROM (
 			VALUES
 			<foreach collection="rows" item="row" separator=",">
-				(
+				ROW(
 					#{row.personaId},
 					#{row.tagCode},
 					#{row.preferenceType},
@@ -94,7 +94,7 @@
 				row_number() OVER (
 					PARTITION BY enrichment.provider, enrichment.external_place_id
 					ORDER BY
-						enrichment.enriched_at DESC NULLS LAST,
+						enrichment.enriched_at DESC,
 						enrichment.updated_at DESC,
 						enrichment.id
 				) AS version_rank
@@ -109,7 +109,7 @@
 			LIMIT #{limit}
 		)
 		SELECT
-			CAST(enrichment.id AS text) AS enrichment_id,
+			BIN_TO_UUID(enrichment.id) AS enrichment_id,
 			enrichment.provider,
 			enrichment.external_place_id,
 			tag.code AS tag_code,
@@ -143,23 +143,23 @@
 		VALUES
 		<foreach collection="rows" item="row" separator=",">
 			(
-				CAST(#{row.personaId} AS uuid),
+				UUID_TO_BIN(#{row.personaId}),
 				#{row.provider},
 				#{row.externalPlaceId},
 				'SYNTHETIC_PERSONA',
 				#{row.reaction},
-				CAST(#{row.enrichmentId} AS uuid),
+				UUID_TO_BIN(#{row.enrichmentId}),
 				#{row.generatorVersion},
 				#{row.seed},
 				#{row.personaPlaceScore}
 			)
 		</foreach>
-		ON CONFLICT (persona_id, provider, external_place_id, generator_version, seed)
-		DO UPDATE SET
-			source = excluded.source,
-			reaction = excluded.reaction,
-			place_tag_enrichment_id = excluded.place_tag_enrichment_id,
-			persona_place_score = excluded.persona_place_score,
-			generated_at = now()
+		AS new
+		ON DUPLICATE KEY UPDATE
+			source = new.source,
+			reaction = new.reaction,
+			place_tag_enrichment_id = new.place_tag_enrichment_id,
+			persona_place_score = new.persona_place_score,
+			generated_at = NOW(6)
 	</insert>
 </mapper>

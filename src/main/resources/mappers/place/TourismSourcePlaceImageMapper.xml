@@ -25,7 +25,7 @@
 			ai.height
 		FROM tourism_source.attractions a
 		JOIN tourism_source.attraction_images ai ON ai.attraction_no = a.no
-		WHERE CAST(a.content_id AS text) = #{contentId}
+		WHERE CAST(a.content_id AS CHAR) = #{contentId}
 			AND ai.is_active = true
 			AND nullif(ai.public_url, '') IS NOT NULL
 		ORDER BY ai.display_order ASC, ai.created_at ASC, ai.id ASC
@@ -36,7 +36,7 @@
 		WITH target_attraction AS (
 			SELECT no, area_code, si_gun_gu_code
 			FROM tourism_source.attractions
-			WHERE CAST(content_id AS text) = #{contentId}
+			WHERE CAST(content_id AS CHAR) = #{contentId}
 			LIMIT 1
 		),
 		award_candidates AS (

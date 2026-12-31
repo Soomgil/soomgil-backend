@@ -1,0 +1,41 @@
+== place_search_keyword
+-> Limit: 20 row(s)  (cost=23126 rows=20) (actual time=52.9..52.9 rows=20 loops=1)
+    -> Nested loop left join  (cost=23126 rows=50876) (actual time=52.9..52.9 rows=20 loops=1)
+        -> Sort: a.source_modified_at DESC, a.imported_at DESC, a.`no` DESC, limit input to 20 row(s) per chunk  (cost=5320 rows=50876) (actual time=52.8..52.8 rows=20 loops=1)
+            -> Filter: ((lower(a.title) like '%해수욕장%') or (lower(coalesce(a.addr1,'')) like '%해수욕장%') or (lower(coalesce(a.addr2,'')) like '%해수욕장%'))  (cost=5320 rows=50876) (actual time=0.0542..52.7 rows=309 loops=1)
+                -> Table scan on a  (cost=5320 rows=50876) (actual time=0.0316..16.3 rows=50922 loops=1)
+        -> Single-row covering index lookup on ct using PRIMARY (content_type_id=a.content_type_id)  (cost=0.25 rows=1) (actual time=888e-6..912e-6 rows=1 loops=20)
+
+== place_search_count
+-> Aggregate: count(0)  (cost=28214 rows=1) (actual time=50.2..50.2 rows=1 loops=1)
+    -> Nested loop left join  (cost=23126 rows=50876) (actual time=0.0506..50.2 rows=309 loops=1)
+        -> Filter: ((lower(a.title) like '%해수욕장%') or (lower(coalesce(a.addr1,'')) like '%해수욕장%') or (lower(coalesce(a.addr2,'')) like '%해수욕장%'))  (cost=5320 rows=50876) (actual time=0.0445..50.1 rows=309 loops=1)
+            -> Table scan on a  (cost=5320 rows=50876) (actual time=0.0266..14 rows=50922 loops=1)
+        -> Single-row covering index lookup on ct using PRIMARY (content_type_id=a.content_type_id)  (cost=0.25 rows=1) (actual time=215e-6..241e-6 rows=1 loops=309)
+
+== place_region_cast
+-> Limit: 20 row(s)  (cost=5320 rows=20) (actual time=28.6..28.6 rows=20 loops=1)
+    -> Sort: ((nullif(a.first_image1,'') is not null) or (nullif(a.first_image2,'') is not null)) DESC, md5(concat(a.content_id,'seed')), limit input to 20 row(s) per chunk  (cost=5320 rows=50876) (actual time=28.6..28.6 rows=20 loops=1)
+        -> Filter: ((cast(a.area_code as char charset utf8mb4) = '39') and (cast(a.si_gun_gu_code as char charset utf8mb4) = '4'))  (cost=5320 rows=50876) (actual time=0.016..26.4 rows=1380 loops=1)
+            -> Table scan on a  (cost=5320 rows=50876) (actual time=0.0112..21.6 rows=50922 loops=1)
+
+== place_bbox_seoul
+-> Limit: 100 row(s)  (cost=5320 rows=100) (actual time=21.7..21.7 rows=100 loops=1)
+    -> Sort: a.source_modified_at DESC, a.imported_at DESC, a.`no` DESC, limit input to 100 row(s) per chunk  (cost=5320 rows=50876) (actual time=21.7..21.7 rows=100 loops=1)
+        -> Filter: ((a.longitude between 126.9 and 127.1) and (a.latitude between 37.45 and 37.6))  (cost=5320 rows=50876) (actual time=0.0472..20.3 rows=5723 loops=1)
+            -> Table scan on a  (cost=5320 rows=50876) (actual time=0.0229..13.7 rows=50922 loops=1)
+
+== chat_first_page
+-> Limit: 50 row(s)  (cost=73440 rows=50) (actual time=0.0761..0.275 rows=50 loops=1)
+    -> Nested loop inner join  (cost=73440 rows=155024) (actual time=0.0753..0.272 rows=50 loops=1)
+        -> Filter: (m.trip_id = <cache>(uuid_to_bin('00000000-0000-4000-8000-000000000001')))  (cost=19182 rows=155024) (actual time=0.07..0.223 rows=50 loops=1)
+            -> Index lookup on m using idx_chat_trip_chat_messages_trip_created_id (trip_id=uuid_to_bin('00000000-0000-4000-8000-000000000001')) (reverse)  (cost=19182 rows=155024) (actual time=0.0141..0.163 rows=50 loops=1)
+        -> Single-row index lookup on p using PRIMARY (user_id=m.sender_user_id)  (cost=0.25 rows=1) (actual time=799e-6..824e-6 rows=1 loops=50)
+
+== chat_deep_offset_50000
+-> Limit/Offset: 50/50000 row(s)  (cost=73440 rows=50) (actual time=170..170 rows=50 loops=1)
+    -> Nested loop inner join  (cost=73440 rows=155024) (actual time=0.0105..148 rows=50050 loops=1)
+        -> Filter: (m.trip_id = <cache>(uuid_to_bin('00000000-0000-4000-8000-000000000001')))  (cost=19182 rows=155024) (actual time=0.00751..105 rows=50050 loops=1)
+            -> Index lookup on m using idx_chat_trip_chat_messages_trip_created_id (trip_id=uuid_to_bin('00000000-0000-4000-8000-000000000001')) (reverse)  (cost=19182 rows=155024) (actual time=0.0066..101 rows=50050 loops=1)
+        -> Single-row index lookup on p using PRIMARY (user_id=m.sender_user_id)  (cost=0.25 rows=1) (actual time=691e-6..717e-6 rows=1 loops=50050)
+

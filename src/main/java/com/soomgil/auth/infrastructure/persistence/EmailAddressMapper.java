@@ -46,10 +46,10 @@ public interface EmailAddressMapper {
 		""")
 	Optional<EmailAddress> findPrimaryByUserId(@Param("userId") UUID userId);
 
-	@Update("UPDATE auth.user_email_addresses SET verified_at = #{verifiedAt}, updated_at = now() WHERE id = #{id}")
+	@Update("UPDATE auth.user_email_addresses SET verified_at = #{verifiedAt}, updated_at = NOW(6) WHERE id = #{id}")
 	void updateVerifiedAt(@Param("id") UUID id, @Param("verifiedAt") Instant verifiedAt);
 
-	@Update("UPDATE auth.user_email_addresses SET verification_last_sent_at = #{sentAt}, updated_at = now() WHERE id = #{id}")
+	@Update("UPDATE auth.user_email_addresses SET verification_last_sent_at = #{sentAt}, updated_at = NOW(6) WHERE id = #{id}")
 	void updateVerificationLastSentAt(@Param("id") UUID id, @Param("sentAt") Instant sentAt);
 
 	@Select("""

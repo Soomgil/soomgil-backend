@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Update;
+import org.springframework.dao.DuplicateKeyException;
 
 /**
  * planning.trip_notes 테이블 접근 mapper.
@@ -39,9 +40,8 @@ public interface NoteMapper {
 		    #{id}, #{tripId}, #{scopeType}, #{itineraryDayId}, #{content}, 1,
 		    #{actorUserId}, #{actorUserId}, #{now}, #{now}
 		)
-		ON CONFLICT DO NOTHING
 		""")
-	int insert(
+	int insertNew(
 		@Param("id") UUID id,
 		@Param("tripId") UUID tripId,
 		@Param("scopeType") PlanningScopeType scopeType,
@@ -50,6 +50,17 @@ public interface NoteMapper {
 		@Param("actorUserId") UUID actorUserId,
 		@Param("now") Instant now
 	);
+
+	/** 같은 범위의 메모가 이미 있으면 0을 돌려준다. MySQL은 중복 오류가 나도 트랜잭션을 계속 쓸 수 있다. */
+	default int insert(UUID id, UUID tripId, PlanningScopeType scopeType, UUID itineraryDayId, String content,
+		UUID actorUserId, Instant now) {
+		try {
+			return insertNew(id, tripId, scopeType, itineraryDayId, content, actorUserId, now);
+		}
+		catch (DuplicateKeyException alreadyExists) {
+			return 0;
+		}
+	}
 
 	/**
 	 * (trip, scope, day) 조합으로 활성 note를 찾는다.
@@ -66,8 +77,7 @@ public interface NoteMapper {
 		FROM planning.trip_notes
 		WHERE trip_id = #{tripId}
 		  AND scope_type = #{scopeType}
-		  AND itinerary_day_id IS NOT DISTINCT FROM
-		      CAST(#{itineraryDayId,jdbcType=OTHER} AS uuid)
+		  AND itinerary_day_id <=> #{itineraryDayId,jdbcType=BINARY}
 		  AND deleted_at IS NULL
 		""")
 	Optional<NoteRecord> findByTripScopeDay(

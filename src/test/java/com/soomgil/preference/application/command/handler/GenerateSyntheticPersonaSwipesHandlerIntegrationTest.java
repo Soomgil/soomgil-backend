@@ -142,7 +142,7 @@ class GenerateSyntheticPersonaSwipesHandlerIntegrationTest {
 				INSERT INTO preference.place_tag_enrichments (
 					id, provider, external_place_id, status, selected_count, enriched_at
 				)
-				VALUES (?, 'KTO', ?, 'SUCCEEDED', ?, now())
+				VALUES (?, 'KTO', ?, 'SUCCEEDED', ?, NOW(6))
 				""", enrichmentId, "coverage-" + group, chunk.size());
 			for (int index = 0; index < chunk.size(); index++) {
 				jdbcTemplate.update("""
@@ -163,8 +163,8 @@ class GenerateSyntheticPersonaSwipesHandlerIntegrationTest {
 				id, provider, external_place_id, status, selected_count, enriched_at
 			)
 			VALUES
-				(?, 'KTO', '1001', 'SUCCEEDED', 2, now()),
-				(?, 'KTO', '1002', 'SUCCEEDED', 2, now())
+				(?, 'KTO', '1001', 'SUCCEEDED', 2, NOW(6)),
+				(?, 'KTO', '1002', 'SUCCEEDED', 2, NOW(6))
 			""", FIRST_ENRICHMENT_ID, SECOND_ENRICHMENT_ID);
 		jdbcTemplate.update("""
 			INSERT INTO preference.place_tag_enrichment_tags (
@@ -213,8 +213,8 @@ class GenerateSyntheticPersonaSwipesHandlerIntegrationTest {
 				id, user_id, provider, external_place_id, reaction, place_tag_enrichment_id
 			)
 			VALUES (
-				'00000000-0000-0000-0000-000000002203',
-				'00000000-0000-0000-0000-000000002204',
+				UUID_TO_BIN('00000000-0000-0000-0000-000000002203'),
+				UUID_TO_BIN('00000000-0000-0000-0000-000000002204'),
 				'KTO',
 				'1001',
 				'NOPE',
@@ -226,7 +226,7 @@ class GenerateSyntheticPersonaSwipesHandlerIntegrationTest {
 				user_id, provider, external_place_id, reaction, place_tag_enrichment_id
 			)
 			VALUES (
-				'00000000-0000-0000-0000-000000002204',
+				UUID_TO_BIN('00000000-0000-0000-0000-000000002204'),
 				'KTO',
 				'1001',
 				'NOPE',

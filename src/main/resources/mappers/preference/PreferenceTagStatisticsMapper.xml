@@ -14,7 +14,7 @@
 	</resultMap>
 
 	<select id="findActiveSelectableTagIds" resultType="string">
-		SELECT CAST(id AS text)
+		SELECT BIN_TO_UUID(id)
 		FROM preference.preference_tags
 		WHERE tag_type = 'TAG'
 			AND is_active = true
@@ -42,8 +42,8 @@
 
 	<select id="aggregateRealSwipeEventsByTag" resultMap="TagReactionAggregateRowMap">
 		SELECT
-			CAST(tag.tag_id AS text) AS tag_id,
-			count(*) FILTER (WHERE reaction.reaction IN ('LIKE', 'SUPER_LIKE')) AS positive_count,
+			BIN_TO_UUID(tag.tag_id) AS tag_id,
+			COUNT(CASE WHEN reaction.reaction IN ('LIKE', 'SUPER_LIKE') THEN 1 END) AS positive_count,
 			count(*) AS reaction_count
 		FROM preference.user_swipe_events reaction
 		JOIN LATERAL (
@@ -59,7 +59,7 @@
 				)
 			ORDER BY
 				CASE WHEN enrichment.id = reaction.place_tag_enrichment_id THEN 0 ELSE 1 END,
-				enrichment.enriched_at DESC NULLS LAST,
+				enrichment.enriched_at DESC,
 				enrichment.created_at DESC,
 				enrichment.id
 			LIMIT 1
@@ -91,7 +91,7 @@
 					)
 				ORDER BY
 					CASE WHEN enrichment.id = real_event.place_tag_enrichment_id THEN 0 ELSE 1 END,
-					enrichment.enriched_at DESC NULLS LAST,
+					enrichment.enriched_at DESC,
 					enrichment.created_at DESC,
 					enrichment.id
 				LIMIT 1
@@ -121,8 +121,8 @@
 
 	<select id="aggregateSyntheticReactionsByTag" resultMap="TagReactionAggregateRowMap">
 		SELECT
-			CAST(tag.tag_id AS text) AS tag_id,
-			count(*) FILTER (WHERE reaction.reaction IN ('LIKE', 'SUPER_LIKE')) AS positive_count,
+			BIN_TO_UUID(tag.tag_id) AS tag_id,
+			COUNT(CASE WHEN reaction.reaction IN ('LIKE', 'SUPER_LIKE') THEN 1 END) AS positive_count,
 			count(*) AS reaction_count
 		FROM preference.synthetic_swipe_events reaction
 		JOIN preference.place_tag_enrichment_tags tag
@@ -183,7 +183,7 @@
 			started_at
 		)
 		VALUES (
-			CAST(#{id} AS uuid),
+			UUID_TO_BIN(#{id}),
 			#{source},
 			'RUNNING',
 			#{alpha},
@@ -191,7 +191,7 @@
 			#{totalReactionCount},
 			#{positiveReactionCount},
 			false,
-			now()
+			NOW(6)
 		)
 	</insert>
 
@@ -205,8 +205,8 @@
 			reaction_count
 		)
 		VALUES (
-			CAST(#{runId} AS uuid),
-			CAST(#{tagId} AS uuid),
+			UUID_TO_BIN(#{runId}),
+			UUID_TO_BIN(#{tagId}),
 			#{preferenceDiscrimination},
 			#{smoothedPositiveRate},
 			#{positiveCount},
@@ -224,7 +224,7 @@
 		UPDATE preference.tag_statistic_runs
 		SET status = 'SUCCEEDED',
 			is_serving = true,
-			completed_at = now()
-		WHERE id = CAST(#{runId} AS uuid)
+			completed_at = NOW(6)
+		WHERE id = UUID_TO_BIN(#{runId})
 	</update>
 </mapper>

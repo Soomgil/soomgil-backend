@@ -8,6 +8,7 @@ import com.soomgil.place.application.query.dto.PlaceImageCandidate;
 import com.soomgil.place.application.query.dto.PlaceImageCandidateQuery;
 import com.soomgil.place.application.query.dto.PlaceImageCandidateType;
 import java.util.List;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,8 +63,8 @@ class PlaceImageCandidateQueryHandlerIntegrationTest {
 				35.1587,
 				129.1604,
 				'Busan Haeundae-gu',
-				'2026-06-01T00:00:00Z'::timestamptz,
-				'2026-06-02T00:00:00Z'::timestamptz
+				'2026-06-01 00:00:00',
+				'2026-06-02 00:00:00'
 			)
 			""");
 		for (int order = 1; order <= 5; order++) {
@@ -296,7 +297,7 @@ class PlaceImageCandidateQueryHandlerIntegrationTest {
 				created_at,
 				updated_at
 			)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz, ?::timestamptz)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			""",
 			id,
 			awardYear,
@@ -306,8 +307,8 @@ class PlaceImageCandidateQueryHandlerIntegrationTest {
 			publicUrl,
 			uploadStatus,
 			rightsStatus,
-			createdAt,
-			createdAt
+			OffsetDateTime.parse(createdAt),
+			OffsetDateTime.parse(createdAt)
 		);
 	}
 

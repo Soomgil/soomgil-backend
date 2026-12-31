@@ -29,11 +29,11 @@ public interface UserAccountCommandMapper {
 		UPDATE auth.users
 		SET status = 'DELETED',
 		    status_reason = 'User deleted account',
-		    status_changed_at = now(),
+		    status_changed_at = NOW(6),
 		    deletion_requested_at = #{deletedAt},
 		    deletion_scheduled_at = NULL,
 		    deleted_at = #{deletedAt},
-		    updated_at = now()
+		    updated_at = NOW(6)
 		WHERE id = #{userId} AND status = 'ACTIVE'
 		""")
 	int markDeleted(
@@ -72,14 +72,14 @@ public interface UserAccountCommandMapper {
 
 	@Update("""
 		UPDATE auth.user_email_addresses
-		SET email = 'deleted+' || id::text || '@deleted.invalid',
-		    normalized_email = 'deleted+' || id::text || '@deleted.invalid',
+		SET email = CONCAT('deleted+', BIN_TO_UUID(id), '@deleted.invalid'),
+		    normalized_email = CONCAT('deleted+', BIN_TO_UUID(id), '@deleted.invalid'),
 		    is_primary = false,
 		    verified_at = NULL,
 		    verification_last_sent_at = NULL,
 		    removed_at = #{deletedAt},
 		    removed_reason = 'ACCOUNT_DELETED',
-		    updated_at = now()
+		    updated_at = NOW(6)
 		WHERE user_id = #{userId}
 		""")
 	void anonymizeEmailAddresses(@Param("userId") UUID userId, @Param("deletedAt") OffsetDateTime deletedAt);
@@ -91,7 +91,7 @@ public interface UserAccountCommandMapper {
 		    profile_media_file_id = NULL,
 		    bio = NULL,
 		    profile_visibility = 'PRIVATE',
-		    updated_at = now()
+		    updated_at = NOW(6)
 		WHERE user_id = #{userId}
 		""")
 	void anonymizeProfile(@Param("userId") UUID userId);
@@ -101,7 +101,7 @@ public interface UserAccountCommandMapper {
 		SET marketing_email_opt_in = false,
 		    marketing_email_opted_out_at = #{deletedAt},
 		    trip_invite_email_opt_in = false,
-		    updated_at = now()
+		    updated_at = NOW(6)
 		WHERE user_id = #{userId}
 		""")
 	void disableEmailSettings(@Param("userId") UUID userId, @Param("deletedAt") OffsetDateTime deletedAt);

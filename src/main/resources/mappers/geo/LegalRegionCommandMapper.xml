@@ -38,18 +38,19 @@
       #{region.active},
       #{region.syncedAt}
     )
-    ON CONFLICT (code) DO UPDATE SET
-      name = EXCLUDED.name,
-      full_name = EXCLUDED.full_name,
-      level = EXCLUDED.level,
-      parent_code = EXCLUDED.parent_code,
-      sido_code = EXCLUDED.sido_code,
-      sigungu_code = EXCLUDED.sigungu_code,
-      eupmyeondong_code = EXCLUDED.eupmyeondong_code,
-      raw_status = EXCLUDED.raw_status,
-      is_active = EXCLUDED.is_active,
-      synced_at = EXCLUDED.synced_at,
-      updated_at = now()
+    AS new
+    ON DUPLICATE KEY UPDATE
+      name = new.name,
+      full_name = new.full_name,
+      level = new.level,
+      parent_code = new.parent_code,
+      sido_code = new.sido_code,
+      sigungu_code = new.sigungu_code,
+      eupmyeondong_code = new.eupmyeondong_code,
+      raw_status = new.raw_status,
+      is_active = new.is_active,
+      synced_at = new.synced_at,
+      updated_at = NOW(6)
   </insert>
 
   <insert id="insertSyncLog">
