@@ -41,6 +41,6 @@ public interface OAuthIdentityMapper {
 		@Param("providerDisplayName") String providerDisplayName
 	);
 
-	@Update("UPDATE auth.user_auth_identities SET last_login_at = #{lastLoginAt}, updated_at = now() WHERE id = #{id}")
+	@Update("UPDATE auth.user_auth_identities SET last_login_at = #{lastLoginAt}, updated_at = NOW(6) WHERE id = #{id}")
 	void updateLastLoginAt(@Param("id") UUID id, @Param("lastLoginAt") Instant lastLoginAt);
 }

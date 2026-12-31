@@ -74,7 +74,7 @@ public interface CommunityThreadMapper {
 		  AND author_user_id = #{authorUserId}
 		</if>
 		<if test="query != null and query != ''">
-		  AND content ILIKE ('%' || #{query} || '%')
+		  AND content COLLATE utf8mb4_0900_as_ci LIKE CONCAT('%', #{query}, '%')
 		</if>
 		ORDER BY created_at DESC, id DESC
 		LIMIT #{size} OFFSET #{offset}
@@ -104,7 +104,7 @@ public interface CommunityThreadMapper {
 		  AND author_user_id = #{authorUserId}
 		</if>
 		<if test="query != null and query != ''">
-		  AND content ILIKE ('%' || #{query} || '%')
+		  AND content COLLATE utf8mb4_0900_as_ci LIKE CONCAT('%', #{query}, '%')
 		</if>
 		</script>
 		""")

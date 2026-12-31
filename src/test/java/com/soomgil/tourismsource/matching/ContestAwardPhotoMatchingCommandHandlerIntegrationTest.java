@@ -130,7 +130,7 @@ class ContestAwardPhotoMatchingCommandHandlerIntegrationTest {
 				gugun_code,
 				alias_type
 			)
-			VALUES ('00000000-0000-0000-0000-000000000401', ?, ?, ?, ?, 'MANUAL')
+			VALUES (UUID_TO_BIN('00000000-0000-0000-0000-000000000401'), ?, ?, ?, ?, 'MANUAL')
 			""",
 			alias,
 			normalizedAlias,
@@ -153,7 +153,7 @@ class ContestAwardPhotoMatchingCommandHandlerIntegrationTest {
 				upload_status,
 				rights_status
 			)
-			VALUES (?, 2026, 1, ?, ?, ?, 'awards/' || ?, 'https://cdn.soomgil.example.com/awards/' || ?, 'UPLOADED', 'APPROVED')
+			VALUES (?, 2026, 1, ?, ?, ?, CONCAT('awards/', ?), CONCAT('https://cdn.soomgil.example.com/awards/', ?), 'UPLOADED', 'APPROVED')
 			""",
 			PHOTO_ID,
 			title,

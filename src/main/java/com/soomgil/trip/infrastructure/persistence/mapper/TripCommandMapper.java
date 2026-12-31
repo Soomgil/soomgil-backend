@@ -120,7 +120,17 @@ public interface TripCommandMapper {
 	);
 
 	/** 활성 멤버십을 탈퇴 처리하고 실제로 변경된 여행방 ID를 반환한다. */
-	List<UUID> leaveAllActiveMemberships(
+	default List<UUID> leaveAllActiveMemberships(UUID userId, Instant leftAt) {
+		List<UUID> tripIds = findActiveMembershipTripIdsForUpdate(userId);
+		if (!tripIds.isEmpty()) {
+			updateActiveMembershipsToLeft(userId, leftAt);
+		}
+		return tripIds;
+	}
+
+	List<UUID> findActiveMembershipTripIdsForUpdate(@Param("userId") UUID userId);
+
+	int updateActiveMembershipsToLeft(
 		@Param("userId") UUID userId,
 		@Param("leftAt") Instant leftAt
 	);

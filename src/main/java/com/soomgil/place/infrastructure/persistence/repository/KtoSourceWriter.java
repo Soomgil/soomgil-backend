@@ -28,37 +28,39 @@ public class KtoSourceWriter {
             Integer id=integer(item,"contentid");
             if (id==null) id=parameterId(uri);
             if (id==null) continue;
-            jdbc.query("SELECT pg_advisory_xact_lock(?)", (rs,row)->true, id.longValue());
+            boolean stored=!jdbc.queryForList("SELECT no FROM tourism_source.attractions WHERE content_id=? FOR UPDATE",Integer.class,id).isEmpty();
             String title=text(item,"title");
             if (title!=null) {
                 Integer type=integer(item,"contenttypeid");
-                if (type!=null) jdbc.update("INSERT INTO tourism_source.contenttypes VALUES (?,?) ON CONFLICT DO NOTHING",type,TYPES.getOrDefault(type,"기타"));
-                jdbc.update("""
-                    INSERT INTO tourism_source.attractions(content_id,title,content_type_id,area_code,si_gun_gu_code,
-                      first_image1,first_image2,latitude,longitude,tel,addr1,addr2,overview,source_modified_at)
+                if (type!=null) jdbc.update("INSERT INTO tourism_source.contenttypes VALUES (?,?) ON DUPLICATE KEY UPDATE content_type_id=content_type_id",type,TYPES.getOrDefault(type,"기타"));
+                Object[] values={title,type,integer(item,"areacode"),integer(item,"sigungucode"),image(item,"firstimage"),image(item,"firstimage2"),
+                    number(item,"mapy"),number(item,"mapx"),text(item,"tel"),text(item,"addr1"),text(item,"addr2"),text(item,"overview"),modified(text(item,"modifiedtime"))};
+                // 다른 서버가 먼저 저장했으면 그 행의 잠금을 기다린 뒤 아래 UPDATE에서 합친다.
+                if (!stored) jdbc.update("""
+                    INSERT INTO tourism_source.attractions(title,content_type_id,area_code,si_gun_gu_code,
+                      first_image1,first_image2,latitude,longitude,tel,addr1,addr2,overview,source_modified_at,content_id)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                    ON CONFLICT(content_id) DO UPDATE SET
-                      title=excluded.title,
-                      content_type_id=coalesce(excluded.content_type_id,attractions.content_type_id),
-                      area_code=coalesce(excluded.area_code,attractions.area_code),si_gun_gu_code=coalesce(excluded.si_gun_gu_code,attractions.si_gun_gu_code),
-                      first_image1=coalesce(excluded.first_image1,attractions.first_image1),first_image2=coalesce(excluded.first_image2,attractions.first_image2),
-                      latitude=coalesce(excluded.latitude,attractions.latitude),longitude=coalesce(excluded.longitude,attractions.longitude),
-                      tel=coalesce(excluded.tel,attractions.tel),addr1=coalesce(excluded.addr1,attractions.addr1),addr2=coalesce(excluded.addr2,attractions.addr2),
-                      overview=coalesce(excluded.overview,attractions.overview),
-                      source_modified_at=coalesce(excluded.source_modified_at,attractions.source_modified_at),imported_at=now()
-                    WHERE attractions.source_modified_at IS NULL
-                       OR excluded.source_modified_at>=attractions.source_modified_at
-                       OR attractions.first_image1 LIKE 'https://picsum.photos/%'
-                    """,id,title,type,integer(item,"areacode"),integer(item,"sigungucode"),image(item,"firstimage"),image(item,"firstimage2"),
-                    number(item,"mapy"),number(item,"mapx"),text(item,"tel"),text(item,"addr1"),text(item,"addr2"),text(item,"overview"),modified(text(item,"modifiedtime")));
+                    ON DUPLICATE KEY UPDATE content_id=attractions.content_id
+                    """,with(values,id));
+                // upsert의 대입은 왼쪽부터 차례로 반영된다. 갱신 조건이 바뀐 값을 읽지 않도록 WHERE가 있는 UPDATE로 나눴다.
+                jdbc.update("""
+                    UPDATE tourism_source.attractions SET
+                      title=?,content_type_id=coalesce(?,content_type_id),
+                      area_code=coalesce(?,area_code),si_gun_gu_code=coalesce(?,si_gun_gu_code),
+                      first_image1=coalesce(?,first_image1),first_image2=coalesce(?,first_image2),
+                      latitude=coalesce(?,latitude),longitude=coalesce(?,longitude),
+                      tel=coalesce(?,tel),addr1=coalesce(?,addr1),addr2=coalesce(?,addr2),
+                      overview=coalesce(?,overview),source_modified_at=coalesce(?,source_modified_at),imported_at=NOW(6)
+                    WHERE content_id=? AND (source_modified_at IS NULL OR ?>=source_modified_at
+                       OR first_image1 LIKE 'https://picsum.photos/%')
+                    """,with(values,id,values[values.length-1]));
                 // 수정 시각이 없는 응답도 누락된 소개만 보완할 수 있다.
                 jdbc.update("UPDATE tourism_source.attractions SET overview=? WHERE content_id=? AND nullif(overview,'') IS NULL",text(item,"overview"),id);
 				if (image(item, "firstimage") != null) {
 					jdbc.update("""
-						DELETE FROM tourism_source.attraction_images image
-						USING tourism_source.attractions attraction
-						WHERE image.attraction_no = attraction.no
-						  AND attraction.content_id = ?
+						DELETE image FROM tourism_source.attraction_images image
+						JOIN tourism_source.attractions attraction ON attraction.no = image.attraction_no
+						WHERE attraction.content_id = ?
 						  AND image.public_url LIKE 'https://picsum.photos/%'
 						""", id);
 				}
@@ -72,11 +74,16 @@ public class KtoSourceWriter {
 			if (imageUrl!=null) {
                 jdbc.update("""
                     INSERT INTO tourism_source.attraction_images(id,attraction_no,source_provider,source_type,original_url,public_url,display_order)
-                    SELECT ?,a.no,'KTO','TOUR_API',?,?,100 FROM tourism_source.attractions a
+                    SELECT UUID_TO_BIN(?),a.no,'KTO','TOUR_API',?,?,100 FROM tourism_source.attractions a
                     WHERE a.content_id=? AND NOT EXISTS(SELECT 1 FROM tourism_source.attraction_images i WHERE i.attraction_no=a.no AND i.public_url=?)
-					""",UUID.randomUUID(),imageUrl,imageUrl,id,imageUrl);
+					""",UUID.randomUUID().toString(),imageUrl,imageUrl,id,imageUrl);
             }
         }
+    }
+    private static Object[] with(Object[] values,Object... rest) {
+        Object[] all=java.util.Arrays.copyOf(values,values.length+rest.length);
+        System.arraycopy(rest,0,all,values.length,rest.length);
+        return all;
     }
     private static String text(JsonNode n,String key) { String v=n.path(key).asText("").strip();return v.isEmpty()?null:v; }
 	private static String image(JsonNode n, String key) {

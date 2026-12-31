@@ -170,7 +170,7 @@ class RecalculateTagStatisticsCommandHandlerIntegrationTest {
 			INSERT INTO preference.place_tag_enrichments (
 				id, provider, external_place_id, status, selected_count, enriched_at
 			)
-			VALUES (?, 'KTO', ?, 'SUCCEEDED', 1, now())
+			VALUES (?, 'KTO', ?, 'SUCCEEDED', 1, NOW(6))
 			""", enrichmentId, externalPlaceId);
 		jdbcTemplate.update("""
 			INSERT INTO preference.place_tag_enrichment_tags (

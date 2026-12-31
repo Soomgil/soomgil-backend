@@ -34,9 +34,13 @@ spring:
             model: ${GMS_CHAT_MODEL:gpt-5.5}
             temperature: 0.3
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:soomgil}
+    # 시각은 UTC로 주고받고, 문자열 비교는 테이블과 같은 대소문자 구분 규칙을 쓴다.
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:soomgil}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_bin
     username: ${DB_USERNAME:soomgil}
     password: ${DB_PASSWORD:change-me}
+    hikari:
+      # MySQL 기본값은 REPEATABLE READ다. 기존 동작(PostgreSQL READ COMMITTED)을 유지하고 불필요한 갭 락을 줄인다.
+      transaction-isolation: ${DB_TRANSACTION_ISOLATION:TRANSACTION_READ_COMMITTED}
   data:
     redis:
       host: ${REDIS_HOST:localhost}

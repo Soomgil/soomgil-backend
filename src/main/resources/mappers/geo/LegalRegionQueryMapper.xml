@@ -7,7 +7,7 @@
     FROM geo.legal_regions
     WHERE 1 = 1
     <if test="query != null">
-      AND (name ILIKE concat('%', #{query}, '%') OR full_name ILIKE concat('%', #{query}, '%'))
+      AND (name COLLATE utf8mb4_0900_as_ci LIKE concat('%', #{query}, '%') OR full_name COLLATE utf8mb4_0900_as_ci LIKE concat('%', #{query}, '%'))
     </if>
     <if test="level != null">
       AND level = #{level}

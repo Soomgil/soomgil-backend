@@ -31,11 +31,11 @@
 
 	<select id="findTagsByCodes" resultMap="PreferenceTagLookupRowMap">
 		SELECT
-			CAST(tag.id AS text) AS id,
+			BIN_TO_UUID(tag.id) AS id,
 			tag.code,
 			(tag.is_active AND tag.is_selectable AND tag.tag_type = 'TAG') AS active_selectable,
 			coalesce(statistic.preference_discrimination, 0.5) AS preference_discrimination,
-			CAST(serving_run.id AS text) AS tag_statistic_run_id
+			BIN_TO_UUID(serving_run.id) AS tag_statistic_run_id
 		FROM preference.preference_tags tag
 		LEFT JOIN preference.tag_statistic_runs serving_run
 			ON serving_run.is_serving = true
@@ -67,7 +67,7 @@
 			enriched_at
 		)
 		VALUES (
-			CAST(#{id} AS uuid),
+			UUID_TO_BIN(#{id}),
 			#{provider},
 			#{externalPlaceId},
 			#{sourceModifiedAt},
@@ -78,10 +78,10 @@
 			#{promptVersion},
 			#{tagDictionaryVersion},
 			#{selectionPolicyVersion},
-			CAST(#{tagStatisticRunId} AS uuid),
+			UUID_TO_BIN(#{tagStatisticRunId}),
 			#{candidateCount},
 			#{selectedCount},
-			now()
+			NOW(6)
 		)
 	</insert>
 
@@ -98,10 +98,10 @@
 			rationale
 		)
 		VALUES (
-			CAST(#{id} AS uuid),
-			CAST(#{enrichmentId} AS uuid),
+			UUID_TO_BIN(#{id}),
+			UUID_TO_BIN(#{enrichmentId}),
 			#{candidateCode},
-			CAST(#{matchedTagId} AS uuid),
+			UUID_TO_BIN(#{matchedTagId}),
 			#{confidence},
 			#{weight},
 			#{selectionScore},
@@ -123,14 +123,14 @@
 			rationale
 		)
 		VALUES (
-			CAST(#{enrichmentId} AS uuid),
-			CAST(#{tagId} AS uuid),
+			UUID_TO_BIN(#{enrichmentId}),
+			UUID_TO_BIN(#{tagId}),
 			#{confidence},
 			#{weight},
 			#{preferenceDiscriminationSnapshot},
 			#{selectionScore},
 			#{rankOrder},
-			CAST(#{tagStatisticRunId} AS uuid),
+			UUID_TO_BIN(#{tagStatisticRunId}),
 			#{rationale}
 		)
 	</insert>

@@ -32,7 +32,7 @@ public interface HashtagMapper {
 	@Insert("""
 		INSERT INTO community.hashtags (id, name, normalized_name, usage_count, created_at, updated_at)
 		VALUES (#{id}, #{name}, #{normalizedName}, 0, #{now}, #{now})
-		ON CONFLICT (normalized_name) DO NOTHING
+		ON DUPLICATE KEY UPDATE normalized_name = normalized_name
 		""")
 	void insertOrIgnore(
 		@Param("id") UUID id,

@@ -4,6 +4,7 @@ import com.soomgil.preference.infrastructure.persistence.row.UserPlaceVoteEviden
 import com.soomgil.preference.infrastructure.persistence.row.UserTagVoteEvidenceRow;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.springframework.dao.DuplicateKeyException;
 
 /**
  * TRIP_VOTE 취향 근거 SQL mapper.
@@ -28,20 +29,29 @@ public interface PreferenceTripVoteMapper {
 		    sticker_count, source, place_tag_enrichment_id, evidence_units, calculation_version
 		)
 		VALUES (
-		    CAST(#{id} AS uuid),
-		    CAST(#{voteSessionId} AS uuid),
-		    CAST(#{userId} AS uuid),
+		    UUID_TO_BIN(#{id}),
+		    UUID_TO_BIN(#{voteSessionId}),
+		    UUID_TO_BIN(#{userId}),
 		    #{provider},
 		    #{externalPlaceId},
 		    #{stickerCount},
 		    #{source},
-		    CAST(#{placeTagEnrichmentId} AS uuid),
+		    UUID_TO_BIN(#{placeTagEnrichmentId}),
 		    #{evidenceUnits},
 		    #{calculationVersion}
 		)
-		ON CONFLICT (vote_session_id, user_id, provider, external_place_id) DO NOTHING
 		""")
-	int insertEvidenceIfAbsent(UserPlaceVoteEvidenceInsertRow row);
+	int insertEvidence(UserPlaceVoteEvidenceInsertRow row);
+
+	/** 이미 반영한 투표면 0을 돌려준다. INSERT IGNORE는 외래 키 오류까지 숨기므로 쓰지 않는다. */
+	default int insertEvidenceIfAbsent(UserPlaceVoteEvidenceInsertRow row) {
+		try {
+			return insertEvidence(row);
+		}
+		catch (DuplicateKeyException alreadyApplied) {
+			return 0;
+		}
+	}
 
 	/**
 	 * 사용자 태그 projection에 투표 근거를 가산한다.
@@ -60,8 +70,8 @@ public interface PreferenceTripVoteMapper {
 		    vote_evidence, vote_place_count
 		)
 		VALUES (
-		    CAST(#{userId} AS uuid),
-		    CAST(#{tagId} AS uuid),
+		    UUID_TO_BIN(#{userId}),
+		    UUID_TO_BIN(#{tagId}),
 		    #{evidence},
 		    0,
 		    0.5,
@@ -72,12 +82,12 @@ public interface PreferenceTripVoteMapper {
 		    #{evidence},
 		    1
 		)
-		ON CONFLICT (user_id, tag_id)
-		DO UPDATE SET
-		    positive_evidence = preference.user_preference_tag_weights.positive_evidence + EXCLUDED.positive_evidence,
-		    vote_evidence = preference.user_preference_tag_weights.vote_evidence + EXCLUDED.vote_evidence,
+		AS new
+		ON DUPLICATE KEY UPDATE
+		    positive_evidence = preference.user_preference_tag_weights.positive_evidence + new.positive_evidence,
+		    vote_evidence = preference.user_preference_tag_weights.vote_evidence + new.vote_evidence,
 		    vote_place_count = preference.user_preference_tag_weights.vote_place_count + 1,
-		    updated_at = now()
+		    updated_at = NOW(6)
 		""")
 	void addUserTagVoteEvidence(UserTagVoteEvidenceRow row);
 }

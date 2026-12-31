@@ -65,8 +65,7 @@ public interface ChecklistMapper {
 		FROM planning.checklists
 		WHERE trip_id = #{tripId}
 		  AND scope_type = #{scopeType}
-		  AND itinerary_day_id IS NOT DISTINCT FROM
-		      CAST(#{itineraryDayId,jdbcType=OTHER} AS uuid)
+		  AND itinerary_day_id <=> #{itineraryDayId,jdbcType=BINARY}
 		  AND deleted_at IS NULL
 		""")
 	Optional<ChecklistRecord> findByTripScopeDay(
@@ -93,7 +92,7 @@ public interface ChecklistMapper {
 		  AND deleted_at IS NULL
 		<if test="scopeType != null">AND scope_type = #{scopeType}</if>
 		<if test="itineraryDayId != null">AND itinerary_day_id = #{itineraryDayId}</if>
-		ORDER BY scope_type, COALESCE(itinerary_day_id, '00000000-0000-0000-0000-000000000000'::uuid)
+		ORDER BY scope_type, itinerary_day_id
 		</script>
 		""")
 	List<ChecklistRecord> findByTripIdWithFilters(

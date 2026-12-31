@@ -41,7 +41,7 @@
 			ORDER BY ai.display_order ASC, ai.created_at ASC
 			LIMIT 1
 		) image ON true
-		WHERE CAST(a.content_id AS text) = #{contentId}
+		WHERE CAST(a.content_id AS CHAR) = #{contentId}
 		LIMIT 1
 	</select>
 </mapper>

@@ -338,6 +338,7 @@ public interface VoteSessionMapper {
 		SELECT id, vote_session_id, participant_id, candidate_id, sticker_count
 		FROM voting.vote_stickers
 		WHERE participant_id = #{participantId}
+		ORDER BY created_at, candidate_id
 		""")
 	List<VoteStickerRecord> findStickersByParticipant(@Param("participantId") UUID participantId);
 
@@ -351,6 +352,7 @@ public interface VoteSessionMapper {
 		SELECT id, vote_session_id, participant_id, candidate_id, sticker_count
 		FROM voting.vote_stickers
 		WHERE vote_session_id = #{sessionId}
+		ORDER BY created_at, candidate_id
 		""")
 	List<VoteStickerRecord> findStickersBySession(@Param("sessionId") UUID sessionId);
 
@@ -365,7 +367,7 @@ public interface VoteSessionMapper {
 		    vote_session_id, candidate_id, itinerary_item_id, outcome, created_at
 		)
 		VALUES (#{link.voteSessionId}, #{link.candidateId}, #{link.itineraryItemId}, #{link.outcome}, #{now})
-		ON CONFLICT (vote_session_id, candidate_id) DO NOTHING
+		ON DUPLICATE KEY UPDATE vote_session_id = vote_session_id
 		""")
 	void insertItineraryLinkIfAbsent(@Param("link") VoteItineraryLinkRecord link, @Param("now") Instant now);
 
@@ -379,6 +381,7 @@ public interface VoteSessionMapper {
 		SELECT vote_session_id, candidate_id, itinerary_item_id, outcome
 		FROM voting.vote_session_itinerary_links
 		WHERE vote_session_id = #{sessionId}
+		ORDER BY created_at, candidate_id
 		""")
 	List<VoteItineraryLinkRecord> findItineraryLinks(@Param("sessionId") UUID sessionId);
 	/**

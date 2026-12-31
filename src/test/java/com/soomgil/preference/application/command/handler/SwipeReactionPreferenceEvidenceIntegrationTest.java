@@ -49,7 +49,7 @@ class SwipeReactionPreferenceEvidenceIntegrationTest {
 			INSERT INTO preference.place_tag_enrichments (
 				id, provider, external_place_id, status, selected_count, enriched_at
 			)
-			VALUES (?, 'KTO', '126508', 'SUCCEEDED', 2, now())
+			VALUES (?, 'KTO', '126508', 'SUCCEEDED', 2, NOW(6))
 			""", ENRICHMENT_ID);
 		jdbcTemplate.update("""
 			INSERT INTO preference.place_tag_enrichment_tags (
@@ -125,7 +125,7 @@ class SwipeReactionPreferenceEvidenceIntegrationTest {
 		jdbcTemplate.update("""
 			INSERT INTO preference.place_tag_enrichments (
 				id, provider, external_place_id, status, selected_count, enriched_at
-			) VALUES (?, 'KTO', '126508', 'SUCCEEDED', 1, now() + interval '1 second')
+			) VALUES (?, 'KTO', '126508', 'SUCCEEDED', 1, NOW(6) + INTERVAL 1 SECOND)
 			""", refreshedEnrichmentId);
 		jdbcTemplate.update("""
 			INSERT INTO preference.place_tag_enrichment_tags (

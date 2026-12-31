@@ -15,7 +15,7 @@ public interface AiChatMapper {
 	@Insert("""
 		INSERT INTO ai.ai_chat_sessions (id, trip_id, status, created_at, updated_at)
 		VALUES (#{id}, #{tripId}, 'ACTIVE', #{createdAt}, #{createdAt})
-		ON CONFLICT (trip_id) DO NOTHING
+		ON DUPLICATE KEY UPDATE trip_id = trip_id
 		""")
 	void insertSessionIfAbsent(@Param("id") UUID id, @Param("tripId") UUID tripId, @Param("createdAt") Instant createdAt);
 
@@ -79,7 +79,7 @@ public interface AiChatMapper {
 		  websocket_session_id, tool_name, execution_policy, arguments, status, version_before, created_at
 		) VALUES (
 		  #{id}, #{sessionId}, #{tripId}, #{requestMessageId}, #{userId},
-		  #{websocketSessionId}, #{toolName}, #{executionPolicy}, #{argumentsJson}::jsonb, 'REQUESTED', #{versionBefore}, #{createdAt}
+		  #{websocketSessionId}, #{toolName}, #{executionPolicy}, CAST(#{argumentsJson} AS JSON), 'REQUESTED', #{versionBefore}, #{createdAt}
 		)
 		""")
 	void insertToolCall(
@@ -92,7 +92,7 @@ public interface AiChatMapper {
 	);
 
 	@Update("""
-		UPDATE ai.ai_tool_calls SET result = #{resultJson}::jsonb, status = 'SUCCEEDED',
+		UPDATE ai.ai_tool_calls SET result = CAST(#{resultJson} AS JSON), status = 'SUCCEEDED',
 		       version_after = #{versionAfter}, undo_redo_available = #{undoAvailable}, completed_at = #{completedAt}
 		WHERE id = #{id}
 		""")

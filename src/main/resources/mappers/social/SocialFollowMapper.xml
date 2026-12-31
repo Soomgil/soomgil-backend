@@ -36,8 +36,8 @@
   <insert id="upsert">
     INSERT INTO social.user_follows (follower_user_id, following_user_id, status, created_at, updated_at, deleted_at)
     VALUES (#{followerId}, #{followingId}, #{status}, #{now}, #{now}, NULL)
-    ON CONFLICT (follower_user_id, following_user_id) DO UPDATE
-    SET status = EXCLUDED.status, updated_at = EXCLUDED.updated_at, deleted_at = NULL
+    AS new
+    ON DUPLICATE KEY UPDATE status = new.status, updated_at = new.updated_at, deleted_at = NULL
   </insert>
 
   <select id="find" resultMap="followMap">

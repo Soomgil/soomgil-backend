@@ -21,7 +21,7 @@
       sort_order
     FROM itinerary.itinerary_days
     WHERE trip_id = #{tripId}
-    ORDER BY sort_order ASC, day_number ASC NULLS LAST, id ASC
+    ORDER BY sort_order ASC, day_number IS NULL, day_number ASC, id ASC
   </select>
 
   <select id="findItems" resultType="com.soomgil.itinerary.infrastructure.persistence.row.ItineraryItemRow">
@@ -53,7 +53,7 @@
       provider,
       provider_profile,
       geometry_format,
-      geometry::text AS geometry,
+      geometry,
       distance_meters,
       duration_seconds,
       confidence
@@ -69,12 +69,12 @@
       itinerary_day_id,
       drawing_type,
       geometry_format,
-      geometry::text AS geometry,
-      style::text AS style,
+      geometry,
+      style,
       label,
       media_file_id,
       sticker_code,
-      transform::text AS transform,
+      transform,
       sort_order,
       version
     FROM itinerary.map_drawings

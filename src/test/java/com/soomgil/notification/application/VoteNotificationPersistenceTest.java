@@ -1,55 +1,65 @@
 package com.soomgil.notification.application;
 
-import com.soomgil.notification.infrastructure.persistence.NotificationMapper;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Instant;
-import java.sql.Timestamp;
-import java.util.Map;
-import java.util.UUID;
-import org.apache.ibatis.annotations.Insert;
-import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 실제 PostgreSQL에서 알림 수신 범위와 세션별 중복 방지를 확인한다. */
-@Testcontainers
-class VoteNotificationPersistenceTest {
-    @Container static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+import com.soomgil.TestcontainersConfiguration;
+import com.soomgil.notification.infrastructure.persistence.NotificationMapper;
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
-    @Test void storesOnlyActiveParticipantsAndDeduplicatesEachEvent() throws Exception {
-        var ds = new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
-        var jdbc = new JdbcTemplate(ds);
-        jdbc.execute("CREATE SCHEMA auth; CREATE SCHEMA trip; CREATE SCHEMA voting;");
-        jdbc.execute("CREATE TABLE auth.users(id uuid PRIMARY KEY);");
-        jdbc.execute("CREATE TABLE trip.trips(id uuid PRIMARY KEY, title text, status text);");
-        jdbc.execute("CREATE TABLE trip.trip_members(trip_id uuid, user_id uuid, status text);");
-        jdbc.execute("CREATE TABLE voting.vote_sessions(id uuid PRIMARY KEY, trip_id uuid, created_by_user_id uuid);");
-        jdbc.execute("CREATE TABLE voting.vote_session_participants(vote_session_id uuid, user_id uuid);");
-        jdbc.execute(Files.readString(Path.of("src/main/resources/db/migration/V22__create_notification_schema.sql")));
-        UUID trip = UUID.randomUUID(), session = UUID.randomUUID(), owner = UUID.randomUUID();
-        jdbc.update("INSERT INTO trip.trips VALUES (?, '부산 여행', 'ACTIVE')", trip);
-        jdbc.update("INSERT INTO voting.vote_sessions VALUES (?, ?, ?)", session, trip, owner);
-        for (int i = 0; i < 4; i++) {
-            UUID user = i == 0 ? owner : UUID.randomUUID();
-            jdbc.update("INSERT INTO auth.users VALUES (?)", user);
-            jdbc.update("INSERT INTO trip.trip_members VALUES (?, ?, ?)", trip, user, i == 2 ? "LEFT" : "ACTIVE");
-            if (i < 3) jdbc.update("INSERT INTO voting.vote_session_participants VALUES (?, ?)", session, user);
-        }
-        var method = NotificationMapper.class.getMethod("insertVoteNotifications", UUID.class, UUID.class, String.class, String.class, Instant.class);
-        String sql = String.join(" ", method.getAnnotation(Insert.class).value()).replaceAll("#\\{(\\w+)\\}", ":$1");
-        var named = new NamedParameterJdbcTemplate(ds);
-        for (String type : new String[]{"VOTE_STARTED", "VOTE_STARTED", "VOTE_COMPLETED", "VOTE_COMPLETED"}) {
-            named.update(sql, Map.of("tripId", trip, "sessionId", session, "type", type, "title", "투표 알림", "createdAt", Timestamp.from(Instant.now())));
-        }
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM notification.notifications", Integer.class)).isEqualTo(4);
-        assertThat(jdbc.queryForObject("SELECT count(DISTINCT recipient_user_id) FROM notification.notifications", Integer.class)).isEqualTo(2);
-        assertThat(jdbc.queryForList("SELECT payload->>'route' FROM notification.notifications", String.class))
-            .allMatch(route -> route.equals("/trips/" + trip + "/route?vote=1&voteSession=" + session));
-    }
+/** 실제 MySQL에서 알림 수신 범위와 세션별 중복 방지를 확인한다. */
+@SpringBootTest
+@Transactional
+@Import(TestcontainersConfiguration.class)
+class VoteNotificationPersistenceTest {
+
+	@Autowired
+	private NotificationMapper mapper;
+
+	@Autowired
+	private JdbcTemplate jdbc;
+
+	@Test
+	void storesOnlyActiveParticipantsAndDeduplicatesEachEvent() {
+		UUID trip = UUID.randomUUID();
+		UUID session = UUID.randomUUID();
+		UUID owner = UUID.randomUUID();
+		UUID[] users = {owner, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()};
+		for (UUID user : users) {
+			jdbc.update("INSERT INTO auth.users(id) VALUES (?)", user);
+		}
+		jdbc.update("INSERT INTO trip.trips(id, owner_user_id, title, status, created_at, updated_at) VALUES (?, ?, '부산 여행', 'ACTIVE', NOW(6), NOW(6))", trip, owner);
+		jdbc.update("""
+			INSERT INTO voting.vote_sessions(id, trip_id, created_by_user_id, status, sticker_allowance, selection_count, candidate_count)
+			VALUES (?, ?, ?, 'OPEN', 1, 1, 1)
+			""", session, trip, owner);
+		for (int i = 0; i < users.length; i++) {
+			jdbc.update("INSERT INTO trip.trip_members(id, trip_id, user_id, role, status, joined_at) VALUES (?, ?, ?, 'MEMBER', ?, NOW(6))",
+				UUID.randomUUID(), trip, users[i], i == 2 ? "LEFT" : "ACTIVE");
+			if (i < 3) {
+				jdbc.update("INSERT INTO voting.vote_session_participants(vote_session_id, user_id, sticker_allowance) VALUES (?, ?, 1)", session, users[i]);
+			}
+		}
+
+		assertThat(send(trip, session, "VOTE_STARTED")).isEqualTo(2);
+		assertThat(send(trip, session, "VOTE_STARTED")).isZero();
+		assertThat(send(trip, session, "VOTE_COMPLETED")).isEqualTo(2);
+		assertThat(send(trip, session, "VOTE_COMPLETED")).isZero();
+
+		assertThat(jdbc.queryForList("SELECT DISTINCT recipient_user_id FROM notification.notifications WHERE trip_id = ?", UUID.class, trip))
+			.containsExactlyInAnyOrder(users[0], users[1]);
+		assertThat(jdbc.queryForList("SELECT payload->>'$.route' FROM notification.notifications WHERE trip_id = ?", String.class, trip))
+			.hasSize(4)
+			.allMatch(route -> route.equals("/trips/" + trip + "/route?vote=1&voteSession=" + session));
+	}
+
+	private int send(UUID trip, UUID session, String type) {
+		return mapper.insertVoteNotifications(trip, session, type, "투표 알림", Instant.now());
+	}
 }

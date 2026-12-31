@@ -50,14 +50,14 @@
 
 	<select id="findReaction" resultMap="UserPlaceReactionRowMap">
 		SELECT
-			CAST(id AS text) AS id,
+			BIN_TO_UUID(id) AS id,
 			reaction,
-			CAST(place_tag_enrichment_id AS text) AS place_tag_enrichment_id,
+			BIN_TO_UUID(place_tag_enrichment_id) AS place_tag_enrichment_id,
 			last_source,
 			last_source_resource_id,
 			evidence_multiplier
 		FROM preference.user_place_reactions
-		WHERE user_id = CAST(#{userId} AS uuid)
+		WHERE user_id = UUID_TO_BIN(#{userId})
 			AND provider = #{provider}
 			AND external_place_id = #{externalPlaceId}
 	</select>
@@ -77,13 +77,13 @@
 			evidence_multiplier
 		)
 		VALUES (
-			CAST(#{id} AS uuid),
-			CAST(#{userId} AS uuid),
+			UUID_TO_BIN(#{id}),
+			UUID_TO_BIN(#{userId}),
 			#{provider},
 			#{externalPlaceId},
 			#{reaction},
 			1,
-			CAST(#{placeTagEnrichmentId} AS uuid),
+			UUID_TO_BIN(#{placeTagEnrichmentId}),
 			#{sourceModifiedAt},
 			#{source},
 			#{sourceResourceId},
@@ -95,39 +95,39 @@
 		UPDATE preference.user_place_reactions
 		SET reaction = #{reaction},
 			reaction_count = reaction_count + 1,
-			last_reacted_at = now(),
-			place_tag_enrichment_id = CAST(#{placeTagEnrichmentId} AS uuid),
+			last_reacted_at = NOW(6),
+			place_tag_enrichment_id = UUID_TO_BIN(#{placeTagEnrichmentId}),
 			source_modified_at = #{sourceModifiedAt},
 			last_source = #{source},
 			last_source_resource_id = #{sourceResourceId},
 			evidence_multiplier = #{evidenceMultiplier}
-		WHERE id = CAST(#{id} AS uuid)
+		WHERE id = UUID_TO_BIN(#{id})
 	</update>
 
 	<delete id="deleteReaction">
 		DELETE FROM preference.user_place_reactions
-		WHERE id = CAST(#{id} AS uuid)
+		WHERE id = UUID_TO_BIN(#{id})
 	</delete>
 
 	<select id="findReactionsNeedingEnrichmentRefresh" resultMap="SwipeReactionRefreshRowMap">
-		SELECT CAST(id AS text) AS id,
-		       CAST(user_id AS text) AS user_id,
+		SELECT BIN_TO_UUID(id) AS id,
+		       BIN_TO_UUID(user_id) AS user_id,
 		       reaction,
-		       CAST(place_tag_enrichment_id AS text) AS place_tag_enrichment_id,
+		       BIN_TO_UUID(place_tag_enrichment_id) AS place_tag_enrichment_id,
 		       last_source,
 		       last_source_resource_id,
 		       evidence_multiplier
 		FROM preference.user_place_reactions
 		WHERE provider = #{provider}
 		  AND external_place_id = #{externalPlaceId}
-		  AND place_tag_enrichment_id IS DISTINCT FROM CAST(#{enrichmentId} AS uuid)
+		  AND NOT (place_tag_enrichment_id &lt;=&gt; UUID_TO_BIN(#{enrichmentId}))
 	</select>
 
 	<update id="updateReactionEnrichment">
 		UPDATE preference.user_place_reactions
-		SET place_tag_enrichment_id = CAST(#{enrichmentId} AS uuid),
+		SET place_tag_enrichment_id = UUID_TO_BIN(#{enrichmentId}),
 		    source_modified_at = #{sourceModifiedAt}
-		WHERE id = CAST(#{id} AS uuid)
+		WHERE id = UUID_TO_BIN(#{id})
 	</update>
 
 	<insert id="insertEvent" parameterType="com.soomgil.preference.infrastructure.persistence.row.UserSwipeEventInsertRow">
@@ -144,12 +144,12 @@
 			evidence_multiplier
 		)
 		VALUES (
-			CAST(#{userId} AS uuid),
+			UUID_TO_BIN(#{userId}),
 			#{provider},
 			#{externalPlaceId},
 			#{reaction},
 			#{previousReaction},
-			CAST(#{placeTagEnrichmentId} AS uuid),
+			UUID_TO_BIN(#{placeTagEnrichmentId}),
 			#{sourceModifiedAt},
 			#{source},
 			#{sourceResourceId},
@@ -165,21 +165,21 @@
 			external_place_id
 		)
 		VALUES (
-			CAST(#{id} AS uuid),
-			CAST(#{userId} AS uuid),
+			UUID_TO_BIN(#{id}),
+			UUID_TO_BIN(#{userId}),
 			#{provider},
 			#{externalPlaceId}
 		)
-		ON CONFLICT (user_id, provider, external_place_id)
-		DO UPDATE SET
+		AS new
+		ON DUPLICATE KEY UPDATE
 			deleted_at = NULL,
-			created_at = now()
+			created_at = NOW(6)
 	</insert>
 
 	<update id="removeSavedPlaceForNonSuperLike">
 		UPDATE preference.user_saved_places
-		SET deleted_at = now()
-		WHERE user_id = CAST(#{userId} AS uuid)
+		SET deleted_at = NOW(6)
+		WHERE user_id = UUID_TO_BIN(#{userId})
 			AND provider = #{provider}
 			AND external_place_id = #{externalPlaceId}
 			AND deleted_at IS NULL
@@ -192,12 +192,12 @@
 			WHERE provider = #{provider}
 				AND external_place_id = #{externalPlaceId}
 				AND status = 'SUCCEEDED'
-			ORDER BY enriched_at DESC NULLS LAST, created_at DESC, id
+			ORDER BY enriched_at DESC, created_at DESC, id
 			LIMIT 1
 		)
 		SELECT
-			CAST(tag.enrichment_id AS text) AS enrichment_id,
-			CAST(tag.tag_id AS text) AS tag_id,
+			BIN_TO_UUID(tag.enrichment_id) AS enrichment_id,
+			BIN_TO_UUID(tag.tag_id) AS tag_id,
 			tag.confidence,
 			tag.weight
 		FROM preference.place_tag_enrichment_tags tag
@@ -207,12 +207,12 @@
 
 	<select id="findConfirmedTagsByEnrichment" resultMap="PlaceTagEvidenceSourceRowMap">
 		SELECT
-			CAST(tag.enrichment_id AS text) AS enrichment_id,
-			CAST(tag.tag_id AS text) AS tag_id,
+			BIN_TO_UUID(tag.enrichment_id) AS enrichment_id,
+			BIN_TO_UUID(tag.tag_id) AS tag_id,
 			tag.confidence,
 			tag.weight
 		FROM preference.place_tag_enrichment_tags tag
-		WHERE tag.enrichment_id = CAST(#{enrichmentId} AS uuid)
+		WHERE tag.enrichment_id = UUID_TO_BIN(#{enrichmentId})
 		ORDER BY tag.rank_order, tag.tag_id
 	</select>
 
@@ -237,9 +237,9 @@
 				ELSE super_like_count
 			END,
 			nope_count = CASE WHEN #{reaction} = 'NOPE' THEN greatest(0, nope_count - 1) ELSE nope_count END,
-			updated_at = now()
-		WHERE user_id = CAST(#{userId} AS uuid)
-			AND tag_id = CAST(#{tagId} AS uuid)
+			updated_at = NOW(6)
+		WHERE user_id = UUID_TO_BIN(#{userId})
+			AND tag_id = UUID_TO_BIN(#{tagId})
 	</update>
 
 	<insert id="addUserTagEvidence"
@@ -256,8 +256,8 @@
 			calculation_version
 		)
 		VALUES (
-			CAST(#{userId} AS uuid),
-			CAST(#{tagId} AS uuid),
+			UUID_TO_BIN(#{userId}),
+			UUID_TO_BIN(#{tagId}),
 			CASE
 				WHEN #{reaction} = 'SUPER_LIKE' THEN #{evidence} * 2.0
 				WHEN #{reaction} = 'LIKE' THEN #{evidence}
@@ -270,21 +270,21 @@
 			CASE WHEN #{reaction} = 'NOPE' THEN 1 ELSE 0 END,
 			'preference-evidence-v1'
 		)
-		ON CONFLICT (user_id, tag_id)
-		DO UPDATE SET
+		AS new
+		ON DUPLICATE KEY UPDATE
 			positive_evidence = preference.user_preference_tag_weights.positive_evidence
-				+ excluded.positive_evidence,
+				+ new.positive_evidence,
 			negative_evidence = preference.user_preference_tag_weights.negative_evidence
-				+ excluded.negative_evidence,
-			like_count = preference.user_preference_tag_weights.like_count + excluded.like_count,
-			super_like_count = preference.user_preference_tag_weights.super_like_count + excluded.super_like_count,
-			nope_count = preference.user_preference_tag_weights.nope_count + excluded.nope_count,
-			updated_at = now()
+				+ new.negative_evidence,
+			like_count = preference.user_preference_tag_weights.like_count + new.like_count,
+			super_like_count = preference.user_preference_tag_weights.super_like_count + new.super_like_count,
+			nope_count = preference.user_preference_tag_weights.nope_count + new.nope_count,
+			updated_at = NOW(6)
 	</insert>
 
 	<select id="findUserTagPreferenceScoreSource" resultMap="UserTagPreferenceScoreSourceRowMap">
 		SELECT
-			CAST(projection.tag_id AS text) AS tag_id,
+			BIN_TO_UUID(projection.tag_id) AS tag_id,
 			projection.positive_evidence,
 			projection.negative_evidence,
 			coalesce(statistic.smoothed_positive_rate, 0.5) AS smoothed_positive_rate,
@@ -296,8 +296,8 @@
 		LEFT JOIN preference.tag_statistics statistic
 			ON statistic.run_id = serving_run.id
 			AND statistic.tag_id = projection.tag_id
-		WHERE projection.user_id = CAST(#{userId} AS uuid)
-			AND projection.tag_id = CAST(#{tagId} AS uuid)
+		WHERE projection.user_id = UUID_TO_BIN(#{userId})
+			AND projection.tag_id = UUID_TO_BIN(#{tagId})
 	</select>
 
 	<update id="updateUserTagPreferenceScore"
@@ -305,8 +305,8 @@
 		UPDATE preference.user_preference_tag_weights
 		SET preference_score = #{preferenceScore},
 			calculation_version = #{calculationVersion},
-			updated_at = now()
-		WHERE user_id = CAST(#{userId} AS uuid)
-			AND tag_id = CAST(#{tagId} AS uuid)
+			updated_at = NOW(6)
+		WHERE user_id = UUID_TO_BIN(#{userId})
+			AND tag_id = UUID_TO_BIN(#{tagId})
 	</update>
 </mapper>

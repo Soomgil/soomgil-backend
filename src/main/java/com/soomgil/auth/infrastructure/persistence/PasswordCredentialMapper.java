@@ -24,19 +24,20 @@ public interface PasswordCredentialMapper {
 	@Select("SELECT user_id, password_hash, failed_login_count, locked_until FROM auth.user_password_credentials WHERE user_id = #{userId}")
 	Optional<PasswordCredential> findByUserId(@Param("userId") UUID userId);
 
-	@Update("UPDATE auth.user_password_credentials SET failed_login_count = 0, updated_at = now() WHERE user_id = #{userId}")
+	@Update("UPDATE auth.user_password_credentials SET failed_login_count = 0, updated_at = NOW(6) WHERE user_id = #{userId}")
 	void resetFailedLoginCount(@Param("userId") UUID userId);
 
 	@Insert("""
 		INSERT INTO auth.user_password_credentials (user_id, password_hash)
 		VALUES (#{userId}, #{passwordHash})
-		ON CONFLICT (user_id) DO UPDATE SET
-			password_hash = EXCLUDED.password_hash,
-			password_changed_at = now(),
+		AS new
+		ON DUPLICATE KEY UPDATE
+			password_hash = new.password_hash,
+			password_changed_at = NOW(6),
 			failed_login_count = 0,
 			locked_until = NULL,
 			last_failed_login_at = NULL,
-			updated_at = now()
+			updated_at = NOW(6)
 		""")
 	void upsertPasswordHash(@Param("userId") UUID userId, @Param("passwordHash") String passwordHash);
 }

@@ -23,7 +23,7 @@ public interface UserMeMapper {
 	@Select("SELECT region FROM auth.user_footprints WHERE user_id = #{id} ORDER BY recorded_at DESC, region")
 	List<String> footprints(@Param("id") UUID id);
 
-	@Insert("INSERT INTO auth.user_footprints(user_id, region) VALUES(#{id}, #{region}) ON CONFLICT DO NOTHING")
+	@Insert("INSERT INTO auth.user_footprints(user_id, region) VALUES(#{id}, #{region}) ON DUPLICATE KEY UPDATE region = region")
 	void addFootprint(@Param("id") UUID id, @Param("region") String region);
 
 	@Delete("DELETE FROM auth.user_footprints WHERE user_id = #{id} AND region = #{region}")
@@ -34,12 +34,12 @@ public interface UserMeMapper {
 	String travelType(@Param("userId") UUID userId);
 
 	/** 다른 프로필 정보는 유지하고 여행 유형만 변경한다. */
-	@Update("UPDATE auth.user_profiles SET travel_type = #{code}, updated_at = now() WHERE user_id = #{userId}")
+	@Update("UPDATE auth.user_profiles SET travel_type = #{code}, updated_at = NOW(6) WHERE user_id = #{userId}")
 	int saveTravelType(@Param("userId") UUID userId, @Param("code") String code);
 
 	/** 원본 파일은 삭제하지 않고 프로필 사진 연결만 해제한다. */
 	@Update("""
-		UPDATE auth.user_profiles SET profile_image_url = NULL, profile_media_file_id = NULL, updated_at = now()
+		UPDATE auth.user_profiles SET profile_image_url = NULL, profile_media_file_id = NULL, updated_at = NOW(6)
 		WHERE user_id = #{userId}
 		""")
 	int resetPhoto(@Param("userId") UUID userId);
@@ -78,7 +78,7 @@ public interface UserMeMapper {
 		    profile_media_file_id = #{profileMediaFileId},
 		    bio = #{bio},
 		    profile_visibility = #{profileVisibility},
-		    updated_at = now()
+		    updated_at = NOW(6)
 		WHERE user_id = #{userId}
 		""")
 	int update(@Param("userId") UUID userId,

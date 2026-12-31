@@ -1,5 +1,6 @@
 package com.soomgil.itinerary.infrastructure.persistence.mapper;
 
+import com.soomgil.global.persistence.GeneratedKey;
 import com.soomgil.itinerary.application.port.ItineraryDayCreate;
 import com.soomgil.itinerary.application.port.ItineraryDayOrderUpdate;
 import com.soomgil.itinerary.application.port.ItineraryDayReadModel;
@@ -37,7 +38,11 @@ public interface ItineraryCommandMapper {
 	 * @param updatedAt 갱신 시각
 	 * @return 증가된 version, 불일치하면 null
 	 */
-	Long incrementItineraryVersion(
+	default Long incrementItineraryVersion(UUID tripId, long baseVersion, Instant updatedAt) {
+		return updateItineraryVersion(tripId, baseVersion, updatedAt) == 1 ? baseVersion + 1 : null;
+	}
+
+	int updateItineraryVersion(
 		@Param("tripId") UUID tripId,
 		@Param("baseVersion") long baseVersion,
 		@Param("updatedAt") Instant updatedAt
@@ -81,7 +86,11 @@ public interface ItineraryCommandMapper {
 	 * @param update 수정 모델
 	 * @return 수정된 day, 없으면 null
 	 */
-	ItineraryDayReadModel updateDay(@Param("update") ItineraryDayUpdate update);
+	default ItineraryDayReadModel updateDay(ItineraryDayUpdate update) {
+		return updateDayRow(update) == 1 ? findDay(update.tripId(), update.dayId()) : null;
+	}
+
+	int updateDayRow(@Param("update") ItineraryDayUpdate update);
 
 	/**
 	 * day에 남아 있는 active item 수를 조회한다.
@@ -123,7 +132,11 @@ public interface ItineraryCommandMapper {
 	 * @param update 수정 모델
 	 * @return 수정된 item, 없으면 null
 	 */
-	ItineraryItemRow updateItem(@Param("update") ItineraryItemUpdate update);
+	default ItineraryItemRow updateItem(ItineraryItemUpdate update) {
+		return updateItemRow(update) == 1 ? findItem(update.tripId(), update.itemId()) : null;
+	}
+
+	int updateItemRow(@Param("update") ItineraryItemUpdate update);
 
 	/**
 	 * 지도 도형을 추가한다.
@@ -145,9 +158,17 @@ public interface ItineraryCommandMapper {
 	 * @param update 수정 모델
 	 * @return 수정된 route, 없으면 null
 	 */
-	RouteSegmentUpdateResult updateRouteSegment(@Param("update") RouteSegmentUpdate update);
+	default RouteSegmentUpdateResult updateRouteSegment(RouteSegmentUpdate update) {
+		return updateRouteSegmentRow(update) == 1 ? findRouteSegment(update.tripId(), update.routeId()) : null;
+	}
 
-	RouteSegmentUpdateResult applyRouteSegmentSnapshot(@Param("update") RouteSegmentSnapshotUpdate update);
+	int updateRouteSegmentRow(@Param("update") RouteSegmentUpdate update);
+
+	default RouteSegmentUpdateResult applyRouteSegmentSnapshot(RouteSegmentSnapshotUpdate update) {
+		return applyRouteSegmentSnapshotRow(update) == 1 ? findRouteSegment(update.tripId(), update.routeId()) : null;
+	}
+
+	int applyRouteSegmentSnapshotRow(@Param("update") RouteSegmentSnapshotUpdate update);
 
 	RouteSegmentUpdateResult findRouteSegment(@Param("tripId") UUID tripId, @Param("routeId") UUID routeId);
 
@@ -157,7 +178,13 @@ public interface ItineraryCommandMapper {
 	 * @param request 저장할 요청 이력
 	 * @return 저장된 요청 이력 ID
 	 */
-	Long insertRouteMatchRequest(@Param("request") RouteMatchRequestLog request);
+	default Long insertRouteMatchRequest(RouteMatchRequestLog request) {
+		GeneratedKey key = new GeneratedKey();
+		insertRouteMatchRequestRow(request, key);
+		return key.getValue();
+	}
+
+	void insertRouteMatchRequestRow(@Param("request") RouteMatchRequestLog request, @Param("key") GeneratedKey key);
 
 	/**
 	 * active route segment 존재 여부를 조회한다.
@@ -215,9 +242,17 @@ public interface ItineraryCommandMapper {
 	 * @param update 수정 모델
 	 * @return 수정된 drawing, 조건 불일치 시 null
 	 */
-	MapDrawingUpdateResult updateMapDrawing(@Param("update") MapDrawingUpdate update);
+	default MapDrawingUpdateResult updateMapDrawing(MapDrawingUpdate update) {
+		return updateMapDrawingRow(update) == 1 ? findMapDrawing(update.tripId(), update.drawingId()) : null;
+	}
 
-	MapDrawingUpdateResult applyMapDrawingSnapshot(@Param("update") MapDrawingSnapshotUpdate update);
+	int updateMapDrawingRow(@Param("update") MapDrawingUpdate update);
+
+	default MapDrawingUpdateResult applyMapDrawingSnapshot(MapDrawingSnapshotUpdate update) {
+		return applyMapDrawingSnapshotRow(update) == 1 ? findMapDrawing(update.tripId(), update.drawingId()) : null;
+	}
+
+	int applyMapDrawingSnapshotRow(@Param("update") MapDrawingSnapshotUpdate update);
 
 	MapDrawingUpdateResult findMapDrawing(@Param("tripId") UUID tripId, @Param("drawingId") UUID drawingId);
 
