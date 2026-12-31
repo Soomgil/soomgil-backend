@@ -3,6 +3,8 @@
 SSAFY `SSAFY_TRIP_Dump.sql`의 **제주를 뺀 전국 장소**를 GMS(`gemini-2.5-flash-lite`, 제주 태깅과 같은 저가 모델·프롬프트)로 태깅해
 Soomgil PostgreSQL에 넣을 SQL을 만든다. 제주(`area_code=39`)는 `../jeju-tagging`으로 이미 끝났으므로 제외한다.
 
+> 만들어지는 SQL은 PostgreSQL용이라 지금의 MySQL에는 바로 넣을 수 없습니다. 이미 만든 태그는 Flyway V6에 들어 있습니다.
+
 ## 누가 뭘 하나
 
 지역(시도) 단위로 장소 수가 비슷하게 3파트로 나눈다. 같은 덤프면 누가 돌려도 같은 결과로 나뉜다.
