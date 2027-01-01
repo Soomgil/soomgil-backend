@@ -213,6 +213,7 @@ compose.override.yaml
 src/main/resources/*
 src/main/resources/application.yml
 src/main/resources/application-prod.yml
+!src/main/resources/travel-quiz-v5.json
 !src/main/resources/db/
 !src/main/resources/db/**
 !src/main/resources/mappers/
