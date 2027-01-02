@@ -18,6 +18,7 @@ import com.soomgil.itinerary.application.port.RouteSegmentCreate;
 import com.soomgil.itinerary.application.port.RouteSegmentUpdate;
 import com.soomgil.itinerary.application.port.RouteSegmentUpdateResult;
 import com.soomgil.itinerary.application.port.RouteSegmentSnapshotUpdate;
+import com.soomgil.itinerary.application.service.ItineraryEditMetrics;
 import com.soomgil.itinerary.domain.model.ItineraryItemType;
 import com.soomgil.itinerary.infrastructure.persistence.mapper.ItineraryCommandMapper;
 import com.soomgil.itinerary.infrastructure.persistence.row.ItineraryItemRow;
@@ -37,15 +38,22 @@ import org.springframework.stereotype.Repository;
 public class MyBatisItineraryCommandRepository implements ItineraryCommandRepository {
 
 	private final ItineraryCommandMapper mapper;
+	private final ItineraryEditMetrics editMetrics;
 
-	public MyBatisItineraryCommandRepository(ItineraryCommandMapper mapper) {
+	public MyBatisItineraryCommandRepository(ItineraryCommandMapper mapper, ItineraryEditMetrics editMetrics) {
 		this.mapper = Objects.requireNonNull(mapper, "mapper must not be null");
+		this.editMetrics = Objects.requireNonNull(editMetrics, "editMetrics must not be null");
 	}
 
 	@Override
 	public OptionalLong incrementItineraryVersion(UUID tripId, long baseVersion, Instant updatedAt) {
 		Long version = mapper.incrementItineraryVersion(tripId, baseVersion, updatedAt);
-		return version == null ? OptionalLong.empty() : OptionalLong.of(version);
+		if (version == null) {
+			editMetrics.recordConflict();
+			return OptionalLong.empty();
+		}
+		editMetrics.recordSuccess();
+		return OptionalLong.of(version);
 	}
 
 	@Override

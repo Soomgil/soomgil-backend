@@ -16,6 +16,7 @@ import com.soomgil.itinerary.application.port.MapMatchingClient;
 import com.soomgil.itinerary.application.port.MapMatchingException;
 import com.soomgil.itinerary.application.port.RouteCoordinate;
 import com.soomgil.itinerary.application.port.RouteMatchRequestLog;
+import com.soomgil.itinerary.application.service.ItineraryEditMetrics;
 import com.soomgil.itinerary.domain.model.RouteMode;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
 import java.nio.charset.StandardCharsets;
@@ -44,6 +45,7 @@ public class MapMatchRouteHandler {
 	private final SaveRouteSegmentHandler saveRouteSegmentHandler;
 	private final TimeProvider timeProvider;
 	private final ObjectMapper objectMapper;
+	private final ItineraryEditMetrics editMetrics;
 
 	public MapMatchRouteHandler(
 		ItineraryCommandRepository repository,
@@ -51,7 +53,8 @@ public class MapMatchRouteHandler {
 		MapMatchingClient mapMatchingClient,
 		SaveRouteSegmentHandler saveRouteSegmentHandler,
 		TimeProvider timeProvider,
-		ObjectMapper objectMapper
+		ObjectMapper objectMapper,
+		ItineraryEditMetrics editMetrics
 	) {
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 		this.tripAccessGuard = Objects.requireNonNull(tripAccessGuard, "tripAccessGuard must not be null");
@@ -62,6 +65,7 @@ public class MapMatchRouteHandler {
 		);
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 		this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+		this.editMetrics = Objects.requireNonNull(editMetrics, "editMetrics must not be null");
 	}
 
 	@Transactional
@@ -69,6 +73,7 @@ public class MapMatchRouteHandler {
 		tripAccessGuard.requireActiveMember(command.tripId(), command.actorUserId());
 		validate(command);
 		if (repository.findItineraryVersion(command.tripId()).orElse(-1L) != command.baseVersion()) {
+			editMetrics.recordConflict();
 			throw new BusinessException(ErrorCode.CONFLICT, "Itinerary version does not match.");
 		}
 		if (!repository.existsItem(command.tripId(), command.originItineraryItemId())

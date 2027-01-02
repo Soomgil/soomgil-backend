@@ -9,6 +9,7 @@ import com.soomgil.global.security.CurrentUser;
 import com.soomgil.global.security.CurrentUserProvider;
 import com.soomgil.place.application.port.TourismPlaceFeedClient;
 import com.soomgil.place.application.port.TourismPlaceFeedItem;
+import com.soomgil.place.application.port.TourismPlaceFeedRequest;
 import com.soomgil.place.application.port.TourismPlaceFeedResult;
 import com.soomgil.place.application.query.dto.AccessibilityFlag;
 import com.soomgil.place.application.query.dto.ParkingType;
@@ -19,6 +20,7 @@ import com.soomgil.preference.application.service.SwipeTagPreparation;
 import com.soomgil.preference.application.service.SwipeTagPreparationService;
 import com.soomgil.preference.api.dto.TagPreparationStatus;
 import com.soomgil.preference.infrastructure.persistence.mapper.PreferenceSwipeFeedMapper;
+import com.soomgil.preference.infrastructure.persistence.row.SwipeFeedPlaceKindRow;
 import com.soomgil.preference.infrastructure.persistence.row.SwipeFeedReactionRow;
 import com.soomgil.social.application.query.handler.FindFolloweePlaceReactionsQueryHandler;
 import java.util.List;
@@ -79,5 +81,49 @@ class PreferenceSwipeFeedApiCompositionTest {
 			assertThat(item.place().accessibility().flags()).isEmpty();
 			assertThat(item.myReaction().name()).isEqualTo("LIKE");
 		});
+	}
+
+	@Test
+	void picksMixedCardsFromAWiderPoolAndPreparesTagsOnlyForThem() {
+		UUID userId = UUID.fromString("00000000-0000-0000-0000-000000001202");
+		@SuppressWarnings("unchecked")
+		ObjectProvider<CurrentUserProvider> currentUserProvider = mock(ObjectProvider.class);
+		TourismPlaceFeedClient placeClient = mock(TourismPlaceFeedClient.class);
+		PreferenceSwipeFeedMapper mapper = mock(PreferenceSwipeFeedMapper.class);
+		SwipeTagPreparationService tags = mock(SwipeTagPreparationService.class);
+		when(currentUserProvider.getIfAvailable()).thenReturn(() -> new CurrentUser(userId, "min@example.com"));
+		when(placeClient.fetch(org.mockito.ArgumentMatchers.any())).thenReturn(new TourismPlaceFeedResult(
+			List.of(feedPlace("shop"), feedPlace("coast-1"), feedPlace("coast-2"), feedPlace("museum")), "next"
+		));
+		when(mapper.findReactedPlaceIds(userId.toString())).thenReturn(List.of("rated-coast"));
+		when(mapper.findPlaceKinds(List.of("rated-coast"))).thenReturn(List.of(
+			new SwipeFeedPlaceKindRow("rated-coast", 12, "coast", "nature_scene")
+		));
+		when(mapper.findPlaceKinds(List.of("shop", "coast-1", "coast-2", "museum"))).thenReturn(List.of(
+			new SwipeFeedPlaceKindRow("shop", 38, "urban", "space_context"),
+			new SwipeFeedPlaceKindRow("coast-1", 12, "coast", "nature_scene"),
+			new SwipeFeedPlaceKindRow("coast-2", 12, "coast", "nature_scene"),
+			new SwipeFeedPlaceKindRow("museum", 14, "museum", "history_culture")
+		));
+
+		var handler = new PreferenceSwipeFeedQueryHandler(
+			currentUserProvider, placeClient, mapper, mock(FindFolloweePlaceReactionsQueryHandler.class), tags,
+			mock(PlaceAccessibilityCacheService.class), mock(LegalRegionKtoCodeResolver.class)
+		);
+		var response = handler.handle(new SwipeFeedQuery(null, null, 2, true, null));
+
+		assertThat(response.items()).extracting(item -> item.place().externalPlaceId())
+			.containsExactly("museum", "coast-1");
+		var request = org.mockito.ArgumentCaptor.forClass(TourismPlaceFeedRequest.class);
+		org.mockito.Mockito.verify(placeClient).fetch(request.capture());
+		assertThat(request.getValue().limit()).isEqualTo(100);
+		assertThat(request.getValue().excludedPlaceIds()).containsExactly("rated-coast");
+		org.mockito.Mockito.verify(tags).prepare(org.mockito.ArgumentMatchers.argThat(places -> places.size() == 2));
+	}
+
+	private TourismPlaceFeedItem feedPlace(String id) {
+		return new TourismPlaceFeedItem(
+			id, id, "부산", 35.1, 129.1, "https://img.example/" + id + ".jpg", "관광지", null, List.of()
+		);
 	}
 }

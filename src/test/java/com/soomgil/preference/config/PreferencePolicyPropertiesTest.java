@@ -10,6 +10,14 @@ import org.springframework.context.annotation.Configuration;
 
 class PreferencePolicyPropertiesTest {
 
+	@Test
+	void defaultMatchThresholdDoesNotTreatDislikedPlacesAsMatched() {
+		var threshold = new PreferencePolicyProperties().getRecommendation().getMatchedMemberThreshold();
+
+		// 선호도 점수의 중립값보다 낮으면 취향이 맞는다고 보지 않는다.
+		assertThat(threshold).isEqualByComparingTo("0.5");
+	}
+
 	private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
 		.withUserConfiguration(TestConfiguration.class)
 		.withPropertyValues(

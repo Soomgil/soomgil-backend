@@ -16,6 +16,7 @@ import com.soomgil.itinerary.application.port.ItineraryItemOrderUpdate;
 import com.soomgil.itinerary.application.port.MapDrawingCreate;
 import com.soomgil.itinerary.application.port.RouteMatchRequestLog;
 import com.soomgil.itinerary.application.port.RouteSegmentCreate;
+import com.soomgil.itinerary.application.service.ItineraryEditMetrics;
 import com.soomgil.itinerary.domain.model.ItineraryDayGroupType;
 import com.soomgil.trip.application.port.TripAccessSnapshot;
 import com.soomgil.trip.application.port.TripInviteAcceptReadModel;
@@ -31,6 +32,7 @@ import com.soomgil.trip.domain.model.TripMemberStatus;
 import com.soomgil.trip.domain.model.TripStatus;
 import com.soomgil.global.error.BusinessException;
 import com.soomgil.global.error.ErrorCode;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -48,11 +50,13 @@ class CreateItineraryDayHandlerTest {
 
 	private final CapturingItineraryCommandRepository repository = new CapturingItineraryCommandRepository();
 	private final CapturingEventRepository eventRepository = new CapturingEventRepository();
+	private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
 	private final CreateItineraryDayHandler handler = new CreateItineraryDayHandler(
 		repository,
 		eventRepository,
 		new TripAccessGuard(new StubTripQueryRepository()),
-		() -> NOW
+		() -> NOW,
+		new ItineraryEditMetrics(meterRegistry)
 	);
 
 	@Test
@@ -161,6 +165,7 @@ class CreateItineraryDayHandlerTest {
 		assertThat(result.day().id()).isEqualTo(UNSCHEDULED_DAY_ID);
 		assertThat(repository.insertedDay).isNull();
 		assertThat(eventRepository.lastEvent).isNull();
+		assertThat(editCount("success")).isEqualTo(1);
 	}
 
 	@Test
@@ -188,6 +193,12 @@ class CreateItineraryDayHandlerTest {
 		))).isInstanceOfSatisfying(BusinessException.class, exception ->
 			assertThat(exception.errorCode()).isEqualTo(ErrorCode.CONFLICT)
 		);
+		assertThat(editCount("conflict")).isEqualTo(1);
+		assertThat(editCount("success")).isZero();
+	}
+
+	private double editCount(String result) {
+		return meterRegistry.get("soomgil.itinerary.edits").tag("result", result).counter().count();
 	}
 
 	private static class CapturingEventRepository implements CollaborationCommandEventRepository {

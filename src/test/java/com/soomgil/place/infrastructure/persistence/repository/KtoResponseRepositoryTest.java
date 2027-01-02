@@ -79,12 +79,13 @@ class KtoResponseRepositoryTest {
     @Test void databaseCandidatesAreFilteredBeforeCollectionAndOlderDataCannotReplaceNewerData() throws Exception {
         var first=URI.create("https://example.org/B551011/KorService2/areaBasedList2?pageNo=1");
         var second=URI.create("https://example.org/B551011/KorService2/areaBasedList2?pageNo=2");
-        var recent=response("[{\"contentid\":\"100\",\"title\":\"최신\",\"contenttypeid\":\"12\",\"modifiedtime\":\"20260917000000\"}]");
+        var recent=response("[{\"contentid\":\"100\",\"title\":\"최신\",\"contenttypeid\":\"12\",\"overview\":\"영화 <기생충>의 <strong>배경</strong>이다.\",\"modifiedtime\":\"20260917000000\"}]");
         var older=response("[{\"contentid\":\"100\",\"title\":\"과거\",\"modifiedtime\":\"20250917000000\"}]");
         store.load(first,()->recent);store.load(second,()->older);
         var places=new KtoStoredPlaces(new org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate(jdbc));
         var request=new com.soomgil.place.application.port.TourismPlaceLiveSearchRequest(null,null,null,null,10);
         assertThat(places.search(request,java.util.List.of(),"")).extracting(com.soomgil.place.application.port.TourismPlaceFeedItem::name).containsExactly("최신");
+        assertThat(places.find("100").orElseThrow().description()).isEqualTo("영화 <기생충>의 배경이다.");
         assertThat(places.search(request,java.util.List.of("100"),"")).isEmpty();
     }
 }

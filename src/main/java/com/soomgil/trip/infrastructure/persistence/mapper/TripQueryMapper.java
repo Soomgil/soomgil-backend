@@ -3,6 +3,7 @@ package com.soomgil.trip.infrastructure.persistence.mapper;
 import com.soomgil.trip.infrastructure.persistence.row.TripAccessRow;
 import com.soomgil.trip.infrastructure.persistence.row.TripInviteRow;
 import com.soomgil.trip.infrastructure.persistence.row.TripInviteAcceptRow;
+import com.soomgil.trip.infrastructure.persistence.row.TripInvitePreviewRow;
 import com.soomgil.trip.infrastructure.persistence.row.TripMemberReadRow;
 import com.soomgil.trip.infrastructure.persistence.row.TripRow;
 import com.soomgil.trip.infrastructure.persistence.row.NearestTripRow;
@@ -118,6 +119,9 @@ public interface TripQueryMapper {
 	 * @return 초대가 없으면 null
 	 */
 	TripInviteAcceptRow findTripInviteForAccept(@Param("inviteCode") String inviteCode);
+
+	/** 초대 미리보기를 조회한다. 초대가 없으면 null을 반환한다. */
+	TripInvitePreviewRow findTripInvitePreview(@Param("inviteCode") String inviteCode);
 
 	NearestTripRow findNearestTrip(@Param("userId") UUID userId);
 

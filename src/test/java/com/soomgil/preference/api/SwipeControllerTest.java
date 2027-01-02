@@ -32,6 +32,7 @@ import com.soomgil.preference.application.command.dto.SavePlaceCommand;
 import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand;
 import com.soomgil.preference.application.command.dto.UnsavePlaceCommand;
 import com.soomgil.preference.application.command.dto.UpsertSwipeReactionCommand;
+import com.soomgil.preference.application.command.dto.RecordPlaceViewCommand;
 import com.soomgil.preference.application.command.handler.RemoveSwipeReactionCommandHandler;
 import com.soomgil.preference.application.command.handler.UpsertSwipeReactionCommandHandler;
 import com.soomgil.preference.application.query.dto.SwipeFeedQuery;
@@ -39,6 +40,7 @@ import com.soomgil.preference.application.query.handler.PreferenceQueryService;
 import com.soomgil.preference.application.query.handler.SwipeFeedQueryHandler;
 import java.net.URI;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,6 +58,7 @@ class SwipeControllerTest {
 	private RecordingSwipeFeedQueryHandler feedHandler;
 	private RecordingUpsertSwipeReactionCommandHandler reactionHandler;
 	private RecordingRemoveSwipeReactionCommandHandler removeReactionHandler;
+	private final List<RecordPlaceViewCommand> recordedViews = new ArrayList<>();
 	private SavedPlaceService savedPlaceService;
 	private PreferenceQueryService preferenceQueryService;
 	private ObjectMapper objectMapper;
@@ -88,6 +91,7 @@ class SwipeControllerTest {
 				feedHandler,
 				reactionHandler,
 				removeReactionHandler,
+				recordedViews::add,
 				savedPlaceService,
 				preferenceQueryService,
 				tagPreparationService
@@ -113,6 +117,14 @@ class SwipeControllerTest {
 		assertThat(feedHandler.lastQuery.limit()).isEqualTo(10);
 		assertThat(feedHandler.lastQuery.excludeRecent()).isTrue();
 		assertThat(feedHandler.lastQuery.seed()).isEqualTo("abc");
+	}
+
+	@Test
+	void recordsThatTheMemberHasSeenThePlaceWithoutSavingAReaction() throws Exception {
+		mockMvc.perform(put("/api/v1/places/KTO/126508/view")).andExpect(status().isNoContent());
+
+		assertThat(recordedViews).containsExactly(new RecordPlaceViewCommand(PlaceProvider.KTO, "126508"));
+		assertThat(reactionHandler.lastCommand).isNull();
 	}
 
 	@Test

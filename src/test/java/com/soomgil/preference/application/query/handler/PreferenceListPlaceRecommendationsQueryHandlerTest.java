@@ -199,6 +199,47 @@ class PreferenceListPlaceRecommendationsQueryHandlerTest {
 			.containsExactly("beach", "cafe");
 	}
 
+	@Test
+	void membersWithoutTheirOwnTasteEvidenceAreNotCountedAsMatched() {
+		when(recommendationMapper.findScoreSources(any(), any())).thenReturn(List.of(
+			source("cafe", "quiet", "1.00", "1.00", MEMBER_A_ID, "0.80", null),
+			unrated("cafe", "quiet", MEMBER_B_ID, "0.70")
+		));
+
+		var cafe = handler.handle(query(RecommendationTab.BASIC)).items().getFirst();
+
+		assertThat(cafe.place().externalPlaceId()).isEqualTo("cafe");
+		assertThat(cafe.matchedMembers()).extracting(member -> member.id()).containsExactly(MEMBER_A_ID);
+		assertThat(cafe.recommendationReason()).isEqualTo("1/2명의 취향과 잘 맞아요");
+		// 평가하지 않은 멤버도 중립 추정치로 정렬 점수에는 그대로 들어간다.
+		assertThat(cafe.matchPercentage()).isEqualTo(75);
+	}
+
+	@Test
+	void placesNobodyHasTasteEvidenceForMakeNoClaimAboutTaste() {
+		when(recommendationMapper.findScoreSources(any(), any())).thenReturn(List.of(
+			unrated("cafe", "quiet", MEMBER_A_ID, "0.70"),
+			unrated("cafe", "quiet", MEMBER_B_ID, "0.70")
+		));
+
+		var result = handler.handle(query(RecommendationTab.BASIC));
+
+		assertThat(result.items()).hasSize(2).allSatisfy(item -> {
+			assertThat(item.matchedMembers()).isEmpty();
+			assertThat(item.recommendationReason()).isNull();
+			assertThat(item.matchPercentage()).isNull();
+		});
+	}
+
+	private RecommendationScoreSourceRow unrated(
+		String externalPlaceId, String tagId, UUID userId, String averageScore
+	) {
+		return new RecommendationScoreSourceRow(
+			PlaceProvider.KTO.name(), externalPlaceId, tagId, BigDecimal.ONE, BigDecimal.ONE,
+			userId.toString(), new BigDecimal(averageScore), null, null, null, null, false
+		);
+	}
+
 	private ListPlaceRecommendationsQuery query(RecommendationTab tab) {
 		return new ListPlaceRecommendationsQuery(TRIP_ID, BBOX, 35.5, 129.5, tab, 0, 20);
 	}

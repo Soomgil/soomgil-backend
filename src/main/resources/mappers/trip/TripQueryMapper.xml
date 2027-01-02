@@ -198,6 +198,30 @@
     WHERE i.invite_code = #{inviteCode}
     ORDER BY i.created_at DESC, i.id DESC
     LIMIT 1
+    FOR UPDATE OF i
+  </select>
+
+  <select id="findTripInvitePreview" resultType="com.soomgil.trip.infrastructure.persistence.row.TripInvitePreviewRow">
+    SELECT
+      i.trip_id,
+      i.status,
+      i.expires_at,
+      t.status AS trip_status,
+      t.title AS trip_title,
+      t.display_destination,
+      (SELECT MIN(d.date) FROM itinerary.itinerary_days d WHERE d.trip_id = t.id AND d.group_type = 'DAY') AS start_date,
+      (SELECT MAX(d.date) FROM itinerary.itinerary_days d WHERE d.trip_id = t.id AND d.group_type = 'DAY') AS end_date,
+      p.display_name AS inviter_name,
+      p.profile_image_url AS inviter_profile_image_url,
+      (SELECT count(*)::int FROM trip.trip_members m WHERE m.trip_id = t.id AND m.status = 'ACTIVE') AS member_count
+    FROM trip.trip_invites i
+    JOIN trip.trips t
+      ON t.id = i.trip_id
+    LEFT JOIN auth.user_profiles p
+      ON p.user_id = i.created_by_user_id
+    WHERE i.invite_code = #{inviteCode}
+    ORDER BY i.created_at DESC, i.id DESC
+    LIMIT 1
   </select>
   <select id="findNearestTrip" resultType="com.soomgil.trip.infrastructure.persistence.row.NearestTripRow">
     WITH candidates AS (

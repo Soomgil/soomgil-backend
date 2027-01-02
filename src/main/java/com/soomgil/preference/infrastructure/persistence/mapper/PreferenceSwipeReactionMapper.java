@@ -34,6 +34,12 @@ public interface PreferenceSwipeReactionMapper {
 
 	void insertEvent(UserSwipeEventInsertRow row);
 
+	void upsertPlaceView(
+		@Param("userId") String userId,
+		@Param("provider") String provider,
+		@Param("externalPlaceId") String externalPlaceId
+	);
+
 	void upsertSuperLikeSavedPlace(
 		@Param("id") String id,
 		@Param("userId") String userId,

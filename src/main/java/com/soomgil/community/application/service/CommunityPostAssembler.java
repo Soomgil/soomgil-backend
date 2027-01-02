@@ -40,6 +40,7 @@ public class CommunityPostAssembler {
 	private final CommunityCommentMapper communityCommentMapper;
 	private final PostRetripMapper postRetripMapper;
 	private final MediaFileQueryService mediaFileQueryService;
+	private final ShareTokenService shareTokenService;
 
 	public CommunityPostAssembler(
 		FindDisplayNameQueryHandler displayNameQueryHandler,
@@ -49,7 +50,8 @@ public class CommunityPostAssembler {
 		PostLikeMapper postLikeMapper,
 		CommunityCommentMapper communityCommentMapper,
 		PostRetripMapper postRetripMapper,
-		MediaFileQueryService mediaFileQueryService
+		MediaFileQueryService mediaFileQueryService,
+		ShareTokenService shareTokenService
 	) {
 		this.displayNameQueryHandler = displayNameQueryHandler;
 		this.postHashtagMapper = postHashtagMapper;
@@ -59,6 +61,7 @@ public class CommunityPostAssembler {
 		this.communityCommentMapper = communityCommentMapper;
 		this.postRetripMapper = postRetripMapper;
 		this.mediaFileQueryService = mediaFileQueryService;
+		this.shareTokenService = shareTokenService;
 	}
 
 	/**
@@ -189,7 +192,7 @@ public class CommunityPostAssembler {
 		if (rawShareToken == null) {
 			return null;
 		}
-		return URI.create("https://soomgil.example.com/community/posts/" + postId + "?share=" + rawShareToken);
+		return shareTokenService.shareUrl(postId, rawShareToken);
 	}
 
 	private OffsetDateTime toOffsetDateTime(java.time.Instant instant) {

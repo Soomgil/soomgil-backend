@@ -65,7 +65,7 @@ class PlaceControllerIntegrationTest {
 				'+82-51-000-0000',
 				'Busan Haeundae-gu',
 				'Beach-ro',
-				'A representative Busan seaside attraction.',
+				'A representative <strong>Busan</strong> seaside attraction.<br />',
 				'2026-06-01T00:00:00Z'::timestamptz,
 				'2026-06-02T00:00:00Z'::timestamptz
 			)

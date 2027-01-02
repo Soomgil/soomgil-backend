@@ -80,6 +80,16 @@ public interface TripQueryRepository {
 	Optional<TripInviteAcceptReadModel> findTripInviteForAccept(String inviteCode);
 
 	/**
+	 * 초대 화면에 보여 줄 여행과 초대한 사람을 조회한다.
+	 *
+	 * @param inviteCode 초대 code
+	 * @return 초대가 없으면 빈 값
+	 */
+	default Optional<TripInvitePreviewReadModel> findTripInvitePreview(String inviteCode) {
+		return Optional.empty();
+	}
+
+	/**
 	 * 여행방에 등록된 법정동 코드를 조회한다.
 	 *
 	 * <p>여행 지역 기반 추천/검색이 필요한 다른 모듈이 trip DB를 직접 읽지 않도록 열어 둔 조회다.

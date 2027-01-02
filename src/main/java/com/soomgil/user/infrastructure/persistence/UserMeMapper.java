@@ -34,8 +34,17 @@ public interface UserMeMapper {
 	String travelType(@Param("userId") UUID userId);
 
 	/** 다른 프로필 정보는 유지하고 여행 유형만 변경한다. */
-	@Update("UPDATE auth.user_profiles SET travel_type = #{code}, updated_at = now() WHERE user_id = #{userId}")
+	@Update("UPDATE auth.user_profiles SET travel_type = #{code}, travel_quiz = NULL, updated_at = now() WHERE user_id = #{userId}")
 	int saveTravelType(@Param("userId") UUID userId, @Param("code") String code);
+
+	@Select("SELECT travel_quiz::text FROM auth.user_profiles WHERE user_id = #{id}")
+	String quiz(@Param("id") UUID id);
+
+	@Update("""
+		UPDATE auth.user_profiles SET travel_type = #{code}, travel_quiz = CAST(#{quiz} AS jsonb),
+		updated_at = now() WHERE user_id = #{id}
+		""")
+	int saveQuiz(@Param("id") UUID id, @Param("code") String code, @Param("quiz") String quiz);
 
 	/** 원본 파일은 삭제하지 않고 프로필 사진 연결만 해제한다. */
 	@Update("""

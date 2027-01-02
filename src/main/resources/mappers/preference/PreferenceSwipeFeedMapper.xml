@@ -11,6 +11,15 @@
 		</constructor>
 	</resultMap>
 
+	<resultMap id="SwipeFeedPlaceKindRowMap" type="com.soomgil.preference.infrastructure.persistence.row.SwipeFeedPlaceKindRow">
+		<constructor>
+			<arg column="external_place_id" javaType="java.lang.String"/>
+			<arg column="content_type_id" javaType="java.lang.Integer"/>
+			<arg column="lead_tag_code" javaType="java.lang.String"/>
+			<arg column="lead_tag_group" javaType="java.lang.String"/>
+		</constructor>
+	</resultMap>
+
 	<resultMap id="SwipeFeedTagRowMap" type="com.soomgil.preference.infrastructure.persistence.row.SwipeFeedTagRow">
 		<constructor>
 			<arg column="external_place_id" javaType="java.lang.String"/>
@@ -29,6 +38,14 @@
 
 	<select id="findReactedPlaceIds" resultType="string">SELECT external_place_id FROM preference.user_place_reactions WHERE user_id=CAST(#{userId} AS uuid) AND provider='KTO'</select>
 
+	<select id="findSeenPlaceIds" resultType="string">
+		SELECT external_place_id
+		FROM preference.user_place_views
+		WHERE user_id = CAST(#{userId} AS uuid) AND provider = 'KTO'
+		ORDER BY viewed_at DESC
+		LIMIT #{limit}
+	</select>
+
 	<select id="findReactions" resultMap="SwipeFeedReactionRowMap">
 		SELECT
 			external_place_id,
@@ -40,6 +57,33 @@
 			<foreach collection="externalPlaceIds" item="placeId" open="(" separator="," close=")">
 				#{placeId}
 			</foreach>
+	</select>
+
+	<select id="findPlaceKinds" resultMap="SwipeFeedPlaceKindRowMap">
+		WITH latest_enrichment AS (
+			SELECT DISTINCT ON (external_place_id)
+				id,
+				external_place_id
+			FROM preference.place_tag_enrichments
+			WHERE provider = 'KTO'
+				AND status = 'SUCCEEDED'
+				AND external_place_id IN
+				<foreach collection="externalPlaceIds" item="placeId" open="(" separator="," close=")">
+					#{placeId}
+				</foreach>
+			ORDER BY external_place_id, enriched_at DESC, updated_at DESC
+		)
+		SELECT DISTINCT ON (latest.external_place_id)
+			latest.external_place_id,
+			attraction.content_type_id,
+			tag.code AS lead_tag_code,
+			tag.group_code AS lead_tag_group
+		FROM latest_enrichment latest
+		JOIN preference.place_tag_enrichment_tags selected ON selected.enrichment_id = latest.id
+		JOIN preference.preference_tags tag ON tag.id = selected.tag_id AND tag.group_code != 'mood'
+		LEFT JOIN tourism_source.attractions attraction
+			ON CAST(attraction.content_id AS text) = latest.external_place_id
+		ORDER BY latest.external_place_id, selected.rank_order NULLS LAST, tag.code
 	</select>
 
 	<select id="findTags" resultMap="SwipeFeedTagRowMap">

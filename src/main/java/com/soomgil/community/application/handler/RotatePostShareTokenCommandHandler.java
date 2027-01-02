@@ -48,9 +48,7 @@ public class RotatePostShareTokenCommandHandler {
 		ShareTokenService.IssuedShareToken issued = shareTokenService.issue();
 		postMapper.updateShareToken(command.postId(), issued.hash(), now);
 
-		URI shareUrl = URI.create(
-			"https://soomgil.example.com/community/posts/" + command.postId() + "?share=" + issued.raw()
-		);
+		URI shareUrl = shareTokenService.shareUrl(command.postId(), issued.raw());
 
 		return new CommunityPostShareTokenResponse(
 			command.postId(),

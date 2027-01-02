@@ -23,8 +23,10 @@ import com.soomgil.itinerary.application.port.MapMatchingException;
 import com.soomgil.itinerary.application.port.RouteCoordinate;
 import com.soomgil.itinerary.application.port.RouteMatchRequestLog;
 import com.soomgil.itinerary.application.port.RouteSegmentCreate;
+import com.soomgil.itinerary.application.service.ItineraryEditMetrics;
 import com.soomgil.itinerary.domain.model.RouteMode;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +45,7 @@ class MapMatchRouteHandlerTest {
 
 	private final CapturingItineraryCommandRepository repository = new CapturingItineraryCommandRepository();
 	private final CapturingEventRepository eventRepository = new CapturingEventRepository();
+	private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
 
 	@Test
 	void matchesRouteAndStoresRequestLog() {
@@ -97,6 +100,19 @@ class MapMatchRouteHandlerTest {
 		assertThat(eventRepository.lastEvent).isNull();
 	}
 
+	@Test
+	void staleVersionIsCountedAsConflictBeforeCallingRouteProvider() {
+		repository.currentVersion = 1;
+		MapMatchRouteHandler handler = handler(request -> {
+			throw new AssertionError("Route provider must not be called.");
+		});
+
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> handler.handle(command()))
+			.isInstanceOfSatisfying(com.soomgil.global.error.BusinessException.class, error ->
+				assertThat(error.errorCode()).isEqualTo(com.soomgil.global.error.ErrorCode.CONFLICT));
+		assertThat(meterRegistry.get("soomgil.itinerary.edits").tag("result", "conflict").counter().count()).isEqualTo(1);
+	}
+
 	private MapMatchRouteHandler handler(MapMatchingClient client) {
 		return new MapMatchRouteHandler(
 			repository,
@@ -110,7 +126,8 @@ class MapMatchRouteHandlerTest {
 				new ObjectMapper()
 			),
 			() -> Instant.parse("2026-06-17T00:00:00Z"),
-			new ObjectMapper()
+			new ObjectMapper(),
+			new ItineraryEditMetrics(meterRegistry)
 		);
 	}
 

@@ -16,6 +16,7 @@ import com.soomgil.social.domain.model.SocialFollowRecord;
 import com.soomgil.user.api.dto.PagedUserSummary;
 import com.soomgil.user.api.dto.UserSummary;
 import java.net.URI;
+import com.soomgil.trip.application.port.TripCompanionConnector;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -26,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** 공개/비공개 프로필 정책에 따라 follow 관계와 승인 요청을 관리한다. */
 @Service
-public class SocialFollowService {
+public class SocialFollowService implements TripCompanionConnector {
 
 	private final SocialFollowRepository repository;
 	private final TimeProvider timeProvider;
@@ -57,6 +58,50 @@ public class SocialFollowService {
 			notifications.publishFollowed(currentUserId, targetUserId, "PENDING".equals(status), now);
 		}
 		return follow;
+	}
+
+	/**
+	 * 초대로 참여한 사용자와 기존 여행 멤버를 서로 팔로우하게 한다.
+	 *
+	 * <p>비공개 프로필에는 승인 요청만 보낸다. 어느 한쪽이라도 팔로우를 끊은 적이 있으면 그 쌍은 다시 연결하지 않는다.
+	 */
+	@Override
+	@Transactional
+	@InvalidatesMyPageCache({"social"})
+	public void connect(UUID newMemberUserId, List<UUID> existingMemberUserIds) {
+		String newMemberVisibility = repository.findProfileVisibility(newMemberUserId);
+		if (newMemberVisibility == null) {
+			return;
+		}
+		Instant now = timeProvider.now();
+		for (UUID memberUserId : existingMemberUserIds) {
+			String memberVisibility = repository.findProfileVisibility(memberUserId);
+			if (memberUserId.equals(newMemberUserId) || memberVisibility == null) {
+				continue;
+			}
+			SocialFollowRecord outgoing = repository.find(newMemberUserId, memberUserId);
+			SocialFollowRecord incoming = repository.find(memberUserId, newMemberUserId);
+			if (isDisconnected(outgoing) || isDisconnected(incoming)) {
+				continue;
+			}
+			if (outgoing == null) {
+				boolean approvalRequired = "PRIVATE".equals(memberVisibility);
+				repository.upsert(newMemberUserId, memberUserId, approvalRequired ? "PENDING" : "ACTIVE", now);
+				notifications.publishFollowed(newMemberUserId, memberUserId, approvalRequired, now);
+			}
+			if (incoming == null) {
+				boolean approvalRequired = "PRIVATE".equals(newMemberVisibility);
+				repository.upsert(memberUserId, newMemberUserId, approvalRequired ? "PENDING" : "ACTIVE", now);
+				// 참여한 본인은 초대 화면에서 안내받았으므로 승인이 필요한 요청만 알린다.
+				if (approvalRequired) {
+					notifications.publishFollowed(memberUserId, newMemberUserId, true, now);
+				}
+			}
+		}
+	}
+
+	private boolean isDisconnected(SocialFollowRecord follow) {
+		return follow != null && (follow.deletedAt() != null || "DELETED".equals(follow.status()));
 	}
 
 	@Transactional

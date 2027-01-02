@@ -18,6 +18,7 @@
 			<arg column="last_reacted_at" javaType="java.time.OffsetDateTime"/>
 			<arg column="display_name" javaType="java.lang.String"/>
 			<arg column="profile_image_url" javaType="java.lang.String"/>
+			<arg column="rated" javaType="java.lang.Boolean"/>
 		</constructor>
 	</resultMap>
 
@@ -46,7 +47,8 @@
 			reaction.reaction,
 			reaction.last_reacted_at,
 			profile.display_name,
-			profile.profile_image_url
+			profile.profile_image_url,
+			coalesce(member_weight.positive_evidence + member_weight.negative_evidence, 0) &gt; 0 AS rated
 		FROM place_refs place
 		CROSS JOIN member_refs member
 		LEFT JOIN LATERAL (

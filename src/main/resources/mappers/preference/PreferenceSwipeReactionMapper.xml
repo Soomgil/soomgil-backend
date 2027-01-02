@@ -157,6 +157,12 @@
 		)
 	</insert>
 
+	<insert id="upsertPlaceView">
+		INSERT INTO preference.user_place_views (user_id, provider, external_place_id)
+		VALUES (CAST(#{userId} AS uuid), #{provider}, #{externalPlaceId})
+		ON CONFLICT (user_id, provider, external_place_id) DO UPDATE SET viewed_at = now()
+	</insert>
+
 	<insert id="upsertSuperLikeSavedPlace">
 		INSERT INTO preference.user_saved_places (
 			id,

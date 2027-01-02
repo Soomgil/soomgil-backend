@@ -27,8 +27,10 @@ import com.soomgil.itinerary.application.port.RouteSegmentCreate;
 import com.soomgil.itinerary.application.port.RouteSegmentUpdate;
 import com.soomgil.itinerary.application.port.RouteSegmentUpdateResult;
 import com.soomgil.itinerary.domain.model.GeometryFormat;
+import com.soomgil.itinerary.application.service.ItineraryEditMetrics;
 import com.soomgil.itinerary.domain.model.RouteMode;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +49,7 @@ class UpdateRouteSegmentHandlerTest {
 
 	private final CapturingItineraryCommandRepository repository = new CapturingItineraryCommandRepository();
 	private final CapturingEventRepository eventRepository = new CapturingEventRepository();
+	private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
 	private final com.soomgil.itinerary.application.port.MapMatchingClient routingClient =
 		org.mockito.Mockito.mock(com.soomgil.itinerary.application.port.MapMatchingClient.class);
 	private final UpdateRouteSegmentHandler handler = new UpdateRouteSegmentHandler(
@@ -55,7 +58,8 @@ class UpdateRouteSegmentHandlerTest {
 		new TripAccessGuard(new CreateItineraryDayHandlerTest.StubTripQueryRepository()),
 		() -> Instant.parse("2026-06-17T00:00:00Z"),
 		new ObjectMapper(),
-		routingClient
+		routingClient,
+		new ItineraryEditMetrics(meterRegistry)
 	);
 
 	@Test
@@ -130,6 +134,16 @@ class UpdateRouteSegmentHandlerTest {
 		assertThat(repository.current).isEqualTo(original);
 		assertThat(repository.currentVersion).isZero();
 		assertThat(eventRepository.lastEvent).isNull();
+	}
+
+	@Test
+	void staleVersionIsCountedAsConflictBeforeCallingRouteProvider() {
+		repository.currentVersion = 1;
+
+		assertThatThrownBy(() -> handler.handle(new UpdateRouteSegmentCommand(TRIP_ID, USER_ID, 0, ROUTE_ID, RouteMode.CYCLING, null, null, null, null)))
+			.isInstanceOfSatisfying(BusinessException.class, error -> assertThat(error.errorCode()).isEqualTo(ErrorCode.CONFLICT));
+		org.mockito.Mockito.verifyNoInteractions(routingClient);
+		assertThat(meterRegistry.get("soomgil.itinerary.edits").tag("result", "conflict").counter().count()).isEqualTo(1);
 	}
 
 	@Test

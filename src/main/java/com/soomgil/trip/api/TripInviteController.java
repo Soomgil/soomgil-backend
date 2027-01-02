@@ -6,6 +6,7 @@ import com.soomgil.global.error.ErrorCode;
 import com.soomgil.trip.api.dto.AcceptTripInviteRequest;
 import com.soomgil.trip.api.dto.TripAccessRole;
 import com.soomgil.trip.api.dto.TripDetail;
+import com.soomgil.trip.api.dto.TripInvitePreview;
 import com.soomgil.trip.api.dto.TripMember;
 import com.soomgil.trip.api.dto.TripStatus;
 import com.soomgil.trip.application.command.dto.AcceptTripInviteCommand;
@@ -14,7 +15,9 @@ import com.soomgil.trip.application.command.handler.AcceptTripInviteHandler;
 import com.soomgil.trip.application.query.dto.FindTripDetailQuery;
 import com.soomgil.trip.application.query.dto.TripDetailView;
 import com.soomgil.trip.application.query.dto.TripMemberView;
+import com.soomgil.trip.application.query.dto.TripInvitePreviewView;
 import com.soomgil.trip.application.query.handler.FindTripDetailHandler;
+import com.soomgil.trip.application.service.TripInvitationService;
 import com.soomgil.user.api.dto.UserSummary;
 import com.soomgil.auth.application.handler.FindDisplayNameQueryHandler;
 import com.soomgil.auth.application.query.FindDisplayNameQuery;
@@ -26,6 +29,7 @@ import java.util.List;
 import com.soomgil.geo.api.dto.LegalRegion;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -44,11 +48,13 @@ public class TripInviteController {
 	private final AcceptTripInviteHandler acceptTripInviteHandler;
 	private final FindTripDetailHandler findTripDetailHandler;
 	private final FindDisplayNameQueryHandler displayNameHandler;
+	private final TripInvitationService tripInvitationService;
 
 	public TripInviteController(
 		AcceptTripInviteHandler acceptTripInviteHandler,
 		FindTripDetailHandler findTripDetailHandler,
-		FindDisplayNameQueryHandler displayNameHandler
+		FindDisplayNameQueryHandler displayNameHandler,
+		TripInvitationService tripInvitationService
 	) {
 		this.acceptTripInviteHandler = Objects.requireNonNull(
 			acceptTripInviteHandler,
@@ -59,6 +65,18 @@ public class TripInviteController {
 			"findTripDetailHandler must not be null"
 		);
 		this.displayNameHandler = Objects.requireNonNull(displayNameHandler, "displayNameHandler must not be null");
+		this.tripInvitationService = Objects.requireNonNull(tripInvitationService, "tripInvitationService must not be null");
+	}
+
+	@GetMapping("/{inviteCode}")
+	public TripInvitePreview previewTripInvite(@PathVariable String inviteCode, Principal principal) {
+		TripInvitePreviewView view = tripInvitationService.previewInvite(
+			inviteCode, principal == null ? null : currentUserId(principal)
+		);
+		return new TripInvitePreview(
+			view.availability(), view.tripId(), view.tripTitle(), view.displayDestination(),
+			view.startDate(), view.endDate(), view.inviterName(), view.inviterProfileImageUrl(), view.memberCount()
+		);
 	}
 
 	@PostMapping("/{inviteCode}/accept")

@@ -10,6 +10,7 @@ import com.soomgil.place.application.port.TourismPlaceFeedItem;
 import com.soomgil.place.application.port.TourismPlaceFeedRequest;
 import com.soomgil.place.application.port.TourismPlaceFeedResult;
 import com.soomgil.place.application.port.TourismPlaceLiveSearchRequest;
+import com.soomgil.place.application.service.PlaceDescriptionText;
 import jakarta.annotation.PreDestroy;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -37,7 +38,6 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.util.HtmlUtils;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
 
@@ -507,7 +507,7 @@ public class KtoTourismPlaceClient implements TourismPlaceFeedClient {
 			place.lng(),
 			place.thumbnailUrl(),
 			place.category(),
-			plainText(text(detail, "overview")),
+			PlaceDescriptionText.clean(text(detail, "overview")),
 			photos,
 			newer(place.sourceModifiedAt(), modifiedAt(text(detail, "modifiedtime")))
 		);
@@ -783,15 +783,6 @@ public class KtoTourismPlaceClient implements TourismPlaceFeedClient {
 		catch (NumberFormatException exception) {
 			return null;
 		}
-	}
-
-	private static String plainText(String value) {
-		if (value == null) {
-			return null;
-		}
-		return HtmlUtils.htmlUnescape(value.replaceAll("<[^>]+>", " "))
-			.replaceAll("\\s+", " ")
-			.trim();
 	}
 
 	private static String joinAddress(String first, String second) {

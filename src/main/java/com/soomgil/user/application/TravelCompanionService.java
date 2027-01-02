@@ -23,6 +23,17 @@ public class TravelCompanionService {
 		return profiles.travelType(userId);
 	}
 
+	/** 로그인한 본인의 결과만 복원한다. 공개 프로필에는 get만 사용한다. */
+	public com.fasterxml.jackson.databind.JsonNode quiz(UUID id) {
+		return TravelQuiz.decode(profiles.quiz(id));
+	}
+
+	/** 유형 및 상세 결과를 한 행에 함께 저장한다. */
+	@InvalidatesMyPageCache({"profile", "social", "stories"})
+	public void saveQuiz(UUID id, String code, TravelQuiz.Submission input) {
+		requireProfile(profiles.saveQuiz(id, code, TravelQuiz.encode(code, input)));
+	}
+
 	/** 재검사 시 기존 유형을 교체한다. */
 	public void save(UUID userId, String code) {
 		requireProfile(profiles.saveTravelType(userId, code));

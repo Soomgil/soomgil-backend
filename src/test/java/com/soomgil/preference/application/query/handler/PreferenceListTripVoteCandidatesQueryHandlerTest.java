@@ -205,7 +205,7 @@ class PreferenceListTripVoteCandidatesQueryHandlerTest {
 		return new RecommendationScoreSourceRow(
 			PlaceProvider.KTO.name(), externalPlaceId, tagId,
 			new BigDecimal("0.9"), new BigDecimal("1.0"),
-			userId.toString(), new BigDecimal(score), null, OffsetDateTime.now(), null, null
+			userId.toString(), new BigDecimal(score), null, OffsetDateTime.now(), null, null, true
 		);
 	}
 	@Test

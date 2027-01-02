@@ -10,9 +10,11 @@ import com.soomgil.preference.api.dto.SwipeReactionRequest;
 import com.soomgil.preference.api.dto.SwipeReactionResponse;
 import com.soomgil.preference.api.dto.SwipeTagStatus;
 import com.soomgil.preference.application.command.dto.SavePlaceCommand;
+import com.soomgil.preference.application.command.dto.RecordPlaceViewCommand;
 import com.soomgil.preference.application.command.dto.RemoveSwipeReactionCommand;
 import com.soomgil.preference.application.command.dto.UnsavePlaceCommand;
 import com.soomgil.preference.application.command.dto.UpsertSwipeReactionCommand;
+import com.soomgil.preference.application.command.handler.RecordPlaceViewCommandHandler;
 import com.soomgil.preference.application.command.handler.RemoveSwipeReactionCommandHandler;
 import com.soomgil.preference.application.command.handler.UpsertSwipeReactionCommandHandler;
 import com.soomgil.preference.application.query.dto.SwipeFeedQuery;
@@ -41,6 +43,7 @@ public class SwipeController {
 	private final SwipeFeedQueryHandler swipeFeedQueryHandler;
 	private final UpsertSwipeReactionCommandHandler upsertSwipeReactionCommandHandler;
 	private final RemoveSwipeReactionCommandHandler removeSwipeReactionCommandHandler;
+	private final RecordPlaceViewCommandHandler recordPlaceViewCommandHandler;
 	private final SavedPlaceService savedPlaceService;
 	private final PreferenceQueryService preferenceQueryService;
 	private final SwipeTagPreparationService swipeTagPreparationService;
@@ -49,6 +52,7 @@ public class SwipeController {
 		SwipeFeedQueryHandler swipeFeedQueryHandler,
 		UpsertSwipeReactionCommandHandler upsertSwipeReactionCommandHandler,
 		RemoveSwipeReactionCommandHandler removeSwipeReactionCommandHandler,
+		RecordPlaceViewCommandHandler recordPlaceViewCommandHandler,
 		SavedPlaceService savedPlaceService,
 		PreferenceQueryService preferenceQueryService,
 		SwipeTagPreparationService swipeTagPreparationService
@@ -56,6 +60,7 @@ public class SwipeController {
 		this.swipeFeedQueryHandler = swipeFeedQueryHandler;
 		this.upsertSwipeReactionCommandHandler = upsertSwipeReactionCommandHandler;
 		this.removeSwipeReactionCommandHandler = removeSwipeReactionCommandHandler;
+		this.recordPlaceViewCommandHandler = recordPlaceViewCommandHandler;
 		this.savedPlaceService = savedPlaceService;
 		this.preferenceQueryService = preferenceQueryService;
 		this.swipeTagPreparationService = swipeTagPreparationService;
@@ -109,6 +114,15 @@ public class SwipeController {
 		@PathVariable String externalPlaceId
 	) {
 		removeSwipeReactionCommandHandler.handle(new RemoveSwipeReactionCommand(provider, externalPlaceId));
+	}
+
+	@PutMapping("/places/{provider}/{externalPlaceId}/view")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void recordPlaceView(
+		@PathVariable PlaceProvider provider,
+		@PathVariable String externalPlaceId
+	) {
+		recordPlaceViewCommandHandler.handle(new RecordPlaceViewCommand(provider, externalPlaceId));
 	}
 
 	@GetMapping("/me/saved-places")
