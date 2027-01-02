@@ -5,8 +5,10 @@ import com.soomgil.community.api.dto.PostVisibility;
 import com.soomgil.community.domain.model.CommunityPostRecord;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -20,6 +22,32 @@ import org.apache.ibatis.annotations.Update;
  */
 @Mapper
 public interface CommunityPostMapper {
+
+	/** 목록 한 페이지의 집계 결과. 댓글은 삭제되지 않은 공개 댓글만 포함한다. */
+	record Counts(UUID postId, int likes, int retrips, int comments, int media, boolean likedByMe) {}
+
+	/**
+	 * 접근 가능한 게시물의 집계를 한 번의 왕복으로 조회한다.
+	 * @param ids 목록 조회에서 반환된 비어 있지 않은 게시물 ID 목록
+	 * @param viewer 로그인 사용자 ID. 비회원이면 null이며 좋아요 여부는 false다.
+	 * @return 게시물 ID별 집계
+	 */
+	@MapKey("postId")
+	@Select("""
+		<script>
+		SELECT p.id AS "postId",
+			(SELECT count(*) FROM community.post_likes WHERE post_id=p.id)::int AS likes,
+			(SELECT count(*) FROM community.post_retrips WHERE post_id=p.id)::int AS retrips,
+			(SELECT count(*) FROM community.post_comments WHERE post_id=p.id
+				AND deleted_at IS NULL AND moderation_status='VISIBLE')::int AS comments,
+			(SELECT count(*) FROM community.post_media WHERE post_id=p.id)::int AS media,
+			EXISTS(SELECT 1 FROM community.post_likes WHERE post_id=p.id AND user_id=#{viewer}) AS "likedByMe"
+		FROM community.posts p WHERE p.id IN
+		<foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+		</script>
+		""")
+	Map<UUID, Counts> summaryCounts(@Param("ids") List<UUID> ids, @Param("viewer") UUID viewer);
+
 
 	/**
 	 * 신규 게시글을 등록한다.

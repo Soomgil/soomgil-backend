@@ -9,6 +9,7 @@ import com.soomgil.community.api.dto.CommunityPostSummary;
 import com.soomgil.community.domain.model.CommunityCommentRecord;
 import com.soomgil.community.domain.model.CommunityPostRecord;
 import com.soomgil.community.infrastructure.persistence.mapper.CommunityCommentMapper;
+import com.soomgil.community.infrastructure.persistence.mapper.CommunityPostMapper.Counts;
 import com.soomgil.community.infrastructure.persistence.mapper.PostHashtagMapper;
 import com.soomgil.community.infrastructure.persistence.mapper.PostLikeMapper;
 import com.soomgil.community.infrastructure.persistence.mapper.PostMediaMapper;
@@ -19,7 +20,9 @@ import com.soomgil.user.api.dto.UserSummary;
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -131,16 +134,24 @@ public class CommunityPostAssembler {
 	 * @return 요약 DTO
 	 */
 	public CommunityPostSummary toSummary(CommunityPostRecord post, UUID viewerUserId) {
-		UserSummary publisher = resolvePublisher(post.publishedByUserId());
-		List<String> hashtags = postHashtagMapper.findHashtagNamesByPostId(post.id());
-		int mediaCount = postMediaMapper.countByPostId(post.id());
-		MediaFile coverMedia = resolveCoverMedia(post);
-		int likeCount = postLikeMapper.countByPostId(post.id());
-		int commentCount = communityCommentMapper.countByPostId(post.id());
-		int retripCount = postRetripMapper.countByPostId(post.id());
-		boolean likedByMe = viewerUserId != null
-			&& postLikeMapper.existsByPostIdAndUserId(post.id(), viewerUserId);
+		Counts counts = new Counts(post.id(), postLikeMapper.countByPostId(post.id()),
+			postRetripMapper.countByPostId(post.id()), communityCommentMapper.countByPostId(post.id()),
+			postMediaMapper.countByPostId(post.id()), viewerUserId != null
+				&& postLikeMapper.existsByPostIdAndUserId(post.id(), viewerUserId));
+		return summary(post, resolvePublisher(post.publishedByUserId()), counts);
+	}
 
+	List<CommunityPostSummary> toSummaries(List<CommunityPostRecord> posts, Map<UUID, Counts> counts) {
+		Map<UUID, UserSummary> publishers = new HashMap<>();
+		return posts.stream().filter(post -> counts.containsKey(post.id()))
+			.map(post -> summary(post, publishers.computeIfAbsent(post.publishedByUserId(), this::resolvePublisher),
+				counts.get(post.id())))
+			.toList();
+	}
+
+	private CommunityPostSummary summary(CommunityPostRecord post, UserSummary publisher, Counts counts) {
+		List<String> hashtags = postHashtagMapper.findHashtagNamesByPostId(post.id());
+		MediaFile coverMedia = resolveCoverMedia(post);
 		return new CommunityPostSummary(
 			post.id(),
 			post.sourceTripId(),
@@ -150,8 +161,8 @@ public class CommunityPostAssembler {
 			post.title(),
 			post.summary(),
 			hashtags,
-			likeCount, retripCount, commentCount, mediaCount,
-			likedByMe,
+			counts.likes(), counts.retrips(), counts.comments(), counts.media(),
+			counts.likedByMe(),
 			post.moderationStatus(),
 			toOffsetDateTime(post.publishedAt())
 		);
