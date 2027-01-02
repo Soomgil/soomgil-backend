@@ -20,6 +20,25 @@ tasks.withType(JavaCompile).configureEach {
 	options.compilerArgs << '-parameters'
 }
 
+// Compose의 Windows 공유 폴더는 javac의 반복적인 파일 조회가 느리다.
+// 원본을 Gradle 입력으로 추적하고 추가·변경·삭제를 빌드 볼륨에 반영한다.
+if (providers.gradleProperty('stageDockerSources').getOrElse('false').toBoolean()) {
+	def stagedJava = tasks.register('stageDockerJava', Sync) {
+		from('src/main/java')
+		into(layout.buildDirectory.dir('docker-src/main/java'))
+	}
+	sourceSets.main.java.setSrcDirs([stagedJava])
+}
+
+// Gradle's dependencies report only resolves metadata, not all bootRun jars.
+tasks.register('resolveDockerDependencies') {
+	doLast {
+		['compileClasspath', 'annotationProcessor', 'runtimeClasspath'].each {
+			configurations.getByName(it).resolve()
+		}
+	}
+}
+
 repositories {
 	mavenCentral()
 }
@@ -49,14 +68,12 @@ dependencies {
 	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
 	implementation 'org.flywaydb:flyway-core'
 	implementation 'org.flywaydb:flyway-mysql'
-	implementation 'org.mapstruct:mapstruct:1.6.3'
 	implementation 'com.twelvemonkeys.imageio:imageio-jpeg:3.14.0'
 	implementation 'com.twelvemonkeys.imageio:imageio-webp:3.14.0'
 	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.16'
 	implementation 'me.paulschwarz:spring-dotenv:4.0.0'
 	implementation 'org.springframework.modulith:spring-modulith-starter-core'
-	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
@@ -64,9 +81,6 @@ dependencies {
 	runtimeOnly 'org.springframework.modulith:spring-modulith-actuator'
 	runtimeOnly 'org.springframework.modulith:spring-modulith-observability'
 	runtimeOnly 'org.springframework.modulith:spring-modulith-runtime'
-	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
-	annotationProcessor 'org.projectlombok:lombok'
-	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
@@ -75,11 +89,7 @@ dependencies {
 	testImplementation 'org.springframework.security:spring-security-test'
 	testImplementation 'org.testcontainers:junit-jupiter'
 	testImplementation 'org.testcontainers:mysql'
-	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-	testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
-	testAnnotationProcessor 'org.projectlombok:lombok'
-	testAnnotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 }
 
 dependencyManagement {

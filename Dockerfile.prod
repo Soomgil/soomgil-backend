@@ -3,11 +3,12 @@ FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 
 COPY gradle ./gradle
-COPY gradlew build.gradle settings.gradle ./
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon
+COPY gradlew build.gradle settings.gradle gradle.properties ./
+RUN chmod +x gradlew && ./gradlew --version
 
-COPY . .
-RUN ./gradlew bootJar --no-daemon
+COPY src/main ./src/main
+RUN --mount=type=cache,id=soomgil-gradle-jdk21,target=/root/.gradle/caches,sharing=locked \
+    ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
 
