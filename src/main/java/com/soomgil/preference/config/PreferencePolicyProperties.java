@@ -84,7 +84,8 @@ public class PreferencePolicyProperties {
 
 	public static class Recommendation {
 
-		private BigDecimal matchedMemberThreshold = new BigDecimal("0.15");
+		// 선호도 점수는 0.5가 중립이므로 그보다 낮은 장소는 취향이 맞는다고 보지 않는다.
+		private BigDecimal matchedMemberThreshold = new BigDecimal("0.5");
 
 		public BigDecimal getMatchedMemberThreshold() {
 			return matchedMemberThreshold;

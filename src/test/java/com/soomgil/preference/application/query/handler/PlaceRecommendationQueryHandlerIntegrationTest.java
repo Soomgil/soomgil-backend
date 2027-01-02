@@ -163,13 +163,13 @@ class PlaceRecommendationQueryHandlerIntegrationTest {
 		UUID scenicTagId = tagId("scenic_view");
 		jdbcTemplate.update("""
 			INSERT INTO preference.user_preference_tag_weights (
-				user_id, tag_id, preference_score
+				user_id, tag_id, positive_evidence, preference_score
 			)
 			VALUES
-				(?, ?, 0.90),
-				(?, ?, 0.50),
-				(?, ?, 0.70),
-				(?, ?, 0.60)
+				(?, ?, 1, 0.90),
+				(?, ?, 1, 0.50),
+				(?, ?, 1, 0.70),
+				(?, ?, 1, 0.60)
 			""",
 			MEMBER_A_ID, quietTagId,
 			MEMBER_A_ID, scenicTagId,

@@ -4,11 +4,12 @@ import com.soomgil.global.security.CurrentUserProvider;
 import com.soomgil.place.api.dto.PlaceProvider;
 import com.soomgil.place.api.dto.PlaceRef;
 import com.soomgil.place.api.dto.PlaceSourceStatus;
+import com.soomgil.place.application.port.KtoRegionCode;
 import com.soomgil.place.application.port.TourismPlaceFeedClient;
 import com.soomgil.place.application.port.TourismPlaceFeedItem;
 import com.soomgil.place.application.port.TourismPlaceFeedRequest;
+import com.soomgil.place.application.port.TourismPlaceFeedResult;
 import com.soomgil.place.application.query.dto.PlaceAccessibilityInfo;
-import com.soomgil.place.application.port.KtoRegionCode;
 import com.soomgil.place.application.service.KtoContentTypeResolver;
 import com.soomgil.place.application.service.LegalRegionKtoCodeResolver;
 import com.soomgil.place.application.service.PlaceAccessibilityCacheService;
@@ -19,15 +20,24 @@ import com.soomgil.preference.api.dto.SwipeReaction;
 import com.soomgil.preference.application.query.dto.SwipeFeedQuery;
 import com.soomgil.preference.application.service.SwipeTagPreparation;
 import com.soomgil.preference.application.service.SwipeTagPreparationService;
+import com.soomgil.preference.domain.policy.SwipeFeedMixer;
+import com.soomgil.preference.domain.policy.SwipePlaceKind;
 import com.soomgil.preference.infrastructure.persistence.mapper.PreferenceSwipeFeedMapper;
+import com.soomgil.preference.infrastructure.persistence.row.SwipeFeedPlaceKindRow;
 import com.soomgil.preference.infrastructure.persistence.row.SwipeFeedReactionRow;
 import com.soomgil.social.application.query.dto.FindFolloweePlaceReactionsQuery;
 import com.soomgil.social.application.query.dto.FolloweePlaceReaction;
 import com.soomgil.social.application.query.handler.FindFolloweePlaceReactionsQueryHandler;
 import com.soomgil.user.api.dto.UserSummary;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -41,6 +51,10 @@ public class PreferenceSwipeFeedQueryHandler implements SwipeFeedQueryHandler {
 
 	private static final int DEFAULT_LIMIT = 20;
 	private static final int MAX_LIMIT = 50;
+	/** 종류를 골고루 섞으려고 필요한 카드보다 넉넉히 읽는 후보 수. 관광 원천 조회의 최대치와 같다. */
+	private static final int CANDIDATE_POOL_SIZE = 100;
+	/** 뒤로 미룰 본 장소 수. 이보다 오래전에 본 장소는 처음 보는 장소처럼 다시 나올 수 있다. */
+	private static final int SEEN_PLACE_LIMIT = 1_000;
 
 	private final ObjectProvider<CurrentUserProvider> currentUserProvider;
 	private final TourismPlaceFeedClient placeFeedClient;
@@ -49,6 +63,7 @@ public class PreferenceSwipeFeedQueryHandler implements SwipeFeedQueryHandler {
 	private final SwipeTagPreparationService tagPreparationService;
 	private final PlaceAccessibilityCacheService accessibilityCacheService;
 	private final LegalRegionKtoCodeResolver regionCodeResolver;
+	private final SwipeFeedMixer mixer = new SwipeFeedMixer();
 
 	public PreferenceSwipeFeedQueryHandler(
 		ObjectProvider<CurrentUserProvider> currentUserProvider,
@@ -73,25 +88,28 @@ public class PreferenceSwipeFeedQueryHandler implements SwipeFeedQueryHandler {
 	public SwipeFeedResponse handle(SwipeFeedQuery query) {
 		UUID userId = currentUserId();
 		int limit = normalizeLimit(query.limit());
-		var remoteFeed = placeFeedClient.fetch(new TourismPlaceFeedRequest(
-			resolveKtoAreaCode(query.legalRegionCode()),
-			query.category(),
-			limit,
-			query.seed(),
-            query.excludeRecent() ? mapper.findReactedPlaceIds(userId.toString()) : List.of()
-		));
-		List<String> candidateIds = remoteFeed.items().stream()
-			.map(TourismPlaceFeedItem::externalPlaceId)
-			.toList();
-		Map<String, SwipeReaction> reactions = candidateIds.isEmpty()
-			? Map.of()
-			: mapper.findReactions(userId.toString(), candidateIds).stream()
-				.collect(Collectors.toMap(SwipeFeedReactionRow::externalPlaceId, row -> toReaction(row.reaction())));
-		List<TourismPlaceFeedItem> selectedPlaces = remoteFeed.items().stream()
-			.filter(place -> !query.excludeRecent() || !reactions.containsKey(place.externalPlaceId()))
-			.limit(limit)
-			.toList();
+		List<String> ratedIds = mapper.findReactedPlaceIds(userId.toString());
+		Set<String> excludedIds = new LinkedHashSet<>(query.excludeRecent() ? ratedIds : List.of());
+		List<String> seenIds = query.excludeRecent()
+			? mapper.findSeenPlaceIds(userId.toString(), SEEN_PLACE_LIMIT) : List.of();
+		excludedIds.addAll(seenIds);
+		var remoteFeed = fetchPool(query, excludedIds);
+		List<TourismPlaceFeedItem> selectedPlaces = new ArrayList<>(mix(remoteFeed.items(), ratedIds, limit));
+		String nextSeed = remoteFeed.nextSeed();
+		if (selectedPlaces.size() < limit && !seenIds.isEmpty()) {
+			// 처음 보는 장소가 모자랄 때만 이미 본 장소로 채우고, 뒤에 더 받을 장소는 없다고 알린다.
+			excludedIds.removeAll(seenIds);
+			excludedIds.addAll(ratedIds);
+			selectedPlaces.forEach(place -> excludedIds.add(place.externalPlaceId()));
+			selectedPlaces.addAll(
+				mix(fetchPool(query, excludedIds).items(), ratedIds, limit - selectedPlaces.size()));
+			nextSeed = null;
+		}
 		List<String> selectedIds = selectedPlaces.stream().map(TourismPlaceFeedItem::externalPlaceId).toList();
+		Map<String, SwipeReaction> reactions = selectedIds.isEmpty()
+			? Map.of()
+			: mapper.findReactions(userId.toString(), selectedIds).stream()
+				.collect(Collectors.toMap(SwipeFeedReactionRow::externalPlaceId, row -> toReaction(row.reaction())));
 		Map<String, SwipeTagPreparation> tagPreparations = selectedIds.isEmpty()
 			? Map.of() : tagPreparationService.prepare(selectedPlaces);
 		Map<PlaceRef, List<UserSummary>> likedByFollowees = findLikedByFollowees(selectedPlaces);
@@ -100,7 +118,50 @@ public class PreferenceSwipeFeedQueryHandler implements SwipeFeedQueryHandler {
 			.map(place -> toItem(place, reactions, tagPreparations, likedByFollowees, accessibilityMap))
 			.toList();
 
-		return new SwipeFeedResponse(items, remoteFeed.nextSeed());
+		return new SwipeFeedResponse(items, nextSeed);
+	}
+
+	private TourismPlaceFeedResult fetchPool(SwipeFeedQuery query, Set<String> excludedIds) {
+		TourismPlaceFeedResult pool = placeFeedClient.fetch(new TourismPlaceFeedRequest(
+			resolveKtoAreaCode(query.legalRegionCode()),
+			query.category(),
+			CANDIDATE_POOL_SIZE,
+			query.seed(),
+			List.copyOf(excludedIds)
+		));
+		return new TourismPlaceFeedResult(
+			pool.items().stream().filter(place -> !excludedIds.contains(place.externalPlaceId())).toList(),
+			pool.nextSeed()
+		);
+	}
+
+	private List<TourismPlaceFeedItem> mix(List<TourismPlaceFeedItem> pool, List<String> ratedIds, int limit) {
+		Map<String, TourismPlaceFeedItem> places = new LinkedHashMap<>();
+		pool.forEach(place -> places.putIfAbsent(place.externalPlaceId(), place));
+		Map<String, SwipeFeedPlaceKindRow> kinds = findKinds(List.copyOf(places.keySet()));
+		Map<SwipePlaceKind, Long> ratedCounts = findKinds(ratedIds).values().stream()
+			.map(this::kindOf)
+			.flatMap(Optional::stream)
+			.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+		List<SwipeFeedMixer.Card> cards = places.values().stream().map(place -> {
+			SwipeFeedPlaceKindRow row = kinds.get(place.externalPlaceId());
+			return new SwipeFeedMixer.Card(
+				place.externalPlaceId(),
+				row == null ? null : kindOf(row).orElse(null),
+				row == null ? null : row.leadTagCode(),
+				place.thumbnailUrl() != null && !place.thumbnailUrl().isBlank()
+			);
+		}).toList();
+		return mixer.select(cards, ratedCounts, limit).stream().map(places::get).toList();
+	}
+
+	private Map<String, SwipeFeedPlaceKindRow> findKinds(List<String> externalPlaceIds) {
+		return externalPlaceIds.isEmpty() ? Map.of() : mapper.findPlaceKinds(externalPlaceIds).stream()
+			.collect(Collectors.toMap(SwipeFeedPlaceKindRow::externalPlaceId, Function.identity()));
+	}
+
+	private Optional<SwipePlaceKind> kindOf(SwipeFeedPlaceKindRow row) {
+		return SwipePlaceKind.of(row.contentTypeId(), row.leadTagCode(), row.leadTagGroup());
 	}
 
 	/**

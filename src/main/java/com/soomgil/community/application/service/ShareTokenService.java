@@ -1,10 +1,13 @@
 package com.soomgil.community.application.service;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,6 +25,19 @@ public class ShareTokenService {
 	private static final int TOKEN_BYTE_LENGTH = 32;
 
 	private final SecureRandom secureRandom = new SecureRandom();
+	private final String publicAppUrl;
+
+	/** @param publicAppUrl 사용자가 접속하는 웹 주소. 배포 환경은 {@code PUBLIC_APP_URL}로 지정한다. */
+	public ShareTokenService(
+		@Value("${soomgil.public-app-url:${PUBLIC_APP_URL:http://localhost:5173}}") String publicAppUrl
+	) {
+		this.publicAppUrl = publicAppUrl.replaceAll("/+$", "");
+	}
+
+	/** 공유받은 사람이 커뮤니티에서 해당 여행기를 바로 여는 주소를 만든다. */
+	public URI shareUrl(UUID postId, String rawToken) {
+		return URI.create(publicAppUrl + "/community?story=" + postId + "&share=" + rawToken);
+	}
 
 	/**
 	 * 새 raw token과 그 hash를 발급한다.

@@ -11,6 +11,7 @@ import com.soomgil.itinerary.application.command.dto.ItineraryMutationResult;
 import com.soomgil.itinerary.application.port.ItineraryCommandRepository;
 import com.soomgil.itinerary.application.port.ItineraryDayCreate;
 import com.soomgil.itinerary.application.port.ItineraryDayReadModel;
+import com.soomgil.itinerary.application.service.ItineraryEditMetrics;
 import com.soomgil.itinerary.domain.model.ItineraryDayGroupType;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
 import java.time.Instant;
@@ -32,17 +33,20 @@ public class CreateItineraryDayHandler {
 	private final CollaborationCommandEventRepository eventRepository;
 	private final TripAccessGuard tripAccessGuard;
 	private final TimeProvider timeProvider;
+	private final ItineraryEditMetrics editMetrics;
 
 	public CreateItineraryDayHandler(
 		ItineraryCommandRepository repository,
 		CollaborationCommandEventRepository eventRepository,
 		TripAccessGuard tripAccessGuard,
-		TimeProvider timeProvider
+		TimeProvider timeProvider,
+		ItineraryEditMetrics editMetrics
 	) {
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 		this.eventRepository = Objects.requireNonNull(eventRepository, "eventRepository must not be null");
 		this.tripAccessGuard = Objects.requireNonNull(tripAccessGuard, "tripAccessGuard must not be null");
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
+		this.editMetrics = Objects.requireNonNull(editMetrics, "editMetrics must not be null");
 	}
 
 	@Transactional
@@ -80,8 +84,10 @@ public class CreateItineraryDayHandler {
 				long currentVersion = repository.findItineraryVersion(command.tripId())
 					.orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "Trip was not found."));
 				if (currentVersion != command.baseVersion()) {
+					editMetrics.recordConflict();
 					throw new BusinessException(ErrorCode.CONFLICT, "Itinerary version does not match.");
 				}
+				editMetrics.recordSuccess();
 				return toResult(command.tripId(), currentVersion, day);
 			})
 			.orElseGet(() -> createNewDay(command));

@@ -81,9 +81,9 @@ public class CommunityPostService {
 			total = postMapper.countPublicFeed();
 		}
 
-		List<CommunityPostSummary> items = rows.stream()
-			.map(post -> assembler.toSummary(post, query.viewerUserId()))
-			.toList();
+		List<CommunityPostSummary> items = rows.isEmpty() ? List.of() : assembler.toSummaries(
+			rows, postMapper.summaryCounts(rows.stream().map(CommunityPostRecord::id).toList(), query.viewerUserId())
+		);
 
 		int totalPages = size == 0 ? 0 : (int) Math.ceil((double) total / size);
 		PageMeta pageMeta = new PageMeta(page, size, total, totalPages, List.of());

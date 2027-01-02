@@ -75,6 +75,20 @@ class CreateTripInviteHandlerTest {
 	}
 
 	@Test
+	void linkInviteExpiresSevenDaysLaterByDefault() {
+		queryRepository.access = Optional.of(new TripAccessSnapshot(
+			tripId, ownerUserId, TripStatus.ACTIVE, TripMemberStatus.ACTIVE, ownerUserId
+		));
+
+		CreateTripInviteResult result = handler.handle(new CreateTripInviteCommand(tripId, ownerUserId, null, null));
+		assertThat(result.expiresAt()).isEqualTo(Instant.parse("2026-06-23T00:00:00Z"));
+
+		Instant requested = Instant.parse("2026-06-17T00:00:00Z");
+		assertThat(handler.handle(new CreateTripInviteCommand(tripId, ownerUserId, null, requested)).expiresAt())
+			.isEqualTo(requested);
+	}
+
+	@Test
 	void nonOwnerCannotCreateInvite() {
 		queryRepository.access = Optional.of(new TripAccessSnapshot(
 			tripId,

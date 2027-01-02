@@ -7,6 +7,7 @@ import com.soomgil.place.api.dto.PlaceSourceStatus;
 import com.soomgil.place.application.query.dto.PlaceDetailItem;
 import com.soomgil.place.application.query.dto.PlaceDetailQuery;
 import com.soomgil.place.application.query.dto.PlaceImageCandidateQuery;
+import com.soomgil.place.application.service.PlaceDescriptionText;
 import com.soomgil.place.infrastructure.persistence.mapper.TourismSourcePlaceDetailMapper;
 import com.soomgil.place.infrastructure.persistence.row.TourismSourcePlaceDetailRow;
 import java.net.URI;
@@ -59,7 +60,7 @@ public class TourismSourcePlaceDetailRepository {
 				.toList(),
 			row.category(),
 			PlaceSourceStatus.AVAILABLE,
-			row.overview(),
+			PlaceDescriptionText.clean(row.overview()),
 			row.tel(),
 			row.sourceModifiedAt(),
 			false

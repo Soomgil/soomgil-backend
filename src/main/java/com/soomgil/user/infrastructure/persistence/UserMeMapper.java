@@ -33,9 +33,20 @@ public interface UserMeMapper {
 	@Select("SELECT travel_type FROM auth.user_profiles WHERE user_id = #{userId}")
 	String travelType(@Param("userId") UUID userId);
 
-	/** 다른 프로필 정보는 유지하고 여행 유형만 변경한다. */
-	@Update("UPDATE auth.user_profiles SET travel_type = #{code}, updated_at = NOW(6) WHERE user_id = #{userId}")
+	/** 여행 유형만 저장한다. 이전 답이 새 유형과 어긋나지 않게 검사 상세 결과는 비운다. */
+	@Update("UPDATE auth.user_profiles SET travel_type = #{code}, travel_quiz = NULL, updated_at = NOW(6) WHERE user_id = #{userId}")
 	int saveTravelType(@Param("userId") UUID userId, @Param("code") String code);
+
+	/** 본인만 볼 수 있는 검사 상세 결과 JSON. 유형만 저장된 계정은 null이다. */
+	@Select("SELECT travel_quiz FROM auth.user_profiles WHERE user_id = #{userId}")
+	String travelQuiz(@Param("userId") UUID userId);
+
+	/** 여행 유형과 검사 상세 결과를 함께 저장한다. */
+	@Update("""
+		UPDATE auth.user_profiles SET travel_type = #{code}, travel_quiz = CAST(#{quizJson} AS JSON), updated_at = NOW(6)
+		WHERE user_id = #{userId}
+		""")
+	int saveTravelQuiz(@Param("userId") UUID userId, @Param("code") String code, @Param("quizJson") String quizJson);
 
 	/** 원본 파일은 삭제하지 않고 프로필 사진 연결만 해제한다. */
 	@Update("""

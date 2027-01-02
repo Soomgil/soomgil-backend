@@ -2,6 +2,9 @@ package com.soomgil.trip.application.command.handler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.soomgil.common.time.TimeProvider;
 import com.soomgil.global.error.BusinessException;
@@ -10,8 +13,10 @@ import com.soomgil.trip.application.command.dto.AcceptTripInviteCommand;
 import com.soomgil.trip.application.command.dto.AcceptTripInviteResult;
 import com.soomgil.trip.application.port.TripAccessSnapshot;
 import com.soomgil.trip.application.port.TripCommandRepository;
+import com.soomgil.trip.application.port.TripCompanionConnector;
 import com.soomgil.trip.application.port.TripInviteAcceptReadModel;
 import com.soomgil.trip.application.port.TripInviteReadModel;
+import com.soomgil.trip.application.port.TripMemberReadModel;
 import com.soomgil.trip.application.port.TripQueryRepository;
 import com.soomgil.trip.application.port.TripSettingsUpdate;
 import com.soomgil.trip.domain.model.InviteStatus;
@@ -19,6 +24,7 @@ import com.soomgil.trip.domain.model.Trip;
 import com.soomgil.trip.domain.model.TripAccessRole;
 import com.soomgil.trip.domain.model.TripInvite;
 import com.soomgil.trip.domain.model.TripMember;
+import com.soomgil.trip.domain.model.TripMemberRole;
 import com.soomgil.trip.domain.model.TripMemberStatus;
 import com.soomgil.trip.domain.model.TripStatus;
 import java.time.Instant;
@@ -35,10 +41,12 @@ class AcceptTripInviteHandlerTest {
 	private final UUID actorUserId = UUID.randomUUID();
 	private final CapturingTripCommandRepository commandRepository = new CapturingTripCommandRepository();
 	private final StubTripQueryRepository queryRepository = new StubTripQueryRepository();
+	private final TripCompanionConnector companionConnector = mock(TripCompanionConnector.class);
 	private final AcceptTripInviteHandler handler = new AcceptTripInviteHandler(
 		commandRepository,
 		queryRepository,
-		fixedTime()
+		fixedTime(),
+		companionConnector
 	);
 
 	@Test
@@ -128,7 +136,7 @@ class AcceptTripInviteHandlerTest {
 
 	@Test
 	void rejectsInviteClaimLostToConcurrentRequest() {
-		queryRepository.invite = Optional.of(invite(null, InviteStatus.PENDING, null));
+		queryRepository.invite = Optional.of(invite(actorUserId, InviteStatus.PENDING, null));
 		queryRepository.access = Optional.of(new TripAccessSnapshot(
 			tripId,
 			actorUserId,
@@ -143,6 +151,55 @@ class AcceptTripInviteHandlerTest {
 				assertThat(exception.errorCode()).isEqualTo(ErrorCode.CONFLICT)
 			);
 		assertThat(commandRepository.addedMember).isNull();
+		verifyNoInteractions(companionConnector);
+	}
+
+	@Test
+	void linkInviteStaysPendingSoThatSeveralFriendsCanJoin() {
+		queryRepository.invite = Optional.of(invite(null, InviteStatus.PENDING, Instant.parse("2026-06-20T00:00:00Z")));
+		UUID secondUserId = UUID.randomUUID();
+
+		for (UUID userId : List.of(actorUserId, secondUserId)) {
+			queryRepository.access = Optional.of(new TripAccessSnapshot(
+				tripId, userId, TripStatus.ACTIVE, null, ownerUserId
+			));
+			handler.handle(new AcceptTripInviteCommand("ABCD1234", userId));
+			assertThat(commandRepository.addedMember.userId()).isEqualTo(userId);
+		}
+
+		assertThat(commandRepository.acceptedInviteId).isNull();
+	}
+
+	@Test
+	void rejectsRevokedLinkInvite() {
+		queryRepository.invite = Optional.of(invite(null, InviteStatus.REVOKED, null));
+
+		assertThatThrownBy(() -> handler.handle(new AcceptTripInviteCommand("ABCD1234", actorUserId)))
+			.isInstanceOfSatisfying(BusinessException.class, exception ->
+				assertThat(exception.errorCode()).isEqualTo(ErrorCode.CONFLICT)
+			);
+		verifyNoInteractions(companionConnector);
+	}
+
+	@Test
+	void connectsNewMemberWithEveryExistingActiveMember() {
+		UUID friendUserId = UUID.randomUUID();
+		queryRepository.invite = Optional.of(invite(null, InviteStatus.PENDING, null));
+		queryRepository.access = Optional.of(new TripAccessSnapshot(
+			tripId, actorUserId, TripStatus.ACTIVE, null, ownerUserId
+		));
+		queryRepository.members = List.of(member(ownerUserId), member(friendUserId));
+
+		handler.handle(new AcceptTripInviteCommand("ABCD1234", actorUserId));
+
+		verify(companionConnector).connect(actorUserId, List.of(ownerUserId, friendUserId));
+	}
+
+	private TripMemberReadModel member(UUID userId) {
+		return new TripMemberReadModel(
+			UUID.randomUUID(), tripId, userId, TripMemberRole.MEMBER, TripMemberStatus.ACTIVE,
+			Instant.parse("2026-06-01T00:00:00Z"), ownerUserId
+		);
 	}
 
 	private TimeProvider fixedTime() {
@@ -210,6 +267,7 @@ class AcceptTripInviteHandlerTest {
 
 		private Optional<TripInviteAcceptReadModel> invite = Optional.empty();
 		private Optional<TripAccessSnapshot> access = Optional.empty();
+		private List<TripMemberReadModel> members = List.of();
 
 		@Override
 		public Optional<TripAccessSnapshot> findTripAccess(UUID tripId, UUID userId) {
@@ -226,7 +284,7 @@ class AcceptTripInviteHandlerTest {
 			UUID tripId,
 			TripMemberStatus status
 		) {
-			return List.of();
+			return status == TripMemberStatus.ACTIVE ? members : List.of();
 		}
 
 		@Override

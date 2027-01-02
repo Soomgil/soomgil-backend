@@ -51,6 +51,8 @@ import org.springframework.transaction.annotation.Transactional;
  * BASIC 탭은 모든 멤버의 점수를 동등하게 곱으로 반영하는 합의 점수로 정렬해 한 멤버의 강한
  * 선호가 다른 멤버의 낮은 선호를 덮지 않도록 한다. SUPER_LIKE 탭은 최종 SUPER_LIKE 멤버 수를
  * 우선하고 태그 추천 점수는 동점 처리에 사용한다.
+ *
+ * <p>아무도 평가하지 않은 종류의 장소는 평균 점수로 정렬만 하고, 일치율과 추천 이유는 null로 비워 둔다.
  */
 @Service
 public class PreferenceListPlaceRecommendationsQueryHandler
@@ -175,7 +177,13 @@ public class PreferenceListPlaceRecommendationsQueryHandler
 			.filter(Objects::nonNull)
 			.max(Comparator.naturalOrder())
 			.orElse(null);
+		// 평가하지 않은 멤버의 점수는 평균으로 채운 추정치라 정렬에만 쓰고 취향이 맞는 멤버로 세지 않는다.
+		Set<UUID> ratedMemberIds = rows.stream()
+			.filter(row -> row.tagId() != null && Boolean.TRUE.equals(row.rated()))
+			.map(row -> UUID.fromString(row.userId()))
+			.collect(Collectors.toSet());
 		List<UserSummary> matchedMembers = memberScores.entrySet().stream()
+			.filter(entry -> ratedMemberIds.contains(entry.getKey()))
 			.filter(entry -> recommendationScorer.isMatchedMember(entry.getValue()))
 			.map(Map.Entry::getKey)
 			.map(memberSummaries::get)
@@ -204,6 +212,7 @@ public class PreferenceListPlaceRecommendationsQueryHandler
 			matchedMembers,
 			superLikedMembers,
 			latestSuperLikedAt,
+			!ratedMemberIds.isEmpty(),
 			distanceMeters(centerLat, centerLng, candidate.lat(), candidate.lng())
 		);
 	}
@@ -292,8 +301,9 @@ public class PreferenceListPlaceRecommendationsQueryHandler
 				memberCount,
 				index + 1,
 				item.distanceMeters(),
-				recommendationReason(tab, matched.size(), memberCount),
-				matchPercentage(item.groupScore())
+				tab == RecommendationTab.BASIC && !item.tasteKnown()
+					? null : recommendationReason(tab, matched.size(), memberCount),
+				item.tasteKnown() ? matchPercentage(item.groupScore()) : null
 			));
 		}
 
@@ -435,6 +445,7 @@ public class PreferenceListPlaceRecommendationsQueryHandler
 		List<UserSummary> matchedMembers,
 		List<UserSummary> superLikedMembers,
 		OffsetDateTime latestSuperLikedAt,
+		boolean tasteKnown,
 		Double distanceMeters
 	) {
 	}

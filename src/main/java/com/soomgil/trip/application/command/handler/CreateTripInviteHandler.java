@@ -14,6 +14,7 @@ import com.soomgil.trip.domain.model.TripInvite;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.Objects;
@@ -27,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 public class CreateTripInviteHandler {
+
+	private static final Duration DEFAULT_LINK_LIFETIME = Duration.ofDays(7);
 
 	private final TripCommandRepository commandRepository;
 	private final TripAccessGuard accessGuard;
@@ -60,7 +63,7 @@ public class CreateTripInviteHandler {
 			command.inviteeUserId(),
 			inviteCode,
 			hashInviteToken(inviteCode),
-			command.expiresAt(),
+			expiresAt(command, now),
 			now
 		);
 		commandRepository.saveTripInvite(invite);
@@ -78,6 +81,14 @@ public class CreateTripInviteHandler {
 			invite.expiresAt(),
 			invite.createdAt()
 		);
+	}
+
+	/** 여러 명이 쓰는 링크 초대는 기한을 지정하지 않으면 7일 뒤 만료한다. */
+	private Instant expiresAt(CreateTripInviteCommand command, Instant now) {
+		if (command.expiresAt() != null || command.inviteeUserId() != null) {
+			return command.expiresAt();
+		}
+		return now.plus(DEFAULT_LINK_LIFETIME);
 	}
 
 	private String hashInviteToken(String token) {

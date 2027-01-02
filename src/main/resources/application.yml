@@ -101,6 +101,9 @@ mybatis:
     map-underscore-to-camel-case: true
 
 soomgil:
+  monitoring:
+    # true면 /actuator/prometheus를 로그인 없이 읽을 수 있다. 로컬 모니터링에서만 켠다.
+    prometheus-public: ${PROMETHEUS_ENDPOINT_PUBLIC:false}
   ai:
     gms:
       enabled: ${GMS_GEMINI_ENABLED:false}
@@ -151,7 +154,7 @@ soomgil:
       minimum-confidence: ${PREFERENCE_TAG_MIN_CONFIDENCE:0.55}
       maximum-confirmed-tags: ${PREFERENCE_TAG_MAX_CONFIRMED:10}
     recommendation:
-      matched-member-threshold: ${PREFERENCE_MATCHED_MEMBER_THRESHOLD:0.15}
+      matched-member-threshold: ${PREFERENCE_MATCHED_MEMBER_THRESHOLD:0.5}
     synthetic-persona:
       required-count: ${PREFERENCE_SYNTHETIC_PERSONA_COUNT:50}
       maximum-noise-rate: ${PREFERENCE_SYNTHETIC_MAX_NOISE_RATE:0.05}

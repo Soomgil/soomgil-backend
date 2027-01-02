@@ -528,7 +528,9 @@ class ItineraryControllerTest {
 				repository,
 				eventRepository,
 				new com.soomgil.trip.application.query.handler.TripAccessGuard(new StubTripQueryRepository()),
-				() -> Instant.parse("2026-06-17T00:00:00Z")
+				() -> Instant.parse("2026-06-17T00:00:00Z"),
+				new com.soomgil.itinerary.application.service.ItineraryEditMetrics(
+					new io.micrometer.core.instrument.simple.SimpleMeterRegistry())
 			),
 			new CreateItineraryItemHandler(
 				repository,
@@ -554,7 +556,9 @@ class ItineraryControllerTest {
 					new ObjectMapper()
 				),
 				() -> Instant.parse("2026-06-17T00:00:00Z"),
-				new ObjectMapper()
+				new ObjectMapper(),
+				new com.soomgil.itinerary.application.service.ItineraryEditMetrics(
+					new io.micrometer.core.instrument.simple.SimpleMeterRegistry())
 			),
 			new FindItineraryHandler(
 				new com.soomgil.trip.application.query.handler.TripAccessGuard(new StubTripQueryRepository()),
@@ -596,7 +600,9 @@ class ItineraryControllerTest {
 				new com.soomgil.trip.application.query.handler.TripAccessGuard(new StubTripQueryRepository()),
 				() -> Instant.parse("2026-06-17T00:00:00Z"),
 				new ObjectMapper(),
-				org.mockito.Mockito.mock(com.soomgil.itinerary.application.port.MapMatchingClient.class)
+				org.mockito.Mockito.mock(com.soomgil.itinerary.application.port.MapMatchingClient.class),
+				new com.soomgil.itinerary.application.service.ItineraryEditMetrics(
+					new io.micrometer.core.instrument.simple.SimpleMeterRegistry())
 			)
 		));
 	}

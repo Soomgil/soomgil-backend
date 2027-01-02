@@ -2,6 +2,7 @@ package com.soomgil.place.infrastructure.persistence.repository;
 
 import com.soomgil.place.application.port.TourismPlaceFeedItem;
 import com.soomgil.place.application.port.TourismPlaceLiveSearchRequest;
+import com.soomgil.place.application.service.PlaceDescriptionText;
 import java.time.OffsetDateTime;
 import java.util.*;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -50,7 +51,7 @@ public class KtoStoredPlaces {
     }
     private List<TourismPlaceFeedItem> rows(String sql,Map<String,?> args) {
         return jdbc.query(sql,args,(rs,row)->new TourismPlaceFeedItem(rs.getString("content_id"),rs.getString("title"),rs.getString("address"),
-            rs.getObject("latitude",Double.class),rs.getObject("longitude",Double.class),rs.getString("thumbnail"),rs.getString("category"),rs.getString("overview"),
+            rs.getObject("latitude",Double.class),rs.getObject("longitude",Double.class),rs.getString("thumbnail"),rs.getString("category"),PlaceDescriptionText.clean(rs.getString("overview")),
             photos(rs.getString("photos")),rs.getObject("source_modified_at",OffsetDateTime.class)));
     }
 }

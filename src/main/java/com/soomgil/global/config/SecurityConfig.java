@@ -75,6 +75,7 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/api/v1/users/*/followers", "/api/v1/users/*/following").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/v1/media/files/*/content").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/v1/award-photos").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/v1/trip-invites/*").permitAll()
 				.requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
 				.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 				.requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()

@@ -18,6 +18,7 @@ import com.soomgil.itinerary.application.port.MapMatchingException;
 import com.soomgil.itinerary.application.port.RouteCoordinate;
 import com.soomgil.itinerary.application.port.RouteSegmentUpdate;
 import com.soomgil.itinerary.application.port.RouteSegmentUpdateResult;
+import com.soomgil.itinerary.application.service.ItineraryEditMetrics;
 import com.soomgil.itinerary.domain.model.RouteMode;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
 import java.time.Instant;
@@ -44,6 +45,7 @@ public class UpdateRouteSegmentHandler {
 	private final TimeProvider timeProvider;
 	private final ObjectMapper objectMapper;
 	private final MapMatchingClient routingClient;
+	private final ItineraryEditMetrics editMetrics;
 
 	public UpdateRouteSegmentHandler(
 		ItineraryCommandRepository repository,
@@ -51,7 +53,8 @@ public class UpdateRouteSegmentHandler {
 		TripAccessGuard tripAccessGuard,
 		TimeProvider timeProvider,
 		ObjectMapper objectMapper,
-		MapMatchingClient routingClient
+		MapMatchingClient routingClient,
+		ItineraryEditMetrics editMetrics
 	) {
 		this.repository = Objects.requireNonNull(repository, "repository must not be null");
 		this.eventRepository = Objects.requireNonNull(eventRepository, "eventRepository must not be null");
@@ -59,6 +62,7 @@ public class UpdateRouteSegmentHandler {
 		this.timeProvider = Objects.requireNonNull(timeProvider, "timeProvider must not be null");
 		this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
 		this.routingClient = Objects.requireNonNull(routingClient, "routingClient must not be null");
+		this.editMetrics = Objects.requireNonNull(editMetrics, "editMetrics must not be null");
 	}
 
 	@Transactional
@@ -68,6 +72,7 @@ public class UpdateRouteSegmentHandler {
 		RouteSegmentUpdateResult current = repository.findRouteSegment(command.tripId(), command.routeId())
 			.orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "Route was not found."));
 		if (repository.findItineraryVersion(command.tripId()).orElse(-1L) != command.baseVersion()) {
+			editMetrics.recordConflict();
 			throw new BusinessException(ErrorCode.CONFLICT, "Itinerary version does not match.");
 		}
 

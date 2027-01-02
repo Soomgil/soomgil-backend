@@ -11,6 +11,7 @@ import com.soomgil.trip.api.dto.TripDetail;
 import com.soomgil.trip.application.command.handler.AcceptTripInviteHandler;
 import com.soomgil.trip.application.port.TripAccessSnapshot;
 import com.soomgil.trip.application.port.TripCommandRepository;
+import com.soomgil.trip.application.port.TripCompanionConnector;
 import com.soomgil.trip.application.port.TripInviteAcceptReadModel;
 import com.soomgil.trip.application.port.TripInviteReadModel;
 import com.soomgil.trip.application.port.TripMemberReadModel;
@@ -20,6 +21,7 @@ import com.soomgil.trip.application.port.TripSettingsUpdate;
 import com.soomgil.trip.application.port.TripSummaryPage;
 import com.soomgil.trip.application.query.handler.FindTripDetailHandler;
 import com.soomgil.trip.application.query.handler.TripAccessGuard;
+import com.soomgil.trip.application.service.TripInvitationService;
 import com.soomgil.trip.domain.model.InviteStatus;
 import com.soomgil.trip.domain.model.Trip;
 import com.soomgil.trip.domain.model.TripInvite;
@@ -42,9 +44,10 @@ class TripInviteControllerTest {
 		TripQueryRepository queryRepository = new AcceptQueryRepository(state);
 		TripCommandRepository commandRepository = new AcceptCommandRepository(state);
 		TripInviteController controller = new TripInviteController(
-			new AcceptTripInviteHandler(commandRepository, queryRepository, fixedTime()),
+			new AcceptTripInviteHandler(commandRepository, queryRepository, fixedTime(), mock(TripCompanionConnector.class)),
 			new FindTripDetailHandler(new TripAccessGuard(queryRepository), queryRepository, org.mockito.Mockito.mock(com.soomgil.geo.application.query.handler.FindLegalRegionsByCodesHandler.class)),
-			mock(FindDisplayNameQueryHandler.class)
+			mock(FindDisplayNameQueryHandler.class),
+			mock(TripInvitationService.class)
 		);
 
 		TripDetail detail = controller.acceptTripInvite("ABCD1234", null, principal(state.actorUserId));
