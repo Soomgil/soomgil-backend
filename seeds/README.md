@@ -39,7 +39,16 @@ node init-demo-dump.mjs
 python3 backend/seeds/v2/sync_media_v2.py --env .env.aws
 ```
 
+스크립트를 쓰지 않으려면 앱을 한 번 띄워 Flyway를 끝낸 뒤 덤프를 직접 넣습니다(덤프에 든 표의 기존 데이터는 지워집니다).
+
+```bash
+docker compose exec -T mysql sh -c 'mysql -usoomgil -p"$MYSQL_PASSWORD" --default-character-set=utf8mb4' < seeds/generated/soomgil_demo_dashboard_dump.mysql.sql
+```
+
 ## 다시 만들기 (데이터 세트를 바꾸고 싶을 때)
+
+> 아래 생성 스크립트(`users_v2.sql`, `generate_demo_v2.mjs`, `reset_schema_only.mjs`, `build_dump_v2.sh`)와 `tools/`의 태깅 도구는
+> 아직 PostgreSQL 전용입니다. 데이터 세트를 새로 만들려면 `backup/postgresql` 브랜치에서 실행합니다. `verify_demo_v2.sql`은 MySQL용으로 바꿨습니다.
 
 ```bash
 node backend/seeds/v2/reset_schema_only.mjs                      # DB 비우고 Flyway 스키마만

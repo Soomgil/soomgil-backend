@@ -1,5 +1,6 @@
 package com.soomgil.user.application;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.soomgil.global.cache.InvalidatesMyPageCache;
 import com.soomgil.global.error.ErrorCode;
 import com.soomgil.user.domain.model.UserException;
@@ -23,20 +24,31 @@ public class TravelCompanionService {
 		return profiles.travelType(userId);
 	}
 
-	/** 로그인한 본인의 결과만 복원한다. 공개 프로필에는 get만 사용한다. */
-	public com.fasterxml.jackson.databind.JsonNode quiz(UUID id) {
-		return TravelQuiz.decode(profiles.quiz(id));
-	}
-
-	/** 유형 및 상세 결과를 한 행에 함께 저장한다. */
-	@InvalidatesMyPageCache({"profile", "social", "stories"})
-	public void saveQuiz(UUID id, String code, TravelQuiz.Submission input) {
-		requireProfile(profiles.saveQuiz(id, code, TravelQuiz.encode(code, input)));
-	}
-
-	/** 재검사 시 기존 유형을 교체한다. */
+	/** 재검사 시 기존 유형을 교체한다. 저장돼 있던 검사 상세 결과는 지운다. */
 	public void save(UUID userId, String code) {
 		requireProfile(profiles.saveTravelType(userId, code));
+	}
+
+	/**
+	 * 본인의 검사 상세 결과를 반환한다. MBTI와 답이 들어 있으므로 다른 사용자에게 보여 주지 않는다.
+	 *
+	 * @param userId 로그인한 사용자 식별자
+	 * @return 검사 상세 결과. 미검사이거나 유형만 저장돼 있으면 null
+	 */
+	public JsonNode quiz(UUID userId) {
+		return TravelQuiz.decode(profiles.travelQuiz(userId));
+	}
+
+	/**
+	 * 답을 검증한 뒤 여행 유형과 검사 상세 결과를 함께 저장한다.
+	 *
+	 * @param userId 로그인한 사용자 식별자
+	 * @param code 최고 점수인 여행 유형
+	 * @param input 제출한 답
+	 */
+	@InvalidatesMyPageCache({"profile", "social", "stories"})
+	public void saveQuiz(UUID userId, String code, TravelQuiz.Submission input) {
+		requireProfile(profiles.saveTravelQuiz(userId, code, TravelQuiz.encode(code, input)));
 	}
 
 	/** 검사 결과를 유지한 채 기본 프로필로 복귀한다. */

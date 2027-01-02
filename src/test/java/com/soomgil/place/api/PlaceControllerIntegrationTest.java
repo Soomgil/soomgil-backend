@@ -66,8 +66,8 @@ class PlaceControllerIntegrationTest {
 				'Busan Haeundae-gu',
 				'Beach-ro',
 				'A representative <strong>Busan</strong> seaside attraction.<br />',
-				'2026-06-01T00:00:00Z'::timestamptz,
-				'2026-06-02T00:00:00Z'::timestamptz
+				'2026-06-01 00:00:00',
+				'2026-06-02 00:00:00'
 			)
 			""");
 		jdbcTemplate.update("""
@@ -79,7 +79,7 @@ class PlaceControllerIntegrationTest {
 				display_order
 			)
 			VALUES (
-				'00000000-0000-0000-0000-000000000001',
+				UUID_TO_BIN('00000000-0000-0000-0000-000000000001'),
 				1,
 				'THUMBNAIL',
 				'https://cdn.soomgil.example.com/places/126508.jpg',

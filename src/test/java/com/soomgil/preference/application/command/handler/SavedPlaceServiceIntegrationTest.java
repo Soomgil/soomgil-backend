@@ -74,7 +74,7 @@ class SavedPlaceServiceIntegrationTest {
 				display_order
 			)
 			VALUES (
-				'00000000-0000-0000-0000-000000000802',
+				UUID_TO_BIN('00000000-0000-0000-0000-000000000802'),
 				1,
 				'THUMBNAIL',
 				'https://cdn.soomgil.example.com/places/126508.jpg',
@@ -124,7 +124,7 @@ class SavedPlaceServiceIntegrationTest {
 				external_place_id,
 				reaction
 			)
-			VALUES ('00000000-0000-0000-0000-000000000803', ?, 'KTO', '126508', ?)
+			VALUES (UUID_TO_BIN('00000000-0000-0000-0000-000000000803'), ?, 'KTO', '126508', ?)
 			""",
 			USER_ID,
 			reaction

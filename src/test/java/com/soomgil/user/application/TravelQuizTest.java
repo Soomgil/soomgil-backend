@@ -1,26 +1,49 @@
 package com.soomgil.user.application;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.soomgil.user.domain.model.UserException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class TravelQuizTest {
-    private TravelQuiz.Submission input(String answers) {
-        return new TravelQuiz.Submission("5.0.0", "ISTJ", java.util.List.of(answers.split("")));
-    }
 
-    @Test
-    void computesScoresAndPreservesTieChoice() {
-        var input = input("bddbbdbdbbdd");
-        var saved = TravelQuiz.decode(TravelQuiz.encode("REST", input));
-        assertEquals("REST", saved.get("primary").asText());
-        assertEquals("BITE", saved.get("secondary").get(0).asText());
-        assertEquals(19, saved.at("/scores/REST").asInt());
-        assertEquals(19, saved.at("/scores/BITE").asInt());
-        assertEquals(2, saved.at("/scores/TREK").asInt());
-        assertEquals(1, saved.at("/scores/SNAP").asInt());
-        assertThrows(UserException.class, () -> TravelQuiz.encode("SNAP", input));
-        assertThrows(UserException.class, () -> TravelQuiz.encode("REST", input("ddd")));
-        assertThrows(UserException.class, () -> TravelQuiz.encode("REST", input("dddddddddddx")));
-    }
+	private static final String TIE = "bddbbdbdbbdd";
+
+	private static TravelQuiz.Submission input(String version, String mbti, String answers) {
+		return new TravelQuiz.Submission(version, mbti, List.of(answers.split("")));
+	}
+
+	@Test
+	void computesScoresAndPreservesTieChoice() {
+		var saved = TravelQuiz.decode(TravelQuiz.encode("REST", input("5.0.0", "ISTJ", TIE)));
+
+		assertThat(saved.get("primary").asText()).isEqualTo("REST");
+		assertThat(saved.get("secondary")).extracting(JsonNode::asText).containsExactly("BITE");
+		assertThat(saved.at("/scores/REST").asInt()).isEqualTo(19);
+		assertThat(saved.at("/scores/BITE").asInt()).isEqualTo(19);
+		assertThat(saved.at("/scores/TREK").asInt()).isEqualTo(2);
+		assertThat(saved.at("/scores/SNAP").asInt()).isEqualTo(1);
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+		"SNAP, 5.0.0, ISTJ, bddbbdbdbbdd",
+		"REST, 4.0.0, ISTJ, bddbbdbdbbdd",
+		"REST, 5.0.0, ABCD, bddbbdbdbbdd",
+		"REST, 5.0.0, ISTJ, ddd",
+		"REST, 5.0.0, ISTJ, dddddddddddx",
+	})
+	void rejectsAnswersThatDoNotMatchTheSpec(String code, String version, String mbti, String answers) {
+		assertThatThrownBy(() -> TravelQuiz.encode(code, input(version, mbti, answers))).isInstanceOf(UserException.class);
+	}
+
+	@Test
+	void readsAnAccountWithoutDetails() {
+		assertThat(TravelQuiz.decode(null)).isNull();
+	}
 }

@@ -3,6 +3,8 @@
 SSAFY MySQL dump에서 제주도(`area_code=39`) 장소만 추출하고, 이미지 없이 GMS Gemini로
 취향 태그를 생성한 뒤 Soomgil PostgreSQL용 SQL dump를 만든다.
 
+> 만들어지는 SQL은 PostgreSQL용이라 지금의 MySQL에는 바로 넣을 수 없습니다. 이미 만든 태그는 Flyway V6에 들어 있습니다.
+
 ## 빠른 실행
 
 macOS:

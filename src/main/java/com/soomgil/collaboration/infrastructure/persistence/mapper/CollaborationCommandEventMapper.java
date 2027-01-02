@@ -2,6 +2,7 @@ package com.soomgil.collaboration.infrastructure.persistence.mapper;
 
 import com.soomgil.collaboration.application.port.CollaborationCommandEvent;
 import com.soomgil.collaboration.application.port.CollaborationCommandEventReadModel;
+import com.soomgil.global.persistence.GeneratedKey;
 import java.util.UUID;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -25,7 +26,13 @@ public interface CollaborationCommandEventMapper {
 	 * @param event 저장할 event
 	 * @return 생성 ID
 	 */
-	Long insertEventReturningId(@Param("event") CollaborationCommandEvent event);
+	default Long insertEventReturningId(CollaborationCommandEvent event) {
+		GeneratedKey key = new GeneratedKey();
+		insertEventRow(event, key);
+		return key.getValue();
+	}
+
+	void insertEventRow(@Param("event") CollaborationCommandEvent event, @Param("key") GeneratedKey key);
 
 	CollaborationCommandEventReadModel findUndoCandidate(
 		@Param("tripId") UUID tripId,

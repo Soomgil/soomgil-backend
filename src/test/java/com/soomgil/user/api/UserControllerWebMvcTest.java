@@ -104,11 +104,22 @@ class UserControllerWebMvcTest {
 	void readsAndWritesOwnTravelType() throws Exception {
 		when(companions.get(AUTHENTICATED_USER_ID)).thenReturn("TREK");
 		mockMvc.perform(get("/api/v1/me/travel-type").with(asCurrentUser()))
-			.andExpect(status().isOk()).andExpect(jsonPath("$.code").value("TREK"));
+			.andExpect(status().isOk()).andExpect(jsonPath("$.code").value("TREK"))
+			.andExpect(jsonPath("$.quiz").value(org.hamcrest.Matchers.nullValue()));
+		when(companions.quiz(AUTHENTICATED_USER_ID)).thenReturn(
+			com.soomgil.user.application.TravelQuiz.decode("{\"mbti\":\"ENFP\",\"answers\":[\"a\"]}"));
+		mockMvc.perform(get("/api/v1/me/travel-type").with(asCurrentUser()))
+			.andExpect(jsonPath("$.quiz.mbti").value("ENFP")).andExpect(jsonPath("$.quiz.answers[0]").value("a"));
 		mockMvc.perform(patch("/api/v1/me/travel-type").with(asCurrentUser())
 			.contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"REST\"}"))
 			.andExpect(status().isNoContent());
 		org.mockito.Mockito.verify(companions).save(AUTHENTICATED_USER_ID, "REST");
+		mockMvc.perform(patch("/api/v1/me/travel-type").with(asCurrentUser())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"code\":\"REST\",\"quiz\":{\"version\":\"5.0.0\",\"mbti\":\"ISTJ\",\"answers\":[\"d\"]}}"))
+			.andExpect(status().isNoContent());
+		org.mockito.Mockito.verify(companions).saveQuiz(AUTHENTICATED_USER_ID, "REST",
+			new com.soomgil.user.application.TravelQuiz.Submission("5.0.0", "ISTJ", java.util.List.of("d")));
 		mockMvc.perform(patch("/api/v1/me/travel-type").with(asCurrentUser())
 			.contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"FAKE\"}"))
 			.andExpect(status().isBadRequest());

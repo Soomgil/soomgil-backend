@@ -15,7 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 관광공사 성공 응답을 영구 재사용한다. API 키는 저장하지 않는다.
- * 동일 요청은 PostgreSQL 잠금으로 서버 간 중복 호출을 막고, 실패는 최대 1시간 후 재시도한다.
+ * 동일 요청은 요청 키 행의 MySQL 배타 잠금으로 서버 간 중복 호출을 막고, 실패는 최대 1시간 후 재시도한다.
  * 외부 API 장애와 정상적인 빈 응답은 별도로 저장한다. 자동 갱신 작업은 없다.
  */
 @Repository
@@ -38,6 +38,8 @@ public class KtoResponseRepository {
         this.writer = writer;
         transaction = new TransactionTemplate(manager);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        // 잠금을 기다린 뒤 다른 서버가 저장한 응답을 읽어야 하므로, 앱 기본 격리 수준과 관계없이 고정한다.
+        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         transaction.setTimeout(15);
     }
 
@@ -48,10 +50,11 @@ public class KtoResponseRepository {
         var outcome = transaction.execute(status -> {
             var cached = refreshRequested(uri) ? null : read(key);
             if (cached != null) { count("cache.hit",uri); return new Outcome(cached, null); }
-            jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", (rs,row)->true, key);
+            // 키 행을 먼저 만들어 배타 잠금을 잡는다. 잠금은 커밋하거나 롤백하면 자동으로 풀린다.
+            jdbc.update("INSERT INTO tourism_source.kto_responses(request_key) VALUES (?) ON DUPLICATE KEY UPDATE request_key=request_key", key);
             cached = refreshRequested(uri) ? null : read(key);
             if (cached != null) { count("cache.hit",uri); return new Outcome(cached, null); }
-            Boolean cooling = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM tourism_source.kto_responses WHERE request_key IN (?,?) AND retry_after>now())", Boolean.class, key, quotaKey);
+            Boolean cooling = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM tourism_source.kto_responses WHERE request_key IN (?,?) AND retry_after>NOW(6))", Boolean.class, key, quotaKey);
             if (Boolean.TRUE.equals(cooling)) return fallback(key, new KtoTourismPlaceException("Place collection is temporarily paused after a failure."));
             JsonNode response;
             try {
@@ -62,17 +65,17 @@ public class KtoResponseRepository {
                 count("failures",uri);
                 jdbc.update("""
                     INSERT INTO tourism_source.kto_responses(request_key,retry_after,failure_count)
-                    VALUES (?, now()+interval '5 minutes', 1)
-                    ON CONFLICT(request_key) DO UPDATE SET
-                      failure_count=kto_responses.failure_count+1,
-                      retry_after=now()+least(60,5*power(2,least(kto_responses.failure_count,4))) * interval '1 minute'
+                    VALUES (?, NOW(6)+INTERVAL 5 MINUTE, 1)
+                    ON DUPLICATE KEY UPDATE
+                      retry_after=NOW(6)+INTERVAL LEAST(60,5*POWER(2,LEAST(failure_count,4))) MINUTE,
+                      failure_count=failure_count+1
                     """, key);
-                if(isQuota(error)) jdbc.update("INSERT INTO tourism_source.kto_responses(request_key,retry_after) VALUES (?,now()+interval '1 hour') ON CONFLICT(request_key) DO UPDATE SET retry_after=excluded.retry_after",quotaKey);
+                if(isQuota(error)) jdbc.update("INSERT INTO tourism_source.kto_responses(request_key,retry_after) VALUES (?,NOW(6)+INTERVAL 1 HOUR) AS new ON DUPLICATE KEY UPDATE retry_after=new.retry_after",quotaKey);
                 return fallback(key, error);
             }
             jdbc.update("""
-                INSERT INTO tourism_source.kto_responses(request_key,payload,fetched_at,source_modified_at) VALUES (?,?::jsonb,now(),?)
-                ON CONFLICT(request_key) DO UPDATE SET payload=excluded.payload,fetched_at=excluded.fetched_at,retry_after=null,failure_count=0,refresh_requested=false,source_modified_at=excluded.source_modified_at
+                INSERT INTO tourism_source.kto_responses(request_key,payload,fetched_at,source_modified_at) VALUES (?,?,NOW(6),?) AS new
+                ON DUPLICATE KEY UPDATE payload=new.payload,fetched_at=new.fetched_at,retry_after=null,failure_count=0,refresh_requested=false,source_modified_at=new.source_modified_at
                 """, key, response.toString(), sourceModifiedAt(response));
             writer.store(uri, response);
             return new Outcome(response, null);
@@ -117,7 +120,7 @@ public class KtoResponseRepository {
     }
 
     private JsonNode read(String key) {
-        var values = jdbc.query("SELECT payload::text FROM tourism_source.kto_responses WHERE request_key=? AND payload IS NOT NULL",
+        var values = jdbc.query("SELECT payload FROM tourism_source.kto_responses WHERE request_key=? AND payload IS NOT NULL",
             (rs, row) -> rs.getString(1), key);
         if (values.isEmpty()) return null;
         try { return json.readTree(values.getFirst()); }

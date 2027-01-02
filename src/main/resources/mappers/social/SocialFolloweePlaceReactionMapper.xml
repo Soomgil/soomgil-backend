@@ -19,7 +19,7 @@
 		SELECT
 			upr.provider,
 			upr.external_place_id,
-			CAST(profile.user_id AS text) AS user_id,
+			BIN_TO_UUID(profile.user_id) AS user_id,
 			profile.display_name,
 			profile.profile_image_url
 		FROM social.user_follows follow
@@ -27,13 +27,13 @@
 			ON upr.user_id = follow.following_user_id
 		JOIN auth.user_profiles profile
 			ON profile.user_id = follow.following_user_id
-		WHERE follow.follower_user_id = CAST(#{currentUserId} AS uuid)
+		WHERE follow.follower_user_id = UUID_TO_BIN(#{currentUserId})
 			AND follow.status = 'ACTIVE'
 			AND follow.deleted_at IS NULL
 			AND upr.reaction IN ('LIKE', 'SUPER_LIKE')
 			AND (
 			<foreach collection="places" item="place" separator=" OR ">
-				(upr.provider = #{place.provider}::text
+				(upr.provider = #{place.provider}
 					AND upr.external_place_id = #{place.externalPlaceId})
 			</foreach>
 			)

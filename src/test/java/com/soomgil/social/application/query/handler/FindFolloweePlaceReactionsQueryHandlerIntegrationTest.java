@@ -40,12 +40,11 @@ class FindFolloweePlaceReactionsQueryHandlerIntegrationTest {
 
 	@BeforeEach
 	void setUp() {
-		createExternalContractFixtures();
 		jdbcTemplate.update("DELETE FROM preference.user_place_reactions");
 		jdbcTemplate.update("DELETE FROM social.user_follows");
 		jdbcTemplate.update("DELETE FROM auth.user_profiles");
 		jdbcTemplate.update(
-			"INSERT INTO auth.users (id) VALUES (?) ON CONFLICT (id) DO NOTHING",
+			"INSERT INTO auth.users (id) VALUES (?) ON DUPLICATE KEY UPDATE id = id",
 			CURRENT_USER_ID
 		);
 
@@ -79,29 +78,8 @@ class FindFolloweePlaceReactionsQueryHandlerIntegrationTest {
 			.hasToString("https://cdn.soomgil.example.com/users/liked.jpg");
 	}
 
-	private void createExternalContractFixtures() {
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS auth");
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS social");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS auth.user_profiles (
-				user_id uuid PRIMARY KEY,
-				display_name varchar(80) NOT NULL,
-				profile_image_url text
-			)
-			""");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS social.user_follows (
-				follower_user_id uuid NOT NULL,
-				following_user_id uuid NOT NULL,
-				status varchar(20) NOT NULL,
-				deleted_at timestamp with time zone,
-				PRIMARY KEY (follower_user_id, following_user_id)
-			)
-			""");
-	}
-
 	private void insertProfile(UUID userId, String displayName, String profileImageUrl) {
-		jdbcTemplate.update("INSERT INTO auth.users (id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId);
+		jdbcTemplate.update("INSERT INTO auth.users (id) VALUES (?) ON DUPLICATE KEY UPDATE id = id", userId);
 		jdbcTemplate.update("""
 			INSERT INTO auth.user_profiles (user_id, display_name, profile_image_url)
 			VALUES (?, ?, ?)

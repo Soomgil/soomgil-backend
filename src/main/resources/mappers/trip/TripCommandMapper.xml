@@ -53,11 +53,11 @@
       #{leftAt},
       #{removedByUserId}
     )
-    ON CONFLICT (trip_id, user_id)
-    DO UPDATE SET
-      role = EXCLUDED.role,
+    AS new
+    ON DUPLICATE KEY UPDATE
+      role = new.role,
       status = 'ACTIVE',
-      joined_at = EXCLUDED.joined_at,
+      joined_at = new.joined_at,
       left_at = NULL,
       removed_by_user_id = NULL
   </insert>
@@ -198,13 +198,20 @@
       AND status != 'DELETED'
   </update>
 
-  <select id="leaveAllActiveMemberships" resultType="java.util.UUID" affectData="true" flushCache="true">
+  <select id="findActiveMembershipTripIdsForUpdate" resultType="java.util.UUID" flushCache="true">
+    SELECT trip_id
+    FROM trip.trip_members
+    WHERE user_id = #{userId}
+      AND status = 'ACTIVE'
+    FOR UPDATE
+  </select>
+
+  <update id="updateActiveMembershipsToLeft">
     UPDATE trip.trip_members
     SET status = 'LEFT',
         left_at = #{leftAt},
         removed_by_user_id = NULL
     WHERE user_id = #{userId}
       AND status = 'ACTIVE'
-    RETURNING trip_id
-  </select>
+  </update>
 </mapper>

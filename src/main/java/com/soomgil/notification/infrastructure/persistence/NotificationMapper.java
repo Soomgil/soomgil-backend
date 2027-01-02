@@ -14,21 +14,27 @@ import org.apache.ibatis.annotations.Update;
 @Mapper
 public interface NotificationMapper {
 
-    /** 세션·알림 종류·사용자에서 만든 고정 ID로 중복 생성에 안전하게 저장한다. */
+    /** 세션·알림 종류·사용자에서 만든 고정 ID로 중복 생성에 안전하게 저장하고, 새로 저장한 개수를 돌려준다. */
     @Insert("""
         INSERT INTO notification.notifications(id, recipient_user_id, actor_user_id, trip_id, type, title, body, payload, created_at)
-        SELECT md5(CAST(#{sessionId} AS text) || ':' || #{type} || ':' || CAST(p.user_id AS text))::uuid,
+        SELECT p.notification_id,
                p.user_id, CASE WHEN #{type} = 'VOTE_STARTED' THEN s.created_by_user_id ELSE NULL END,
-               s.trip_id, #{type}, #{title}, t.title || CASE WHEN #{type} = 'VOTE_STARTED'
-                 THEN ' · 스티커로 가고 싶은 곳을 골라주세요.' ELSE ' · 함께 고른 여행지를 확인해보세요.' END,
-               jsonb_build_object('tripId', s.trip_id, 'voteSessionId', s.id,
-                 'route', '/trips/' || s.trip_id || '/route?vote=1&voteSession=' || s.id), #{createdAt}
-        FROM voting.vote_session_participants p
+               s.trip_id, #{type}, #{title}, CONCAT(t.title, CASE WHEN #{type} = 'VOTE_STARTED'
+                 THEN ' · 스티커로 가고 싶은 곳을 골라주세요.' ELSE ' · 함께 고른 여행지를 확인해보세요.' END),
+               JSON_OBJECT('tripId', BIN_TO_UUID(s.trip_id), 'voteSessionId', BIN_TO_UUID(s.id),
+                 'route', CONCAT('/trips/', BIN_TO_UUID(s.trip_id), '/route?vote=1&voteSession=', BIN_TO_UUID(s.id))), #{createdAt}
+        FROM (
+          SELECT vote_session_id, user_id,
+                 UNHEX(MD5(CONCAT(BIN_TO_UUID(#{sessionId}), ':', #{type}, ':', BIN_TO_UUID(user_id)))) AS notification_id
+          FROM voting.vote_session_participants
+          WHERE vote_session_id = #{sessionId}
+        ) p
         JOIN voting.vote_sessions s ON s.id = p.vote_session_id
         JOIN trip.trips t ON t.id = s.trip_id AND t.status = 'ACTIVE'
         JOIN trip.trip_members m ON m.trip_id = s.trip_id AND m.user_id = p.user_id AND m.status = 'ACTIVE'
-        WHERE s.id = #{sessionId} AND s.trip_id = #{tripId}
-        ON CONFLICT(id) DO NOTHING
+        LEFT JOIN notification.notifications saved ON saved.id = p.notification_id
+        WHERE s.id = #{sessionId} AND s.trip_id = #{tripId} AND saved.id IS NULL
+        ON DUPLICATE KEY UPDATE id = notifications.id
         """)
     int insertVoteNotifications(@Param("tripId") UUID tripId, @Param("sessionId") UUID sessionId,
         @Param("type") String type, @Param("title") String title, @Param("createdAt") Instant createdAt);
@@ -49,7 +55,7 @@ public interface NotificationMapper {
 		INSERT INTO notification.notifications (
 		  id, recipient_user_id, actor_user_id, trip_id, type, title, body, payload, created_at
 		) VALUES (
-		  #{id}, #{recipientUserId}, #{actorUserId}, #{tripId}, #{type}, #{title}, #{body}, #{payloadJson}::jsonb, #{createdAt}
+		  #{id}, #{recipientUserId}, #{actorUserId}, #{tripId}, #{type}, #{title}, #{body}, CAST(#{payloadJson} AS JSON), #{createdAt}
 		)
 		""")
 	void insert(
@@ -69,7 +75,7 @@ public interface NotificationMapper {
 		       profile.display_name AS actor_display_name,
 		       profile.profile_image_url AS actor_profile_image_url,
 		       notification.type, notification.title, notification.body,
-		       notification.payload::text AS payload_json,
+		       notification.payload AS payload_json,
 		       notification.read_at, notification.created_at
 		FROM notification.notifications notification
 		LEFT JOIN auth.user_profiles profile ON profile.user_id = notification.actor_user_id
@@ -100,7 +106,7 @@ public interface NotificationMapper {
 		       profile.display_name AS actor_display_name,
 		       profile.profile_image_url AS actor_profile_image_url,
 		       notification.type, notification.title, notification.body,
-		       notification.payload::text AS payload_json,
+		       notification.payload AS payload_json,
 		       notification.read_at, notification.created_at
 		FROM notification.notifications notification
 		LEFT JOIN auth.user_profiles profile ON profile.user_id = notification.actor_user_id

@@ -36,11 +36,11 @@ public interface CommunityPostMapper {
 	@Select("""
 		<script>
 		SELECT p.id AS "postId",
-			(SELECT count(*) FROM community.post_likes WHERE post_id=p.id)::int AS likes,
-			(SELECT count(*) FROM community.post_retrips WHERE post_id=p.id)::int AS retrips,
+			(SELECT count(*) FROM community.post_likes WHERE post_id=p.id) AS likes,
+			(SELECT count(*) FROM community.post_retrips WHERE post_id=p.id) AS retrips,
 			(SELECT count(*) FROM community.post_comments WHERE post_id=p.id
-				AND deleted_at IS NULL AND moderation_status='VISIBLE')::int AS comments,
-			(SELECT count(*) FROM community.post_media WHERE post_id=p.id)::int AS media,
+				AND deleted_at IS NULL AND moderation_status='VISIBLE') AS comments,
+			(SELECT count(*) FROM community.post_media WHERE post_id=p.id) AS media,
 			EXISTS(SELECT 1 FROM community.post_likes WHERE post_id=p.id AND user_id=#{viewer}) AS "likedByMe"
 		FROM community.posts p WHERE p.id IN
 		<foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
@@ -72,7 +72,7 @@ public interface CommunityPostMapper {
 		    moderation_status, published_at, created_at, updated_at
 		) VALUES (
 		    #{id}, #{sourceTripId}, #{sourceTripVersion}, #{publishedByUserId},
-		    #{visibility}, #{title}, #{summary}, #{coverMediaFileId}, #{snapshotVersion}, #{snapshotJson}::jsonb,
+		    #{visibility}, #{title}, #{summary}, #{coverMediaFileId}, #{snapshotVersion}, CAST(#{snapshotJson} AS JSON),
 		    #{shareTokenHash}, #{shareTokenCreatedAt}, #{shareTokenRotatedAt},
 		    'VISIBLE', #{now}, #{now}, #{now}
 		)
@@ -104,7 +104,7 @@ public interface CommunityPostMapper {
 		SELECT id, source_trip_id, source_trip_version, published_by_user_id,
 		       visibility, title, summary, cover_media_file_id, snapshot_version,
 		       share_token_hash, share_token_created_at, share_token_rotated_at,
-		       moderation_status, published_at, deleted_at, snapshot::text AS snapshot_json
+		       moderation_status, published_at, deleted_at, snapshot AS snapshot_json
 		FROM community.posts
 		WHERE id = #{id}
 		""")
@@ -124,7 +124,7 @@ public interface CommunityPostMapper {
 		SELECT id, source_trip_id, source_trip_version, published_by_user_id,
 		       visibility, title, summary, cover_media_file_id, snapshot_version,
 		       share_token_hash, share_token_created_at, share_token_rotated_at,
-		       moderation_status, published_at, deleted_at, snapshot::text AS snapshot_json
+		       moderation_status, published_at, deleted_at, snapshot AS snapshot_json
 		FROM community.posts
 		WHERE deleted_at IS NULL
 		  AND moderation_status = 'VISIBLE'
@@ -163,7 +163,7 @@ public interface CommunityPostMapper {
 		SELECT p.id, p.source_trip_id, p.source_trip_version, p.published_by_user_id,
 		       p.visibility, p.title, p.summary, p.cover_media_file_id, p.snapshot_version,
 		       p.share_token_hash, p.share_token_created_at, p.share_token_rotated_at,
-		       p.moderation_status, p.published_at, p.deleted_at, p.snapshot::text AS snapshot_json
+		       p.moderation_status, p.published_at, p.deleted_at, p.snapshot AS snapshot_json
 		FROM community.posts p
 		LEFT JOIN (
 		    SELECT post_id, COUNT(*) AS like_count
@@ -175,8 +175,8 @@ public interface CommunityPostMapper {
 		  AND p.visibility = 'PUBLIC'
 		  AND (
 		    #{q} IS NULL OR #{q} = ''
-		    OR LOWER(p.title) LIKE LOWER('%' || #{q} || '%')
-		    OR LOWER(COALESCE(p.summary, '')) LIKE LOWER('%' || #{q} || '%')
+		    OR LOWER(p.title) LIKE LOWER(CONCAT('%', #{q}, '%'))
+		    OR LOWER(COALESCE(p.summary, '')) LIKE LOWER(CONCAT('%', #{q}, '%'))
 		  )
 		ORDER BY COALESCE(likes.like_count, 0) DESC, p.published_at DESC
 		LIMIT #{size} OFFSET #{offset}
@@ -198,8 +198,8 @@ public interface CommunityPostMapper {
 		  AND p.visibility = 'PUBLIC'
 		  AND (
 		    #{q} IS NULL OR #{q} = ''
-		    OR LOWER(p.title) LIKE LOWER('%' || #{q} || '%')
-		    OR LOWER(COALESCE(p.summary, '')) LIKE LOWER('%' || #{q} || '%')
+		    OR LOWER(p.title) LIKE LOWER(CONCAT('%', #{q}, '%'))
+		    OR LOWER(COALESCE(p.summary, '')) LIKE LOWER(CONCAT('%', #{q}, '%'))
 		  )
 		""")
 	long countSearchPublicFeed(@Param("q") String q);
@@ -216,7 +216,7 @@ public interface CommunityPostMapper {
 		SELECT id, source_trip_id, source_trip_version, published_by_user_id,
 		       visibility, title, summary, cover_media_file_id, snapshot_version,
 		       share_token_hash, share_token_created_at, share_token_rotated_at,
-		       moderation_status, published_at, deleted_at, snapshot::text AS snapshot_json
+		       moderation_status, published_at, deleted_at, snapshot AS snapshot_json
 		FROM community.posts
 		WHERE published_by_user_id = #{userId}
 		  AND deleted_at IS NULL

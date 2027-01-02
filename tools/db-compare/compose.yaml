@@ -1,0 +1,63 @@
+# PostgreSQL과 MySQL을 같은 자원으로 띄우는 비교 측정 전용 환경. 개발 DB와 포트, 볼륨을 공유하지 않는다.
+# 아래 비밀번호는 이 PC에서만 열리는 측정용 값이다.
+name: soomgil-db-compare
+
+services:
+  pg:
+    image: postgres:16-alpine
+    command: postgres -c shared_buffers=512MB -c max_connections=200
+    environment:
+      POSTGRES_DB: soomgil
+      POSTGRES_USER: soomgil
+      POSTGRES_PASSWORD: bench-only
+    ports: ['127.0.0.1:15432:5432']
+    cpus: 4
+    mem_limit: 2g
+    shm_size: 512m
+    volumes: ['pg-data:/var/lib/postgresql/data']
+
+  mysql:
+    image: mysql:8.4
+    command:
+      - --innodb-buffer-pool-size=512M
+      - --max-connections=200
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_bin
+      - --default-time-zone=+00:00
+      - --log-bin-trust-function-creators=ON
+    environment:
+      MYSQL_DATABASE: soomgil
+      MYSQL_ROOT_PASSWORD: bench-only
+      MYSQL_ROOT_HOST: '%'
+    ports: ['127.0.0.1:13307:3306']
+    cpus: 4
+    mem_limit: 2g
+    volumes: ['mysql-data:/var/lib/mysql']
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -pbench-only --silent']
+      interval: 3s
+      retries: 60
+
+  # 변환 확인용 일회용 MySQL. 데이터를 메모리에만 두므로 빠르지만, 성능 측정에는 쓰지 않는다.
+  mysql-scratch:
+    image: mysql:8.4
+    command:
+      - --innodb-buffer-pool-size=512M
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_bin
+      - --default-time-zone=+00:00
+      - --skip-log-bin
+      - --innodb-doublewrite=OFF
+      - --innodb-flush-log-at-trx-commit=0
+    environment:
+      MYSQL_DATABASE: soomgil
+      MYSQL_ROOT_PASSWORD: bench-only
+      MYSQL_ROOT_HOST: '%'
+    ports: ['127.0.0.1:13308:3306']
+    cpus: 4
+    mem_limit: 3g
+    tmpfs: ['/var/lib/mysql:size=2g']
+
+volumes:
+  pg-data:
+  mysql-data:

@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Select;
  * 쓰레드 좋아요 mapper.
  *
  * <p>{@code (thread_id, user_id)} 복합 PK가 "사용자당 1개" 제약이며, insert는
- * {@code ON CONFLICT DO NOTHING}으로 멱등하게 동작한다. 좋아요 수는 denormalized counter가 아니라
+ * {@code ON DUPLICATE KEY UPDATE}로 멱등하게 동작한다. 좋아요 수는 denormalized counter가 아니라
  * 이 테이블의 COUNT로 계산한다.
  */
 @Mapper
@@ -28,7 +28,7 @@ public interface ThreadLikeMapper {
 	@Insert("""
 		INSERT INTO community.thread_likes (thread_id, user_id, created_at)
 		VALUES (#{threadId}, #{userId}, #{now})
-		ON CONFLICT (thread_id, user_id) DO NOTHING
+		ON DUPLICATE KEY UPDATE thread_id = thread_id
 		""")
 	void insertIfAbsent(
 		@Param("threadId") UUID threadId,

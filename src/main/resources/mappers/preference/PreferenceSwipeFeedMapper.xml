@@ -36,12 +36,12 @@
 		</constructor>
 	</resultMap>
 
-	<select id="findReactedPlaceIds" resultType="string">SELECT external_place_id FROM preference.user_place_reactions WHERE user_id=CAST(#{userId} AS uuid) AND provider='KTO'</select>
+	<select id="findReactedPlaceIds" resultType="string">SELECT external_place_id FROM preference.user_place_reactions WHERE user_id=UUID_TO_BIN(#{userId}) AND provider='KTO'</select>
 
 	<select id="findSeenPlaceIds" resultType="string">
 		SELECT external_place_id
 		FROM preference.user_place_views
-		WHERE user_id = CAST(#{userId} AS uuid) AND provider = 'KTO'
+		WHERE user_id = UUID_TO_BIN(#{userId}) AND provider = 'KTO'
 		ORDER BY viewed_at DESC
 		LIMIT #{limit}
 	</select>
@@ -51,7 +51,7 @@
 			external_place_id,
 			reaction AS my_reaction
 		FROM preference.user_place_reactions
-		WHERE user_id = CAST(#{userId} AS uuid)
+		WHERE user_id = UUID_TO_BIN(#{userId})
 			AND provider = 'KTO'
 			AND external_place_id IN
 			<foreach collection="externalPlaceIds" item="placeId" open="(" separator="," close=")">
@@ -61,7 +61,7 @@
 
 	<select id="findPlaceKinds" resultMap="SwipeFeedPlaceKindRowMap">
 		WITH latest_enrichment AS (
-			SELECT DISTINCT ON (external_place_id)
+			SELECT ROW_NUMBER() OVER (PARTITION BY external_place_id ORDER BY enriched_at DESC, updated_at DESC, id) AS rn,
 				id,
 				external_place_id
 			FROM preference.place_tag_enrichments
@@ -71,9 +71,9 @@
 				<foreach collection="externalPlaceIds" item="placeId" open="(" separator="," close=")">
 					#{placeId}
 				</foreach>
-			ORDER BY external_place_id, enriched_at DESC, updated_at DESC
-		)
-		SELECT DISTINCT ON (latest.external_place_id)
+		), ranked_tags AS (
+		SELECT ROW_NUMBER() OVER (PARTITION BY latest.external_place_id
+			ORDER BY selected.rank_order IS NULL, selected.rank_order, tag.code) AS tag_rank,
 			latest.external_place_id,
 			attraction.content_type_id,
 			tag.code AS lead_tag_code,
@@ -82,15 +82,21 @@
 		JOIN preference.place_tag_enrichment_tags selected ON selected.enrichment_id = latest.id
 		JOIN preference.preference_tags tag ON tag.id = selected.tag_id AND tag.group_code != 'mood'
 		LEFT JOIN tourism_source.attractions attraction
-			ON CAST(attraction.content_id AS text) = latest.external_place_id
-		ORDER BY latest.external_place_id, selected.rank_order NULLS LAST, tag.code
+			ON CAST(attraction.content_id AS CHAR) = latest.external_place_id
+		WHERE latest.rn = 1
+		)
+		SELECT external_place_id, content_type_id, lead_tag_code, lead_tag_group
+		FROM ranked_tags WHERE tag_rank = 1 ORDER BY external_place_id
 	</select>
 
 	<select id="findTags" resultMap="SwipeFeedTagRowMap">
 		WITH latest_enrichment AS (
-			SELECT DISTINCT ON (external_place_id)
+			SELECT
 				id,
-				external_place_id
+				external_place_id,
+				ROW_NUMBER() OVER (
+					PARTITION BY external_place_id ORDER BY enriched_at DESC, updated_at DESC
+				) AS version_rank
 			FROM preference.place_tag_enrichments
 			WHERE provider = 'KTO'
 				AND status = 'SUCCEEDED'
@@ -98,7 +104,6 @@
 				<foreach collection="externalPlaceIds" item="placeId" open="(" separator="," close=")">
 					#{placeId}
 				</foreach>
-			ORDER BY external_place_id, enriched_at DESC, updated_at DESC
 		)
 		SELECT
 			latest.external_place_id,
@@ -107,21 +112,29 @@
 		FROM latest_enrichment latest
 		JOIN preference.place_tag_enrichment_tags selected ON selected.enrichment_id = latest.id
 		JOIN preference.preference_tags tag ON tag.id = selected.tag_id
+		WHERE latest.version_rank = 1
 		ORDER BY latest.external_place_id, selected.rank_order
 	</select>
 
 	<select id="findTagStates" resultMap="SwipeFeedTagStateRowMap">
-		SELECT DISTINCT ON (external_place_id)
-			external_place_id,
-			source_modified_at,
-			source_hash
-		FROM preference.place_tag_enrichments
-		WHERE provider = 'KTO'
+		SELECT external_place_id, source_modified_at, source_hash
+		FROM (
+			SELECT
+				external_place_id,
+				source_modified_at,
+				source_hash,
+				ROW_NUMBER() OVER (
+					PARTITION BY external_place_id ORDER BY enriched_at DESC, updated_at DESC
+				) AS version_rank
+			FROM preference.place_tag_enrichments
+			WHERE provider = 'KTO'
 			AND status = 'SUCCEEDED'
 			AND external_place_id IN
 			<foreach collection="externalPlaceIds" item="placeId" open="(" separator="," close=")">
 				#{placeId}
 			</foreach>
-		ORDER BY external_place_id, enriched_at DESC, updated_at DESC
+		) ranked
+		WHERE version_rank = 1
+		ORDER BY external_place_id
 	</select>
 </mapper>

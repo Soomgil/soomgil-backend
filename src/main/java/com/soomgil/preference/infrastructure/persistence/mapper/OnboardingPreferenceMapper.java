@@ -44,8 +44,8 @@ public interface OnboardingPreferenceMapper {
 			user_id, survey_version_id, provider, external_place_id, reaction
 		)
 		VALUES (#{userId}, #{surveyVersionId}, #{provider}, #{externalPlaceId}, #{reaction})
-		ON CONFLICT (user_id, survey_version_id, provider, external_place_id)
-		DO UPDATE SET reaction = excluded.reaction, responded_at = now()
+		AS new
+		ON DUPLICATE KEY UPDATE reaction = new.reaction, responded_at = NOW(6)
 		""")
 	void upsertResponse(
 		@Param("userId") UUID userId,
@@ -57,8 +57,8 @@ public interface OnboardingPreferenceMapper {
 
 	@Update("""
 		UPDATE auth.users
-		SET onboarding_completed_at = coalesce(onboarding_completed_at, now()),
-			updated_at = now()
+		SET onboarding_completed_at = coalesce(onboarding_completed_at, NOW(6)),
+			updated_at = NOW(6)
 		WHERE id = #{userId}
 		""")
 	void markCompleted(@Param("userId") UUID userId);

@@ -1,9 +1,9 @@
 package com.soomgil.user.api;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.soomgil.user.application.TravelQuiz;
 import com.soomgil.user.application.UserSearchService;
 import com.soomgil.user.application.TravelCompanionService;
-import com.soomgil.user.application.TravelQuiz;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.soomgil.user.application.UserSettingsService;
 import com.soomgil.auth.application.handler.GetCurrentUserQueryHandler;
 import com.soomgil.auth.application.query.GetCurrentUserQuery;
@@ -81,11 +81,20 @@ public class UserController extends ApiControllerSupport {
 		this.getUserPublicProfileQueryHandler = getUserPublicProfileQueryHandler;
 	}
 
-	/** @param code 마지막으로 완료한 여행 유형. 미검사 시 null이다. */
+	/**
+	 * @param code 마지막으로 완료한 여행 유형. 미검사 시 null이다.
+	 * @param quiz 답과 MBTI를 포함한 검사 상세 결과. 유형만 저장된 계정은 null이다.
+	 */
 	public record TravelResult(String code, JsonNode quiz) {}
 
-	/** @param code 홈의 여행 검사에서 선택된 네 가지 유형 중 하나 */
-	public record TravelChoice(@NotNull @Pattern(regexp = "REST|SNAP|TREK|BITE") String code, TravelQuiz.Submission quiz) {}
+	/**
+	 * @param code 여행 검사에서 정해진 네 가지 유형 중 하나
+	 * @param quiz 검사에서 고른 답. 유형만 저장할 때는 생략한다.
+	 */
+	public record TravelChoice(
+		@NotNull @Pattern(regexp = "REST|SNAP|TREK|BITE") String code,
+		TravelQuiz.Submission quiz
+	) {}
 
 	/** 국내 17개 시도 중 사용자가 방문 여부를 직접 변경한 지역과 변경 후 상태. */
 	public record Footprint(
@@ -106,15 +115,18 @@ public class UserController extends ApiControllerSupport {
 
 	@GetMapping("/me/travel-type")
 	public TravelResult travelType(@AuthenticationPrincipal CurrentUser user) {
-		var quiz = companions.quiz(user.userId());
-		return new TravelResult(quiz == null ? companions.get(user.userId()) : quiz.get("primary").asText(), quiz);
+		return new TravelResult(companions.get(user.userId()), companions.quiz(user.userId()));
 	}
 
 	@PatchMapping("/me/travel-type")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void changeTravelType(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody TravelChoice choice) {
-		if (choice.quiz() == null) companions.save(user.userId(), choice.code());
-		else companions.saveQuiz(user.userId(), choice.code(), choice.quiz());
+		if (choice.quiz() == null) {
+			companions.save(user.userId(), choice.code());
+		}
+		else {
+			companions.saveQuiz(user.userId(), choice.code(), choice.quiz());
+		}
 	}
 
 	@DeleteMapping("/me/profile-image")

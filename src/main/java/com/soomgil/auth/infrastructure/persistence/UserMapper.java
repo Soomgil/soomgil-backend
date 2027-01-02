@@ -26,10 +26,10 @@ public interface UserMapper {
 	@Select("SELECT id, status, last_login_at, created_at FROM auth.users WHERE id = #{id}")
 	Optional<AuthUser> findById(@Param("id") UUID id);
 
-	@Update("UPDATE auth.users SET last_login_at = #{lastLoginAt}, updated_at = now() WHERE id = #{id}")
+	@Update("UPDATE auth.users SET last_login_at = #{lastLoginAt}, updated_at = NOW(6) WHERE id = #{id}")
 	void updateLastLoginAt(@Param("id") UUID id, @Param("lastLoginAt") Instant lastLoginAt);
 
-	@Update("UPDATE auth.users SET status = #{status}, status_changed_at = now(), updated_at = now() WHERE id = #{id}")
+	@Update("UPDATE auth.users SET status = #{status}, status_changed_at = NOW(6), updated_at = NOW(6) WHERE id = #{id}")
 	void updateStatus(@Param("id") UUID id, @Param("status") String status);
 
 	/**

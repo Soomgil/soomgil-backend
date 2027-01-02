@@ -119,7 +119,7 @@ public class CommunityThreadService {
 	/**
 	 * {@link LikeCommunityThreadCommand}를 처리해 쓰레드에 좋아요를 남긴다.
 	 *
-	 * <p>좋아요 테이블의 복합 PK와 ON CONFLICT DO NOTHING 덕분에 같은 요청을 반복해도 결과가 같다.
+	 * <p>좋아요 테이블의 복합 PK와 중복을 무시하는 저장 덕분에 같은 요청을 반복해도 결과가 같다.
 	 * 삭제되거나 숨김 처리된 쓰레드에는 좋아요를 남길 수 없고 {@code THREAD_NOT_FOUND}로 응답한다.
 	 */
 	@Transactional

@@ -60,7 +60,7 @@ public interface UserMeSettingsMapper {
 		    marketing_email_opted_in_at = #{marketingEmailOptedInAt},
 		    marketing_email_opted_out_at = #{marketingEmailOptedOutAt},
 		    trip_invite_email_opt_in = #{tripInviteEmailOptIn},
-		    updated_at = now()
+		    updated_at = NOW(6)
 		WHERE user_id = #{userId}
 		""")
 	int update(@Param("userId") UUID userId,

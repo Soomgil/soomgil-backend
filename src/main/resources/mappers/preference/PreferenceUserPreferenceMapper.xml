@@ -21,7 +21,7 @@
 
 	<select id="findUserPreferenceScores" resultMap="UserPreferenceTagScoreRowMap">
 		SELECT
-			CAST(w.tag_id AS text) AS tag_id,
+			BIN_TO_UUID(w.tag_id) AS tag_id,
 			t.code AS tag_code,
 			t.display_name AS display_name,
 			t.group_code AS group_code,
@@ -35,7 +35,7 @@
 		LEFT JOIN preference.preference_tags gt
 			ON gt.code = t.group_code
 			AND gt.tag_type = 'GROUP'
-		WHERE w.user_id = CAST(#{userId} AS uuid)
+		WHERE w.user_id = UUID_TO_BIN(#{userId})
 			AND t.tag_type = 'TAG'
 			AND t.is_active = true
 		ORDER BY w.preference_score DESC, t.sort_order ASC
@@ -45,7 +45,7 @@
 		SELECT EXISTS(
 			SELECT 1
 			FROM preference.user_preference_tag_weights
-			WHERE user_id = CAST(#{userId} AS uuid)
+			WHERE user_id = UUID_TO_BIN(#{userId})
 				AND (like_count > 0 OR super_like_count > 0 OR nope_count > 0)
 		)
 	</select>

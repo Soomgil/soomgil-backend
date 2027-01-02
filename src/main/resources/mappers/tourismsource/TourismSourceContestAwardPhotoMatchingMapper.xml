@@ -33,7 +33,7 @@
 			original_file_name,
 			extracted_region_text
 		FROM tourism_source.contest_award_photos
-		WHERE id = CAST(#{photoId} AS uuid)
+		WHERE id = UUID_TO_BIN(#{photoId})
 	</select>
 
 	<select id="findActiveRegionAliases" resultMap="RegionAliasRowMap">
@@ -43,7 +43,7 @@
 			gugun_code
 		FROM tourism_source.region_aliases
 		WHERE is_active = true
-		ORDER BY length(normalized_alias) DESC, normalized_alias ASC
+		ORDER BY CHAR_LENGTH(normalized_alias) DESC, normalized_alias ASC
 	</select>
 
 	<select id="findAttractions" resultMap="AttractionMatchRowMap">
@@ -52,14 +52,14 @@
 			title
 		FROM tourism_source.attractions
 		WHERE title IS NOT NULL
-		ORDER BY length(title) DESC, no ASC
+		ORDER BY CHAR_LENGTH(title) DESC, no ASC
 	</select>
 
 	<select id="existsSelectedMatch" resultType="boolean">
 		SELECT EXISTS (
 			SELECT 1
 			FROM tourism_source.contest_award_photo_matches
-			WHERE photo_id = CAST(#{photoId} AS uuid)
+			WHERE photo_id = UUID_TO_BIN(#{photoId})
 				AND match_status = 'SELECTED'
 				AND is_selected = true
 		)
@@ -67,7 +67,7 @@
 
 	<delete id="deleteGeneratedMatches">
 		DELETE FROM tourism_source.contest_award_photo_matches
-		WHERE photo_id = CAST(#{photoId} AS uuid)
+		WHERE photo_id = UUID_TO_BIN(#{photoId})
 			AND is_selected = false
 			AND match_method IN ('FILE_NAME_REGION', 'TITLE_TEXT', 'IMPORT_METADATA')
 	</delete>
@@ -87,8 +87,8 @@
 			rationale
 		)
 		VALUES (
-			CAST(#{id} AS uuid),
-			CAST(#{photoId} AS uuid),
+			UUID_TO_BIN(#{id}),
+			UUID_TO_BIN(#{photoId}),
 			#{attractionNo},
 			#{sidoCode},
 			#{gugunCode},

@@ -32,6 +32,7 @@ public interface ChecklistMemberStatusMapper {
 		SELECT checklist_item_id, user_id, is_completed, completed_at, updated_by_user_id, updated_at
 		FROM planning.checklist_item_member_statuses
 		WHERE checklist_item_id = #{checklistItemId}
+		ORDER BY user_id
 		""")
 	List<ChecklistMemberStatusRecord> findByItemId(@Param("checklistItemId") UUID checklistItemId);
 

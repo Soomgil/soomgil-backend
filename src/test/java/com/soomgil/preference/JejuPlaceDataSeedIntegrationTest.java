@@ -85,7 +85,7 @@ class JejuPlaceDataSeedIntegrationTest {
 			FROM tourism_source.attractions attraction
 			JOIN preference.place_tag_enrichments enrichment
 				ON enrichment.provider = 'KTO'
-				AND enrichment.external_place_id = attraction.content_id::text
+				AND enrichment.external_place_id = CAST(attraction.content_id AS CHAR)
 			WHERE attraction.area_code = 39
 				AND enrichment.status = 'SUCCEEDED'
 			""", Integer.class);

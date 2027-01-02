@@ -65,7 +65,6 @@ class SwipeFeedQueryHandlerIntegrationTest {
 
 	@BeforeEach
 	void setUp() {
-		createExternalContractFixtures();
 		jdbcTemplate.update("DELETE FROM preference.user_saved_places");
 		jdbcTemplate.update("DELETE FROM preference.user_swipe_events");
 		jdbcTemplate.update("DELETE FROM preference.user_place_reactions");
@@ -88,7 +87,7 @@ class SwipeFeedQueryHandlerIntegrationTest {
 				external_place_id,
 				reaction
 			)
-			VALUES ('00000000-0000-0000-0000-000000000904', ?, 'KTO', '126508', 'LIKE')
+			VALUES (UUID_TO_BIN('00000000-0000-0000-0000-000000000904'), ?, 'KTO', '126508', 'LIKE')
 			""",
 			USER_ID
 		);
@@ -99,27 +98,6 @@ class SwipeFeedQueryHandlerIntegrationTest {
 		return new TourismPlaceFeedItem(
 			id, name, "Korea", 37.0, 127.0, image, "관광지", "description", List.of(image)
 		);
-	}
-
-	private void createExternalContractFixtures() {
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS auth");
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS social");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS auth.user_profiles (
-				user_id uuid PRIMARY KEY,
-				display_name varchar(80) NOT NULL,
-				profile_image_url text
-			)
-			""");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS social.user_follows (
-				follower_user_id uuid NOT NULL,
-				following_user_id uuid NOT NULL,
-				status varchar(20) NOT NULL,
-				deleted_at timestamp with time zone,
-				PRIMARY KEY (follower_user_id, following_user_id)
-			)
-			""");
 	}
 
 	@Test
@@ -148,7 +126,7 @@ class SwipeFeedQueryHandlerIntegrationTest {
 	@Test
 	void recordingAViewKeepsReactionsAndOtherMembersUntouched() {
 		viewHandler.handle(new RecordPlaceViewCommand(PlaceProvider.KTO, "999999"));
-		jdbcTemplate.update("UPDATE preference.user_place_views SET user_id = gen_random_uuid()");
+		jdbcTemplate.update("UPDATE preference.user_place_views SET user_id = UUID_TO_BIN(UUID())");
 
 		assertThat(placeIds(handler.handle(new SwipeFeedQuery(null, null, 20, true, null))))
 			.containsExactly("777777", "999999");
@@ -190,7 +168,7 @@ class SwipeFeedQueryHandlerIntegrationTest {
 		jdbcTemplate.update("DELETE FROM preference.user_preference_tag_weights WHERE user_id = ?", USER_ID);
 		jdbcTemplate.update("""
 			INSERT INTO preference.user_preference_tag_weights (user_id, tag_id, positive_evidence, preference_score)
-			SELECT CAST(? AS uuid), id, CASE code WHEN 'nature' THEN 1 ELSE 0 END, 0.8
+			SELECT UUID_TO_BIN(?), id, CASE code WHEN 'nature' THEN 1 ELSE 0 END, 0.8
 			FROM preference.preference_tags WHERE code IN ('nature', 'mountain')
 			""", USER_ID.toString());
 

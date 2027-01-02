@@ -38,7 +38,6 @@ class PlaceRecommendationQueryHandlerIntegrationTest {
 
 	@BeforeEach
 	void setUp() {
-		createUserProfileContract();
 		cleanUp();
 		insertTripMembers();
 		insertUserProfiles();
@@ -73,17 +72,6 @@ class PlaceRecommendationQueryHandlerIntegrationTest {
 			.containsExactly("민경철", "여행 친구");
 	}
 
-	private void createUserProfileContract() {
-		jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS auth");
-		jdbcTemplate.execute("""
-			CREATE TABLE IF NOT EXISTS auth.user_profiles (
-				user_id uuid PRIMARY KEY,
-				display_name varchar(80) NOT NULL,
-				profile_image_url text
-			)
-			""");
-	}
-
 	private void cleanUp() {
 		jdbcTemplate.update("DELETE FROM preference.user_preference_tag_weights");
 		jdbcTemplate.update("DELETE FROM preference.user_swipe_events");
@@ -104,15 +92,15 @@ class PlaceRecommendationQueryHandlerIntegrationTest {
 			INSERT INTO trip.trips (
 				id, owner_user_id, title, status, created_at, updated_at
 			)
-			VALUES (?, ?, 'Busan trip', 'ACTIVE', now(), now())
+			VALUES (?, ?, 'Busan trip', 'ACTIVE', NOW(6), NOW(6))
 			""", TRIP_ID, MEMBER_A_ID);
 		jdbcTemplate.update("""
 			INSERT INTO trip.trip_members (
 				id, trip_id, user_id, role, status, joined_at
 			)
 			VALUES
-				('00000000-0000-0000-0000-000000002106', ?, ?, 'MEMBER', 'ACTIVE', now()),
-				('00000000-0000-0000-0000-000000002107', ?, ?, 'MEMBER', 'ACTIVE', now())
+				(UUID_TO_BIN('00000000-0000-0000-0000-000000002106'), ?, ?, 'MEMBER', 'ACTIVE', NOW(6)),
+				(UUID_TO_BIN('00000000-0000-0000-0000-000000002107'), ?, ?, 'MEMBER', 'ACTIVE', NOW(6))
 			""", TRIP_ID, MEMBER_A_ID, TRIP_ID, MEMBER_B_ID);
 	}
 
@@ -137,8 +125,8 @@ class PlaceRecommendationQueryHandlerIntegrationTest {
 				source_modified_at, imported_at
 			)
 			VALUES
-				(101, 1001, 'Quiet Cafe', 12, 35.5, 129.5, 'Busan', now(), now()),
-				(102, 1002, 'Blue Beach', 12, 35.6, 129.6, 'Busan', now(), now())
+				(101, 1001, 'Quiet Cafe', 12, 35.5, 129.5, 'Busan', NOW(6), NOW(6)),
+				(102, 1002, 'Blue Beach', 12, 35.6, 129.6, 'Busan', NOW(6), NOW(6))
 			""");
 	}
 
@@ -150,8 +138,8 @@ class PlaceRecommendationQueryHandlerIntegrationTest {
 				id, provider, external_place_id, status, selected_count, enriched_at
 			)
 			VALUES
-				(?, 'KTO', '1001', 'SUCCEEDED', 2, now()),
-				(?, 'KTO', '1002', 'SUCCEEDED', 2, now())
+				(?, 'KTO', '1001', 'SUCCEEDED', 2, NOW(6)),
+				(?, 'KTO', '1002', 'SUCCEEDED', 2, NOW(6))
 			""", CAFE_ENRICHMENT_ID, BEACH_ENRICHMENT_ID);
 		jdbcTemplate.update("""
 			INSERT INTO preference.place_tag_enrichment_tags (

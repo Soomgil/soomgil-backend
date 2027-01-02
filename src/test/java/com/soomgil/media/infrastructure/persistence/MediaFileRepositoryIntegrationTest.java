@@ -85,7 +85,7 @@ class MediaFileRepositoryIntegrationTest {
 	void keepsThreadAttachedMediaOutOfOrphanCleanup() {
 		// 쓰레드에 붙은 미디어는 linked_resource가 비어 있어도 고아 정리 대상이 아니다.
 		repository.save(mediaFile());
-		jdbcTemplate.update("INSERT INTO auth.users (id) VALUES (?) ON CONFLICT DO NOTHING", USER_ID);
+		jdbcTemplate.update("INSERT INTO auth.users (id) VALUES (?) ON DUPLICATE KEY UPDATE id = id", USER_ID);
 		UUID threadId = UUID.randomUUID();
 		jdbcTemplate.update(
 			"INSERT INTO community.threads (id, author_user_id, content, created_at, updated_at) "

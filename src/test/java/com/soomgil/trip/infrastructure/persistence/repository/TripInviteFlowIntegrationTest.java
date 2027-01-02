@@ -46,7 +46,7 @@ class TripInviteFlowIntegrationTest {
 			+ "VALUES (?, ?, ?, 'MEMBER', 'ACTIVE', now())", UUID.randomUUID(), tripId, owner);
 		jdbc.update("INSERT INTO trip.trip_invites "
 			+ "(id, trip_id, created_by_user_id, invite_code, invite_token_hash, status, expires_at, created_at) "
-			+ "VALUES (?, ?, ?, 'FLOW1234', 'flow-hash', 'PENDING', now() + interval '7 days', now())",
+			+ "VALUES (?, ?, ?, 'FLOW1234', 'flow-hash', 'PENDING', now() + interval 7 day, now())",
 			UUID.randomUUID(), tripId, owner);
 
 		var preview = invitations.previewInvite("FLOW1234", null);
